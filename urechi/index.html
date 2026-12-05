@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Urechi pentru lumini</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#08090d;color:#e8e9ee;font:15px/1.45 system-ui,sans-serif}
+  main{max-width:920px;margin:0 auto;padding:18px 14px 60px}
+  h1{margin:0 0 4px;font-size:22px} p{margin:6px 0;color:#aeb2c0}
+  #drop{display:block;border:2px dashed #3a3f52;border-radius:12px;padding:22px;text-align:center;margin:14px 0;cursor:pointer}
+  #drop.over{border-color:#f2b84b;background:#15130c}
+  input[type=file]{display:block;margin:10px auto 0;max-width:100%}
+  label.r{display:inline-flex;gap:8px;align-items:center;margin-right:18px}
+  canvas{width:100%;height:180px;background:#10121a;border-radius:10px;cursor:pointer;display:block;margin:12px 0 8px}
+  audio{width:100%}
+  #now{display:flex;gap:14px;align-items:center;margin:10px 0}
+  #lamp{width:64px;height:64px;border-radius:50%;background:#ffab26;opacity:.1;transition:opacity .3s}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  th,td{padding:7px 6px;border-bottom:1px solid #232735;text-align:left}
+  tbody tr{cursor:pointer} tr.on{background:#f2b84b;color:#16120a}
+  button{background:#171a24;color:inherit;border:1px solid #30364a;border-radius:9px;padding:9px 14px;font:inherit;cursor:pointer;margin:8px 8px 0 0}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Urechi pentru lumini</h1>
+  <p>Pui o înregistrare (repetiție, referință) și primești momentele în care muzica <b>urcă, cade sau se oprește</b>, plus o propunere de cue-uri.</p>
+  <p>Fișierul rămâne pe telefonul sau laptopul tău: nu se încarcă nicăieri, nu costă nimic, nu cere cont. <b>Aude volumul și joasele, nu versurile</b>: propunerile le validezi cu urechea ta.</p>
+  <label id="drop">Trage aici un fișier audio sau video (MP3, M4A, WAV, MP4) sau alege-l
+    <input id="file" type="file" accept="audio/*,video/*"></label>
+  <label class="r">Sensibilitate <input id="step" type="range" min="1.5" max="6" step="0.5" value="3"> <span id="stepV"></span></label>
+  <label class="r">Minim între cue-uri <input id="gap" type="range" min="3" max="20" step="1" value="6"> <span id="gapV"></span></label>
+  <p id="status" role="status"></p>
+  <div id="out" hidden>
+    <canvas id="graph"></canvas>
+    <audio id="player" controls></audio>
+    <div id="now"><div id="lamp"></div><div><b id="nowT"></b><div id="nextT"></div></div></div>
+    <button id="bCsv">Salvează CSV</button><button id="bCopy">Copiază lista</button>
+    <table><thead><tr><th>#</th><th>Timp</th><th>Ce se aude</th><th>Look</th><th>Trecere</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+</main>
+<script src="urechi.js"></script>
+<script>
+const $ = id => document.getElementById(id), RATE = 8000;
+const DIM = {A:.18, B:.35, C:.5, D:.72, E:1};
+let samples = null, res = null, name = 'cue-uri';
+const fadeTxt = c => c.fade ? `fade ${String(c.fade).replace('.',',')}s` : 'snap';
+
+async function load(file){
+  if(!file) return;
+  $('status').textContent = 'Ascult fișierul… (la o înregistrare lungă durează puțin)'; $('out').hidden = true;
+  try{
+    const ctx = new OfflineAudioContext(1, 1, RATE), buf = await ctx.decodeAudioData(await file.arrayBuffer());
+    const mono = new Float32Array(buf.length);
+    for(let c=0;c<buf.numberOfChannels;c++){ const d = buf.getChannelData(c); for(let i=0;i<d.length;i++) mono[i] += d[i]/buf.numberOfChannels; }
+    samples = mono; name = file.name.replace(/\.[^.]+$/,'');
+    if($('player').src) URL.revokeObjectURL($('player').src);
+    $('player').src = URL.createObjectURL(file);
+    run();
+  }catch(e){
+    $('status').textContent = 'Browserul nu poate citi sunetul din fișierul ăsta. Încearcă MP3 sau M4A, sau un fișier mai scurt.';
+  }
+}
+function run(){
+  $('stepV').textContent = `${$('step').value} dB`; $('gapV').textContent = `${$('gap').value} s`;
+  if(!samples) return;
+  res = Urechi.analyze(samples, RATE, {step:+$('step').value, minGap:+$('gap').value});
+  $('status').textContent = `${res.cues.length} momente în ${Urechi.clock(res.duration)}.`;
+  $('rows').replaceChildren(...res.cues.map((c,i)=>{ const tr = document.createElement('tr'); for(const v of [i+1, Urechi.clock(c.t), c.what, c.look, fadeTxt(c)]){ const td = document.createElement('td'); td.textContent = v; tr.append(td); } tr.onclick = () => { $('player').currentTime = Math.max(0, c.t-3); $('player').play(); }; return tr; }));
+  $('out').hidden = false; draw(); tick();
+}
+function draw(){
+  const c = $('graph'), r = devicePixelRatio||1, w = c.clientWidth, h = c.clientHeight; c.width = w*r; c.height = h*r;
+  const g = c.getContext('2d'); g.scale(r,r);
+  const y = v => h-4 - Math.max(0, Math.min(1, (v-(res.loudRef-30))/34))*(h-22), x = t => t/res.duration*w;
+  for(const [data,color] of [[res.loud,'#f2b84b'],[res.low,'#4c7cf0']]){
+    g.beginPath(); g.strokeStyle = color; g.lineWidth = 1.2;
+    for(let px=0;px<w;px++){ const a = Math.floor(px/w*data.length), b = Math.max(a+1, Math.floor((px+1)/w*data.length)); let s = 0; for(let k=a;k<b;k++) s += Math.pow(10, data[k]/10); const v = 10*Math.log10(s/(b-a)+1e-12); px ? g.lineTo(px,y(v)) : g.moveTo(px,y(v)); }
+    g.stroke();
+  }
+  g.font = '10px system-ui';
+  res.cues.forEach((q,i)=>{ g.fillStyle = '#ffffff55'; g.fillRect(x(q.t),14,1,h-14); g.fillStyle = '#fff'; g.fillText(i+1, Math.min(w-14,x(q.t)+2), 11); });
+  g.fillStyle = '#5fe0a0'; g.fillRect(x($('player').currentTime||0),0,2,h);
+}
+function tick(){
+  if(!res) return;
+  const t = $('player').currentTime||0; let k = -1; res.cues.forEach((c,i)=>{ if(c.t<=t+.05) k = i; });
+  [...$('rows').children].forEach((tr,i)=>tr.classList.toggle('on', i===k));
+  const c = res.cues[k], n = res.cues[k+1];
+  $('lamp').style.opacity = c ? DIM[c.look] : .1; $('lamp').style.transitionDuration = c ? `${c.fade}s` : '0s';
+  $('nowT').textContent = c ? `Cue ${k+1} · look ${c.look} · ${c.what}` : 'Înainte de primul cue';
+  $('nextT').textContent = n ? `urmează în ${Math.ceil(n.t-t)} s: ${n.what}` : 'ultimul cue';
+}
+$('file').onchange = e => load(e.target.files[0]);
+const drop = $('drop');
+for(const ev of ['dragover','dragenter']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); });
+for(const ev of ['dragleave','drop']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); });
+drop.addEventListener('drop', e => load(e.dataTransfer.files[0]));
+$('step').oninput = $('gap').oninput = run;
+$('graph').onclick = e => { $('player').currentTime = e.offsetX/e.target.clientWidth*res.duration; draw(); tick(); };
+$('player').ontimeupdate = () => { draw(); tick(); };
+$('bCsv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿'+Urechi.csv(res.cues)],{type:'text/csv'})); a.download = name+' - cue-uri.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); };
+$('bCopy').onclick = async () => { try{ await navigator.clipboard.writeText(Urechi.csv(res.cues)); $('status').textContent = 'Lista e copiată.'; }catch(e){ $('status').textContent = 'Browserul nu permite copierea. Folosește „Salvează CSV”.'; } };
+addEventListener('resize', () => res && draw());
+run();
+</script>
+</body>
+</html>

@@ -66,6 +66,7 @@ body.novid #ytgo{display:none}
 #nowtxt{min-width:0;flex:1}
 #cueText{font-weight:700;font-size:15px}
 #nextCue{display:block;flex:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt);font-size:13px;padding:6px 12px;border-bottom:1px solid var(--line);flex:none;background:var(--panel)}
+#nextCue.soon{background:var(--acc)!important;color:#16120a!important;font-weight:700}
 #list{flex:1;overflow:auto;min-height:0}
 #list button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-weight:500;padding:7px 12px}
 #list button b{min-width:28px;font-variant-numeric:tabular-nums}
@@ -213,6 +214,7 @@ body.novid #play{display:none}
       <button id="pBack">−2 s</button>
       <button id="pFwd">+2 s</button>
       <label><input type="checkbox" id="auto"> tot concertul, fără oprire</label>
+      <label><input type="checkbox" id="lead"> la clic pe cue: intră cu 4 s înainte</label>
       <a id="pLink" target="_blank" rel="noopener">YouTube ↗</a>
     </div>
     <input type="range" id="seek" step="1" aria-label="Poziția în filmare">
@@ -665,13 +667,14 @@ const BASE = SONGS.map((x,i)=>SONGS.slice(0,i).reduce((n,y)=>n+y[3].length,0));
 const num = (i,j) => BASE[i]+j+1;
 const fadeTxt = c => { const f = c[3]; return f ? `fade ${String(f).replace('.',',')}s` : 'snap'; };
 let yt = null, ytOk = false, playing = false, hold = false, pre = false, ended = false, ovT = 0, ovAt = -1e9;
+let want = null, stuckAt = 0, retried = false;
 const syncing = () => !!VID[song];
 const vidId = () => yt.getVideoData ? (yt.getVideoData()||{}).video_id : VID[song]?.v;
 function nowT(){
   const s = VID[song];
   if(performance.now()-ovAt < 700) return ovT;
   if(!ytOk) return s.start;
-  const st = yt.getPlayerState(); if(st===-1 || st===5 || (vidId() && vidId()!==s.v)) return s.start;
+  const st = yt.getPlayerState(); if(st===-1 || st===5 || (vidId() && vidId()!==s.v)) return want ?? s.start;
   const t = yt.getCurrentTime(); return st===3 && t<s.start-3 ? s.start : t;
 }
 function cueAt(t){ let k = -1; SONGS[song][3].forEach((c,j)=>{ const x = secs(c[1]); if(x!==null && x<=t+.05) k=j; }); return k; }
@@ -697,22 +700,23 @@ function follow(instant=false){
   $('clock').textContent = mmss(t); $('seek').value = t;
   const n = cues.findIndex((c,j)=>{ const x = secs(c[1]); return x!==null && x>t+.05 && !(hold && j===idx); });
   $('nextCue').textContent = hold ? 'cue manual (fără timp în filmare)' : n<0 ? 'ultimul cue din filmare' : `urmează în ${Math.ceil(secs(cues[n][1])-t)} s · CUE ${num(song,n)}: ${cues[n][0]}`;
+  $('nextCue').classList.toggle('soon', playing && !hold && n>=0 && secs(cues[n][1])-t<=5);
   const hit = (s.bumps||[]).map(b=>t-b).find(d=>d>=0 && d<.65);
   const bk = playing && hit!==undefined ? (hit<.35 ? 1 : 1-(hit-.35)/.3) : 0;
   if(bk!==bumpK){ bumpK = bk; apply(); }
 }
 function label(){ const txt = !ytOk ? 'Se încarcă filmarea…' : playing ? '⏸ Pauză' : '▶ Pornește sunetul și luminile'; $('ytgo').textContent = txt; $('pGo').textContent = playing ? '⏸ Pauză' : '▶ Pornește'; $('ytgo').disabled = !ytOk; }
-function seek(t){ ovT = t; ovAt = performance.now(); ended = false; if(ytOk) yt.seekTo(t,true); follow(true); }
+function seek(t){ want = t; ovT = t; ovAt = performance.now(); ended = false; if(ytOk) yt.seekTo(t,true); follow(true); }
 function play(){
   if(!ytOk || !syncing()) return; const s = VID[song];
   const st = yt.getPlayerState();
   if(ended || st===0 || (st===2 && (yt.getCurrentTime()>=s.end-.5 || yt.getCurrentTime()<s.start-5))) yt.seekTo(s.start,true);
-  ended = false; hold = false; yt.playVideo();
+  ended = false; hold = false; if(want!==null && (st===-1 || st===5)) yt.seekTo(want,true); yt.playVideo();
 }
 function toggle(){ if(!ytOk || !syncing()) return; playing ? yt.pauseVideo() : play(); }
 function go(j){
   const x = secs(SONGS[song][3][j][1]);
-  if(syncing() && x!==null){ hold = false; pre = false; idx = -1; seek(x); }
+  if(syncing() && x!==null){ hold = false; pre = false; idx = -1; seek(Math.max(VID[song].start, x - ($('lead').checked ? 4 : 0))); }
   else { if(syncing() && ytOk) yt.pauseVideo(); hold = syncing(); pre = false; idx = j; manual = null; show(); if(syncing()) follow(); }
 }
 function onEnd(){
@@ -723,7 +727,7 @@ function onEnd(){
 }
 function loadSong(i, cue=0, auto=false){
   if(ytOk && playing) yt.pauseVideo();
-  playing = false; hold = false; pre = false; ended = false; bumpK = 0; ovAt = -1e9;
+  playing = false; hold = false; pre = false; ended = false; bumpK = 0; ovAt = -1e9; want = null; retried = false; stuckAt = 0;
   song = i; idx = cue; manual = null; $('song').value = i;
   const cues = SONGS[i][3];
   $('cues').replaceChildren(...cues.map((c,j)=>{ const b = document.createElement('button'); b.textContent = `${num(i,j)} · ${c[0]}`; b.title = c[0]; b.onclick = ()=>go(j); return b; }));
@@ -741,7 +745,7 @@ function startYT(){
   yt = new YT.Player('ytp', {videoId:s.v, width:'100%', height:'100%', playerVars:{start:s.start, playsinline:1, rel:0},
     events:{
       onReady: () => { ytOk = true; if(syncing()) yt.cueVideoById({videoId:VID[song].v, startSeconds:VID[song].start}); label(); },
-      onStateChange: e => { if(!syncing()){ if(e.data===1) yt.pauseVideo(); return; } if(e.data===1){ playing = true; hold = false; ended = false; follow(); } else if(e.data===2){ playing = false; if(bumpK){ bumpK=0; apply(); } } else if(e.data===0){ onEnd(); } label(); },
+      onStateChange: e => { if(!syncing()){ if(e.data===1) yt.pauseVideo(); return; } if(e.data===1){ want = null; stuckAt = 0; playing = true; hold = false; ended = false; follow(); } else if(e.data===2){ playing = false; if(bumpK){ bumpK=0; apply(); } } else if(e.data===0){ onEnd(); } label(); },
       onError: e => { $('ytgo').textContent = `YouTube nu redă aici (cod ${e.data}). Folosește linkul „YouTube ↗” de jos.`; }
     }});
 }
@@ -756,7 +760,7 @@ $('next').onclick = () => { const n = pre ? 0 : idx+1; if(n < SONGS[song][3].len
 $('prev').onclick = () => { const n = pre ? -1 : idx-1; if(n >= 0) go(n); else if(song > 0) loadSong(song-1, SONGS[song-1][3].length-1); };
 for(const k of Object.keys(LOOK).sort()){ const b=document.createElement('button'); b.textContent=k; b.onclick=()=>{manual=k;show()}; $('looks').appendChild(b); }
 addEventListener('keydown', e => { if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT') return; if(e.key==='ArrowRight') $('next').click(); if(e.key==='ArrowLeft') $('prev').click(); if(e.key===' '){ e.preventDefault(); toggle(); } });
-setInterval(() => { if(!syncing()) return; follow(); if(ytOk && playing && nowT()>=VID[song].end){ yt.pauseVideo(); onEnd(); } }, 100);
+setInterval(() => { if(!syncing()) return; if(ytOk && playing && yt.getPlayerState()===-1){ stuckAt ||= performance.now(); if(!retried && performance.now()-stuckAt>6000){ retried = true; yt.loadVideoById({videoId:VID[song].v, startSeconds:want ?? VID[song].start}); } } else stuckAt = 0; follow(); if(ytOk && playing && nowT()>=VID[song].end){ yt.pauseVideo(); onEnd(); } }, 100);
 
 /* ---------- foaia de cue-uri (se printează sau se salvează PDF) ---------- */
 function buildSheet(){
@@ -777,7 +781,7 @@ function buildSheet(){
     }
     sh.append(tb);
   }
-  const [a,b,m,q] = keep; loadSong(a, 0); if(!q) go(b); sh.hidden = false; sh.scrollTop = 0;
+  const [a,b,m,q] = keep; loadSong(a, 0); if(!q && b>0){ const x = secs(SONGS[a][3][b][1]); pre = false; idx = b; manual = null; if(syncing() && x!==null){ want = x; idx = -1; follow(true); } else { hold = syncing(); show(true); } } sh.hidden = false; sh.scrollTop = 0;
 }
 $('bSheet').onclick = () => { if(ytOk && playing) yt.pauseVideo(); buildSheet(); };
 
