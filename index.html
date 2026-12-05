@@ -398,20 +398,27 @@ function put(geo, m, x,y,z, parent=scene){ const o = new THREE.Mesh(geo, m); o.p
 const box = (w,h,d,c,x,y,z,p) => put(new THREE.BoxGeometry(w,h,d), mat(c), x,y,z,p);
 const cyl = (rt,rb,h,c,x,y,z,p) => put(new THREE.CylinderGeometry(rt,rb,h,18), mat(c,.45), x,y,z,p);
 
-box(14,1,10,'#6b6c72', 0,-.5,-5);
+put(new THREE.BoxGeometry(14,1,10), new THREE.MeshStandardMaterial({color:'#55565d', roughness:.42, metalness:.05}), 0,-.5,-5);
+put(new THREE.BoxGeometry(14,.06,.06), new THREE.MeshBasicMaterial({color:'#8a7a5a'}), 0,.0,0.01);   // muchia scenei
 box(24,.1,3,'#5a4330', 0,-1.05,1.5);
 for(let k=0;k<12;k++){ const top = -1 + .63*(k+1), z = 3+.9*k;
   box(20,.63,.9,'#2c241e', 0, top-.315, z+.45); }
-{ const seat = new THREE.InstancedMesh(new THREE.BoxGeometry(.46,.5,.1), mat('#2c1a63'), 12*30), m = new THREE.Matrix4(); let n=0;
+{ const seat = new THREE.InstancedMesh(new THREE.BoxGeometry(.46,.5,.1), new THREE.MeshStandardMaterial({color:'#3a2478', roughness:.8, emissive:'#0b0719'}), 12*30), m = new THREE.Matrix4(); let n=0;
   for(let k=0;k<12;k++) for(let i=0;i<30;i++){ const x=-8.7+i*.6; if(k>=7 && Math.abs(x)>6.8) continue; m.makeTranslation(x, -1+.63*(k+1)+.4, 3+.9*k+.7); seat.setMatrixAt(n++, m); } seat.count=n; scene.add(seat); }
 for(const s of [-1,1]) put(new THREE.BoxGeometry(.1,8,10), new THREE.MeshBasicMaterial({color:'#6a4a90', transparent:true, opacity:.08, depthWrite:false}), s*7.2, 4, -5.2);
 
+const hairGeo = new THREE.SphereGeometry(.125,14,8,0,Math.PI*2,0,Math.PI*.55), blobGeo = new THREE.CircleGeometry(.32,20);
+const blobMat = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,2,32,32,32);
+  g.addColorStop(0,'rgba(0,0,0,.6)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
+  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}); })();
 const bodyGeo = new THREE.CapsuleGeometry(.17,.5,4,10), headGeo = new THREE.SphereGeometry(.12,14,10), legGeo = new THREE.BoxGeometry(.28,.7,.18);
 function person(x,y,z,top,sit=false){
   const d = sit ? -.35 : 0;
   put(legGeo, mat('#22242c'), x, y+(sit?.2:.36), z).scale.y = sit?.55:1;
   put(bodyGeo, mat(top), x, y+1.07+d, z).scale.z = .65;
   put(headGeo, mat('#d2a585'), x, y+1.62+d, z);
+  put(hairGeo, mat('#2a1d16',.9), x, y+1.67+d, z-.015).scale.set(1,.8,1);
+  const sh = put(blobGeo, blobMat, x, y+.012, z); sh.rotation.x = -Math.PI/2; sh.renderOrder = 1;
 }
 const PEOPLE = {}; let mark = 0;
 const begin = () => mark = scene.children.length, end = k => (PEOPLE[k] ||= []).push(...scene.children.slice(mark));
@@ -435,6 +442,10 @@ begin(); person(3.55,0,-4.6,'#33353d',true); end('band');
 for(let i=0;i<11;i++){ const x=-5+i, z=-1.1-.02*x*x;
   begin(); person(x,0,z,['#f0ebe1','#8a2230','#2a3d70','#cbb48c','#3a3c46'][i%5]); end(i===5?'vorb':'sol'); cyl(.025,.018,.18,'#101014', x+.13,1.42,z+.2); }
 
+{ const c = document.createElement('canvas'); c.width = 512; c.height = 8; const x = c.getContext('2d');
+  for(let i=0;i<512;i++){ const v = 14 + 9*Math.pow(Math.sin(i/512*Math.PI*46),2); x.fillStyle = `rgb(${v},${v},${v+5})`; x.fillRect(i,0,1,8); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  put(new THREE.PlaneGeometry(13.6,6.6), new THREE.MeshStandardMaterial({map:t, roughness:.95}), 0,3.3,-10.05); }
 /* ---------- 5 ecrane LED (grafică orientativă, controlate de altcineva) ---------- */
 const WID = [1,1.5,5,1.5,1], GAP = .12, TOT = WID.reduce((a,b)=>a+b)+GAP*4;
 const ledCanvas = document.createElement('canvas'); ledCanvas.width=1048; ledCanvas.height=300;
@@ -571,6 +582,13 @@ for(const s of [-1,1]){
   tag(s<0?'FS-S':'FS-D', V(s*10.2,7.65,10.35), '#e8f0ff');
 }
 
+{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.25,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
+  const tex = new THREE.CanvasTexture(c), byMat = new Map(); scene.traverse(o => { if(o.isMesh) byMat.set(o.material, o); });
+  for(const l of lenses){ const mesh = byMat.get(l.lm); if(!mesh) continue;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:'#000', blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false, transparent:true}));
+    mesh.updateWorldMatrix(true,false); mesh.getWorldPosition(sp.position); const big = mesh.geometry.type==='PlaneGeometry' || l.group[0]==='t' ? 1.1 : .8;
+    sp.scale.setScalar(big); sp.renderOrder = 5; scene.add(sp); l.halo = sp; } }
 /* ---------- stare și tranziții ---------- */
 let song = 1, idx = 0, manual = null;
 const ones = () => Object.fromEntries(Object.keys(GROUPS).map(k=>[k,1]));
@@ -612,7 +630,7 @@ function apply(){
   const on = (g,alt) => { const type = GROUPS[g][0]; const m = bumpK && (type==='z'||type==='st') ? cur.m[g]+(1-cur.m[g])*bumpK : cur.m[g]; return (type!=='p' ? lv[type] : alt===undefined ? sum/2 : alt ? p2 : lv.p)*m; };
   for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9; if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
   for(const b of beams){ const type = GROUPS[b.group][0], v = on(b.group,!!b.alt); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.24,t:.3,f:.2})[type]; b.o.visible = showBeams && v>0; if(type==='z') b.o.scale.set(cur.a,1,cur.a); }
-  for(const l of lenses){ const type = GROUPS[l.group][0]; l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*on(l.group,!!l.alt)); }
+  for(const l of lenses){ const type = GROUPS[l.group][0], v = on(l.group,!!l.alt); l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*v); if(l.halo){ l.halo.material.color.copy(col(type,!!l.alt)).multiplyScalar(.9*v); l.halo.visible = v>.01; } }
   ledMat.color.setScalar(cur.led/100*1.5);
   hemi.intensity = work ? 2.2 : .34 + cur.h*1.1 + cur.t*.009;
   hemi.color.set('#aab6e0').lerp(GOLD, Math.min(.75,cur.t/50));
