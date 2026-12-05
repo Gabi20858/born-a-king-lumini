@@ -247,6 +247,7 @@ const WEL = {stO:.5, stB:.5, zC:0, pC:.5};                  // bun venit
 const SPK = {stO:0, stB:0, zC:0, pC:.5};                    // doar vorbitorul
 const RET = {stS:0, zC:0, pC:.5};                           // muzicienii revin
 const OUT = {stO:.4, stB:.4};                               // corul iese
+const CHOIR = {zS:.25, zL:.25, zR:.25, zB:.25, zC:1, pO:.35, pC:1, pB:.35};   // focus pe cor, restul coborât
 const G = {p:'verde', z:'aur'};
 const SOL = {stO:0, stB:0, zC:0, pC:.5};                    // statice doar pe solist, fără cor
 const SONGS = [
@@ -258,7 +259,7 @@ const SONGS = [
   ['0b Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
  ['1. God Rest Ye Merry Gentlemen','albI','aur',[
   ['Primul acord: lumină plină','0:00','E',0,'lumină plină pe toată scena (cerut în setlist)'],
-  ['Strofa 1 „Vă bucurați…”: scade','la intrarea vocii','C',3,''],
+  ['Strofa 1 „Vă bucurați…”: scade','0:13','C',3,''],
   ['Refren 1: crește și rămâne','0:44','D',0,'ține și pe strofa 2'],
   ['Strofa 3 „Veniți…”: scade înainte de final','1:40','C',3,''],
   ['Refren final','2:10','E',0,'paruri roșu',sw('rosu','aur')],
@@ -274,8 +275,8 @@ const SONGS = [
   ['Intro și strofa 1 „Ai venit din…”','0:00','B',4,''],
   ['Refren 1 „Veniți…”: crește','1:06','C',3,''],
   ['Refren 2: crește','2:33','D',3,''],
-  ['Bridge: scade','3:18','C',3,''],
-  ['Refren final: vârf','3:51','E',2,''],
+  ['Bridge: scade, focus pe cor','3:10','=',3,'FOCUS PE COR: Z2, Z4, Z9, Z11 la 65% și paruri P3–P5 la 60%; restul coborât: statice 20, celelalte zoomuri ~15, P1–P2 și P6–P7 ~20',null,[20,60,65,30],CHOIR,0,{t:5}],
+  ['Al doilea refren: focus pe toată scena','3:35','E',2,'toată lumea de pe scenă: orchestră, trupă, cor, soliști'],
   ['Outro','4:28','A',5,''],
   ['Corul iese, Cristi vorbește','','=',3,'statice soliști 65, paruri auriu 25; fără blackout',{p:'aur',z:'aur'},[65,25,0,15],OUT]]],
  ['4. Noel','alb','aur',[
@@ -295,7 +296,7 @@ const SONGS = [
   ['Refren „Gloria”: crește și rămâne','1:59:58','D',0,''],
   ['Strofa 3 (pian și bas): cade','2:01:20','A',0,'moment dramatic'],
   ['Refren final: explozie','2:01:47','E',0,''],
-  ['Ending','','A',6,'']],NC],
+  ['Ending','≈2:02:21','A',6,'']],NC],
  ['7. Christmas Day','rosu','aur',[
   ['Intro','0:00','D',0,''],
   ['Strofa 1 „Ce bucurii…”: scade','0:15','B',2,''],
