@@ -257,7 +257,13 @@ const SONGS = [
   ['Verificare, uși, countdown','18:00','=',3,'sală aprinsă; statice 30, paruri verde regal 20, zoom stins',null,[30,20,0,40],null,1],
   ['Urcare pe scenă: orchestră, trupă, cor','19:25','=',5,'trebuie să vadă treptele',null,[40,25,0,40],null,1],
   ['Sala în întuneric: doar orchestra și trupa','19:30','=',5,'ecran negru',null,[40,30,0,0],OB],
-  ['0a Intro orchestră și band (3 min)','','=',20,'urcare lentă; Z1 și Z12 auriu 30',G,[55,45,30,0],OB],
+  ['0a Intro: început liniștit (0:00)','','=',3,'doar orchestra și trupa; fără bas în sunet',G,[25,15,0,0],OB],
+  ['0a Intro: primele lovituri de tobă (≈0:21)','','=',0,'intră basul și tobele',G,[45,45,25,0],OB,0,{sub:'a'}],
+  ['0a Intro: construcție (≈1:07)','','=',4,'se adaugă un strat mai strălucitor',G,[55,60,40,0],OB,0,{sub:'b'}],
+  ['0a Intro: respirație (≈1:48)','','=',2,'basul iese pe bucăți',G,[35,30,15,0],OB,0,{sub:'c'}],
+  ['0a Intro: revine (≈2:10)','','=',0,'',G,[55,60,40,0],OB,0,{sub:'d'}],
+  ['0a Intro: vârf (≈2:32)','','=',2,'cel mai plin moment',G,[75,80,60,0],OB,0,{sub:'e'}],
+  ['0a Intro: se taie (≈2:50)','','=',0,'blackout pe tăietura din muzică',G,[0,0,0,0],OB,0,{sub:'f'}],
   ['0b Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
  ['1. God Rest Ye Merry Gentlemen','albI','aur',[
   ['Primul acord: lumină plină','0:00','E',0,'lumină plină pe toată scena (cerut în setlist)'],
@@ -681,8 +687,8 @@ function show(instant=false){
 /* ---------- redare pe muzică ---------- */
 function secs(t){ const m = String(t).match(/(\d+):(\d\d)(?::(\d\d))?/); if(!m) return null; return m[3]===undefined ? +m[1]*60 + +m[2] : +m[1]*3600 + +m[2]*60 + +m[3]; }
 const mmss = t => { t = Math.max(0,Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), x = String(t%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
-const BASE = SONGS.map((x,i)=>SONGS.slice(0,i).reduce((n,y)=>n+y[3].length,0));
-const num = (i,j) => BASE[i]+j+1;
+const LBL = (()=>{ let n = 0; return SONGS.map(x=>x[3].map(c=>{ const sub = c[9]&&c[9].sub; if(sub) return n+sub; n++; return String(n); })); })();
+const num = (i,j) => LBL[i][j];
 const fadeTxt = c => { const f = c[3]; return f ? `fade ${String(f).replace('.',',')}s` : 'snap'; };
 let yt = null, ytOk = false, playing = false, hold = false, pre = false, ended = false, ovT = 0, ovAt = -1e9;
 let want = null, stuckAt = 0, retried = false;
