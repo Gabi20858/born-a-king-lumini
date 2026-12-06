@@ -725,7 +725,7 @@ function follow(instant=false){
   if(bk!==bumpK){ bumpK = bk; apply(); }
 }
 function label(){ const txt = !ytOk ? 'Se încarcă filmarea…' : playing ? '⏸ Pauză' : '▶ Pornește sunetul și luminile'; $('ytgo').textContent = txt; $('pGo').textContent = playing ? '⏸ Pauză' : '▶ Pornește'; $('ytgo').disabled = !ytOk; }
-function seek(t){ want = t; ovT = t; ovAt = performance.now(); ended = false; if(ytOk && playing) yt.seekTo(t,true); follow(true); }
+function seek(t){ want = t; ovT = t; ovAt = performance.now(); ended = false; if(ytOk && playing) yt.seekTo(t,true); follow(); }
 function play(){
   if(!ytOk || !syncing()) return; const s = VID[song];
   const st = yt.getPlayerState();
