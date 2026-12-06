@@ -690,6 +690,7 @@ const syncing = () => !!VID[song];
 const vidId = () => yt.getVideoData ? (yt.getVideoData()||{}).video_id : VID[song]?.v;
 function nowT(){
   const s = VID[song];
+  if(!playing && want!==null) return want;
   if(performance.now()-ovAt < 700) return ovT;
   if(!ytOk) return s.start;
   const st = yt.getPlayerState(); if(st===-1 || st===5 || (vidId() && vidId()!==s.v)) return want ?? s.start;
@@ -724,12 +725,13 @@ function follow(instant=false){
   if(bk!==bumpK){ bumpK = bk; apply(); }
 }
 function label(){ const txt = !ytOk ? 'Se încarcă filmarea…' : playing ? '⏸ Pauză' : '▶ Pornește sunetul și luminile'; $('ytgo').textContent = txt; $('pGo').textContent = playing ? '⏸ Pauză' : '▶ Pornește'; $('ytgo').disabled = !ytOk; }
-function seek(t){ want = t; ovT = t; ovAt = performance.now(); ended = false; if(ytOk) yt.seekTo(t,true); follow(true); }
+function seek(t){ want = t; ovT = t; ovAt = performance.now(); ended = false; if(ytOk && playing) yt.seekTo(t,true); follow(true); }
 function play(){
   if(!ytOk || !syncing()) return; const s = VID[song];
   const st = yt.getPlayerState();
-  if(ended || st===0 || (st===2 && (yt.getCurrentTime()>=s.end-.5 || yt.getCurrentTime()<s.start-5))) yt.seekTo(s.start,true);
-  ended = false; hold = false; if(want!==null && (st===-1 || st===5)) yt.seekTo(want,true); yt.playVideo();
+  if(want!==null) yt.seekTo(want,true);
+  else if(ended || st===0 || (st===2 && (yt.getCurrentTime()>=s.end-.5 || yt.getCurrentTime()<s.start-5))) yt.seekTo(s.start,true);
+  ended = false; hold = false; yt.playVideo();
 }
 function toggle(){ if(!ytOk || !syncing()) return; playing ? yt.pauseVideo() : play(); }
 function go(j){
@@ -763,7 +765,8 @@ function startYT(){
   yt = new YT.Player('ytp', {videoId:s.v, width:'100%', height:'100%', playerVars:{start:s.start, playsinline:1, rel:0},
     events:{
       onReady: () => { ytOk = true; if(syncing()) yt.cueVideoById({videoId:VID[song].v, startSeconds:VID[song].start}); label(); },
-      onStateChange: e => { if(!syncing()){ if(e.data===1) yt.pauseVideo(); return; } if(e.data===1){ want = null; stuckAt = 0; playing = true; hold = false; ended = false; follow(); } else if(e.data===2){ playing = false; if(bumpK){ bumpK=0; apply(); } } else if(e.data===0){ onEnd(); } label(); },
+      onStateChange: e => { if(!syncing()){ if(e.data===1) yt.pauseVideo(); return; } if(e.data===2 && playing){ want = yt.getCurrentTime(); }
+    if(e.data===1){ want = null; stuckAt = 0; playing = true; hold = false; ended = false; follow(); } else if(e.data===2){ playing = false; if(bumpK){ bumpK=0; apply(); } } else if(e.data===0){ onEnd(); } label(); },
       onError: e => { $('ytgo').textContent = `YouTube nu redă aici (cod ${e.data}). Folosește linkul „YouTube ↗” de jos.`; }
     }});
 }
