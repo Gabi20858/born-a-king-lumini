@@ -273,13 +273,13 @@ const SONGS = [
   ['Strofa 3 „Veniți…”: scade înainte de final','1:40','C',3,''],
   ['Refren final','2:10','E',0,'paruri roșu',sw('rosu','aur')],
   ['Final','2:37','A',4,'']]],
- ['2. Cu bucurie să cântați','rosu','aur',[
-  ['Intro','0:00','B',3,''],
-  ['Refren 1: crește și rămâne','0:51','D',0,'ține și pe strofa 2'],
-  ['Strofa 3 „În măreție…”: cade energia','2:12','B',2,''],
-  ['Refren 3: revine','2:48','D',0,'ține și pe bridge'],
-  ['Din bridge în refrenul final: schimbare de culoare','3:36','E',1,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
-  ['Final','4:21','A',5,'']]],
+ ['2. The Bells','rosu','aur',[
+  ['Intro și strofa 1 „Se aud armonii”','0:00','C',2,''],
+  ['Refren „Glorie în înălțime”: crește și rămâne','0:51','D',0,''],
+  ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
+  ['Refren final: cad tobele','2:52','B',0,'revii la roșu pe paruri'],
+  ['Refren final: explozie','3:08','E',0,'ține până la capăt'],
+  ['Ultimul „Aleluia”, pe „-ia”','3:48','0',0,'blackout total 2–3 secunde']]],
  ['3. Adore','verde','aur',[
   ['Intro și strofa 1 „Ai venit din…”','0:00','B',4,''],
   ['Refren 1 „Veniți…”: crește','1:06','C',3,''],
@@ -367,21 +367,28 @@ const SONGS = [
   ['„Veniți să ne-nchinăm”: schimbare de culoare','4:00','D',2,'alb pe paruri',sw('alb','aur')],
   ['Ultimul refren','4:56','E',0,'revii la verde regal pe paruri'],
   ['Acordul final','5:44','A',3,'']]],
- ['12. The Bells','rosu','aur',[
-  ['Intro și strofa 1 „Se aud armonii”','0:00','C',2,''],
-  ['Refren „Glorie în înălțime”: crește și rămâne','0:51','D',0,''],
-  ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
-  ['Refren final: cad tobele','2:52','B',0,'revii la roșu pe paruri'],
-  ['Refren final: explozie','3:08','E',0,'ține până la capăt'],
-  ['Ultimul „Aleluia”, pe „-ia”','3:48','0',0,'blackout total 2–3 secunde, singurul din concert']]],
+ ['12. Cu bucurie să cântați','rosu','aur',[
+  ['Intro','0:00','B',3,''],
+  ['Refren 1: crește și rămâne','0:51','D',0,'ține și pe strofa 2'],
+  ['Strofa 3 „În măreție…”: cade energia','2:12','B',2,''],
+  ['Refren 3: revine','2:48','D',0,'ține și pe bridge'],
+  ['Din bridge în refrenul final: schimbare de culoare','3:36','E',1,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
+  ['Final','4:21','A',5,'']]],
  ['13. O noapte preasfințită','albI','aur',[
   ['Intro (flaut), din negru','2:06:28','A',4,''],
   ['Strofa 1 „O noapte preasfințită”','2:07:28','B',4,'tavan auriu ~40% din T; refren la 2:08:12',null,null,null,0],
   ['Strofa 3 „…saltă o inimă”','2:09:47','D',6,'',null,null,null,0],
   ['Strofa 4 și ultimul refren: coborâre lentă','2:10:55','A',30,'',null,null,null,0]]],
+ ['Bis: Îngeri mii','alb','aur',[
+  ['Strofa 1 „Îngeri mii în ceruri”','1:59:32','C',2,''],
+  ['Refren „Gloria”: crește și rămâne','1:59:58','D',0,''],
+  ['Strofa 3 (pian și bas): cade','2:01:20','A',0,'moment dramatic'],
+  ['Refren final: explozie','2:01:47','E',0,''],
+  ['Ending','≈2:02:21','A',6,'']]],
  ['Final (~21:00)','aur','aur',[
   ['Mulțumiri','','=',5,'tavan din T; statice 70, paruri auriu 30',null,[70,30,0,15],null,0],
   ['Apel la donații (QR pe ecran)','','=',3,'tavan din T; statice 60, paruri verde regal 20',{p:'verde',z:'aur'},[60,20,0,60],null,0],
+  ['Prezentare carte de meditații Advent','','=',3,'tavan din T; statice 70 pe vorbitor, paruri auriu 30',null,[70,30,0,40],null,0],
   ['Închiderea serii','','=',5,'sală aprinsă; statice 50, paruri auriu 30',null,[50,30,0,60],null,1],
   ['Ieșirea publicului (~20 min)','','=',3,'sală aprinsă; statice 30, paruri verde regal 20',{p:'verde',z:'aur'},[30,20,0,60],null,1]]]
 ];
@@ -760,7 +767,7 @@ let song = 1, idx = 0, manual = null;
 const ones = () => Object.fromEntries(Object.keys(GROUPS).map(k=>[k,1]));
 const CEIL = {'0':0,A:0,B:5,C:10,D:18,E:25};                 // tavan (T1–T6) pe look
 const CEILX = {'0a Intro orchestră și band (3 min)':10,'Tranziție spre piesa 9: intră pad-urile':5,'Corul revine pe scenă (moment nestabilit)':10};
-const SPEECH = {'Corul iese, Cristi vorbește':10,'Bun venit':10,'Mesaj':8,'Mulțumiri':40,'Apel la donații (QR pe ecran)':40,'Închiderea serii':0};  // spot de urmărire; valoarea = tavan
+const SPEECH = {'Corul iese, Cristi vorbește':10,'Bun venit':10,'Mesaj':8,'Mulțumiri':40,'Apel la donații (QR pe ecran)':40,'Prezentare carte de meditații Advent':40,'Închiderea serii':0};  // spot de urmărire; valoarea = tavan
 const GOLD = new THREE.Color(C.aur[1]), FSC = new THREE.Color('#e8f0ff');
 const cur = {st:0,p:0,z:0,led:0,h:0,t:0,f:0,p2:0,a:1, m:ones(), cp:new THREE.Color(), cp2:new THREE.Color(), cz:new THREE.Color()};
 let fx = null, fxk = 1;                                     // efect pe dimmerul zoomurilor
@@ -772,7 +779,7 @@ let bumpK = 0;
 // redare pe muzică: filmările de referință; timpii cue-urilor sunt cei din coloana de timp
 const VID = {
   1:{v:'K01cCKfA-6M',start:0,end:164,src:'Phil Wickham'},
-  2:{v:'8yjfXvH0Kkw',start:0,end:272,src:'BBSO'},
+  2:{v:'TtNwlAXMWx8',start:0,end:236,src:'BBSO'},
   3:{v:'-q35NbwhNsY',start:0,end:289,src:'BBSO'},
   4:{v:'5Vwu-t7QRaE',start:0,end:259,src:'Chris Tomlin ft. Lauren Daigle'},
   5:{v:'1j_z2HV54vw',start:7352,end:7545,src:'BBSO, evenimentul anual 2024'},
@@ -782,8 +789,9 @@ const VID = {
   12:{v:'sPiFsJDgIq8',start:0,end:260,src:'Phil Wickham'},
   13:{v:'q4F8W0EvSb4',start:830,end:1349,bumps:[836,1187,1341],src:'concertul nostru din 14 dec. 2025'},
   14:{v:'iFvEkxOhcvw',start:0,end:353,src:'BBSO'},
-  15:{v:'TtNwlAXMWx8',start:0,end:236,src:'BBSO'},
-  16:{v:'sTVvlehQY2s',start:7588,end:7929,src:'BBSO, 24 dec. 2025'}
+  15:{v:'8yjfXvH0Kkw',start:0,end:272,src:'BBSO'},
+  16:{v:'sTVvlehQY2s',start:7588,end:7929,src:'BBSO, 24 dec. 2025'},
+  17:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'}
 };
 const snapState = s => ({st:s.st,p:s.p,z:s.z,led:s.led,h:s.h,t:s.t,f:s.f,p2:s.p2,a:s.a,m:{...s.m},cp:s.cp.clone(),cp2:s.cp2.clone(),cz:s.cz.clone()});
 function apply(){
