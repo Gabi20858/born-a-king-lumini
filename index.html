@@ -60,7 +60,8 @@ body.novid #vnone{display:flex}
 #vlocal{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:14px;background:#0c0e15;color:var(--mut);z-index:3;font-size:13px}
 #vlocal b{color:#fff;font-size:15px} #vlocal small{color:var(--acc)}
 #vlocal .pick{background:var(--acc);color:#16120a;font-weight:700;border-radius:999px;padding:8px 16px;cursor:pointer}
-#vlocal input{display:none}
+#vlocal .pick{position:relative;overflow:hidden}
+#vlocal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px}
 body.local #vlocal{display:flex} body.local #pLink{display:none}
 body.novid #ytgo{display:none}
 #ytgo{border:0;border-radius:0;background:var(--acc);color:#16120a;font-size:16px;padding:12px;flex:none}
@@ -110,7 +111,7 @@ body.novid #ytgo{display:none}
 </style>
 <main>
   <section id="side">
-    <div id="vbox"><div id="ytp"></div><div id="vlocal"><b>Intro orchestră și band</b><span>Alege fișierul audio al intro-ului (de la MD). Se redă doar pe dispozitivul tău, nu se încarcă nicăieri.</span><label class="pick">Alege fișierul<input type="file" id="aFile" accept="audio/*,video/*"></label><small id="aName"></small></div><div id="vnone">Moment fără filmare.<br>Treci mai departe cu „Cue ▶”.</div></div>
+    <div id="vbox"><div id="ytp"></div><div id="vlocal"><b>Intro orchestră și band</b><span>Alege fișierul audio al intro-ului (de la MD). Se redă doar pe dispozitivul tău, nu se încarcă nicăieri.</span><span class="pick">Alege fișierul<input type="file" id="aFile" accept=".mp3,.m4a,.wav,.aac,.ogg,.mp4,audio/*" aria-label="Alege fișierul intro"></span><small id="aName"></small></div><div id="vnone">Moment fără filmare.<br>Treci mai departe cu „Cue ▶”.</div></div>
     <button id="ytgo" disabled>Se încarcă filmarea…</button>
     <div id="nowbox"><div id="big"><small>CUE</small><span id="bigN">1</span></div><div id="nowtxt"><div id="cueText"></div><div id="cueNote"></div><div id="levels"></div></div></div>
     <span id="nextCue"></span>
@@ -959,9 +960,12 @@ function loadSong(i, cue=0, auto=false){
 }
 function onState(e){ if(!syncing()){ if(e.data===1) yt.pauseVideo(); return; } if(e.data===2 && playing){ want = pl().getCurrentTime(); }
     if(e.data===1){ want = null; stuckAt = 0; playing = true; hold = false; ended = false; follow(); } else if(e.data===2){ playing = false; if(bumpK){ bumpK=0; apply(); } } else if(e.data===0){ onEnd(); } label(); }
-$('aFile').onchange = e => { const f = e.target.files[0]; if(!f) return;
+const useFile = f => { if(!f) return;
   if(A.a.src) URL.revokeObjectURL(A.a.src); A.a.src = URL.createObjectURL(f); A.name = f.name;
-  A.a.onloadedmetadata = () => { A.loaded = true; VID[0].end = Math.min(164.5, A.a.duration||164.5); $('seek').max = VID[0].end; $('aName').textContent = '✓ ' + f.name; if(song===0) loadSong(0); }; };
+  A.a.onloadedmetadata = () => { A.loaded = true; VID[0].end = Math.min(164.5, A.a.duration||164.5); $('seek').max = VID[0].end; $('aName').textContent = '✓ ' + f.name; if(song===0) loadSong(0); };
+  A.a.onerror = () => { $('aName').textContent = 'Browserul nu poate reda fișierul ăsta. Încearcă mp3 sau m4a.'; }; };
+$('aFile').addEventListener('change', e => useFile(e.target.files[0]));
+for(const ev of ['dragover','drop']) $('vlocal').addEventListener(ev, e => { e.preventDefault(); if(ev==='drop') useFile(e.dataTransfer.files[0]); });
 function startYT(){
   const s = VID[song] || VID[1];
   yt = new YT.Player('ytp', {videoId:s.v, width:'100%', height:'100%', playerVars:{start:s.start, playsinline:1, rel:0},
