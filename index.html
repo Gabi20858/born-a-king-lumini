@@ -228,10 +228,11 @@ body.novid #play{display:none}
 <script type="module">
 const $ = id => document.getElementById(id);
 window.addEventListener('error', () => { if(!window.__ready) $('err').style.display='block'; }, true);
-let THREE, OrbitControls;
+let THREE, OrbitControls, mergeGeometries;
 try {
   THREE = await import('three');
   ({OrbitControls} = await import('three/addons/controls/OrbitControls.js'));
+  ({mergeGeometries} = await import('three/addons/utils/BufferGeometryUtils.js'));
 } catch(e) { $('err').style.display='block'; throw e; }
 
 /* ---------- culori și look-uri ---------- */
@@ -417,36 +418,195 @@ const hairGeo = new THREE.SphereGeometry(.125,14,8,0,Math.PI*2,0,Math.PI*.55), b
 const blobMat = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,2,32,32,32);
   g.addColorStop(0,'rgba(0,0,0,.6)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
   return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}); })();
-const bodyGeo = new THREE.CapsuleGeometry(.17,.5,4,10), headGeo = new THREE.SphereGeometry(.12,14,10), legGeo = new THREE.BoxGeometry(.28,.7,.18);
-function person(x,y,z,top,sit=false){
-  const d = sit ? -.35 : 0;
-  put(legGeo, mat('#22242c'), x, y+(sit?.2:.36), z).scale.y = sit?.55:1;
-  put(bodyGeo, mat(top), x, y+1.07+d, z).scale.z = .65;
-  put(headGeo, mat('#d2a585'), x, y+1.62+d, z);
-  put(hairGeo, mat('#2a1d16',.9), x, y+1.67+d, z-.015).scale.set(1,.8,1);
-  const sh = put(blobGeo, blobMat, x, y+.012, z); sh.rotation.x = -Math.PI/2; sh.renderOrder = 1;
-}
-const PEOPLE = {}; let mark = 0;
-const begin = () => mark = scene.children.length, end = k => (PEOPLE[k] ||= []).push(...scene.children.slice(mark));
 for(const [z0,h] of [[-6.5,.4],[-7.5,.8],[-8.5,1.2]]) box(8,h,1,'#2b2c33', 0,h/2,z0);
-begin(); for(const [n,z,h] of [[13,-6.5,.4],[14,-7.5,.8],[13,-8.5,1.2]]) for(let i=0;i<n;i++) person((i-(n-1)/2)*.58, h, z, '#e8e3d7'); end('cor');
-for(const [x,z] of [[-2.6,-3.1],[-3.6,-3.2],[-4.6,-3.3],[-5.6,-3.4],[-2.75,-4.5],[-3.75,-4.6],[-4.85,-4.7],[-5.95,-4.8]]){
-  begin(); person(x,0,z,'#3a3b44',true); end('orch'); box(.5,.34,.02,'#15161b', x+.25,1.05,z+.6); cyl(.012,.012,.9,'#15161b', x+.25,.45,z+.6);
-  const v = put(new THREE.SphereGeometry(.17,12,8), mat('#8a4a20',.4), x+.1, .8, z+.28); v.scale.set(.7,1.1,.35); }
-box(2.6,.4,1.55,'#2b2c33', -5.6,.2,-6.12); begin(); person(-6,.4,-6.35,'#3a3b44',true); person(-4.95,.4,-6.35,'#3a3b44',true); end('orch');
-box(2.6,.4,2.6,'#2b2c33', 5.6,.2,-8); begin(); person(5.6,.4,-8.3,'#33353d',true); end('band');
-{ const k = cyl(.3,.3,.45,'#7a1626', 5.6,.72,-7.7); k.rotation.x = Math.PI/2; }
-for(const [dx,y,dz] of [[-.5,1.0,-.2],[.5,.85,-.2],[-.15,1.2,0],[.25,1.2,0]]) cyl(.17,.17,.18,'#7a1626', 5.6+dx,y,-7.7+dz);
-for(const [dx,y] of [[-.75,1.55],[.75,1.45]]) cyl(.27,.27,.02,'#c8a24a', 5.6+dx,y,-7.5);
-{ const g = new THREE.MeshStandardMaterial({color:'#bcd8ff', transparent:true, opacity:.13, depthWrite:false});
-  put(new THREE.BoxGeometry(2.4,1.9,2.4), g, 5.6,1.35,-8); }
-for(const [x,z,c] of [[5.75,-5.85,'#17181d'],[6.15,-4.5,'#9a1d1d'],[6.25,-3.1,'#e9e6dd'],[3.1,-2.85,'#c89356'],[4.45,-2.75,'#c89356']]){
-  begin(); person(x,0,z,'#4a4c57'); end('band'); const g = put(new THREE.SphereGeometry(.2,12,8), mat(c,.4), x-.06,1.0,z+.22); g.scale.set(1,1.2,.3);
-  const n = box(.62,.05,.04,'#2a1a10', x+.34,1.2,z+.22); n.rotation.z = .45; }
-box(1.9,.32,1.4,'#08080a', 2.3,.82,-4.6); for(const [x,z] of [[1.5,-4.05],[1.5,-5.15],[3.1,-4.6]]) cyl(.05,.05,.66,'#08080a', x,.33,z);
-begin(); person(3.55,0,-4.6,'#33353d',true); end('band');
-for(let i=0;i<11;i++){ const x=-5+i, z=-1.1-.02*x*x;
-  begin(); person(x,0,z,['#f0ebe1','#8a2230','#2a3d70','#cbb48c','#3a3c46'][i%5]); end(i===5?'vorb':'sol'); cyl(.025,.018,.18,'#101014', x+.13,1.42,z+.2); }
+box(2.6,.4,1.55,'#2b2c33', -5.6,.2,-6.12);
+box(2.6,.4,2.6,'#2b2c33', 5.6,.2,-8);
+/* ---------- oameni și instrumente (modele detaliate, aceeași dispunere ca pe scena primită) ---------- */
+const PEOPLE = {};
+{
+  let seed = 11;
+  const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd()*a.length)];
+  const geoCache = new Map(), G = (k, fn) => { if(!geoCache.has(k)) geoCache.set(k, fn()); return geoCache.get(k); };
+  const matCache = new Map();
+  const std = (color, rough=.7, metal=0) => { const k = color+'|'+rough+'|'+metal; if(!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({color, roughness:rough, metalness:metal})); return matCache.get(k); };
+  const mesh = (geo, m) => new THREE.Mesh(geo, m);
+  const bx = (w,h,d,m) => mesh(G(`b${w},${h},${d}`, ()=>new THREE.BoxGeometry(w,h,d)), m);
+  const cy = (rt,rb,h,m,seg=16) => mesh(G(`c${rt},${rb},${h},${seg}`, ()=>new THREE.CylinderGeometry(rt,rb,h,seg)), m);
+  const sp = (r,m) => mesh(G(`s${r}`, ()=>new THREE.SphereGeometry(r,16,12)), m);
+  const at = (o,x,y,z) => { o.position.set(x,y,z); return o; };
+  const M = {
+    black: std(0x0e0e10,.6), wood: std(0x7a3e1a,.42), woodLight: std(0xc89356,.5), woodDark: std(0x2a1a10,.6),
+    chrome: std(0xd0d4da,.25,1), gold: std(0xd2a443,.3,1), cymbal: std(0xbf9a46,.32,.9), pianoBlack: std(0x050506,.12,.15),
+    soundboard: std(0xc89a5c,.55), keysW: std(0xf3f1ea,.4), spk: std(0x2e3034,.55,.15), grille: std(0x404248,.85,.2),
+    absorber: std(0x2e3036,.95), cageFrame: std(0x8fa2b8,.4,.6),
+    plexi: new THREE.MeshPhysicalMaterial({color:0xd6ecff, roughness:.05, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide}),
+  };
+  const SKIN = [0xe3bf9e,0xd3a684,0xbf8d6a,0x9c6a4a], HAIR = [0x17110c,0x24180f,0x35261a,0x0d0d0d,0x4f3725,0x6e6a66];
+  const ARM = {
+    down:{R:[.06,-.18,.07],L:[.06,-.18,.07]}, folder:{R:[-.3,-1.4,.14],L:[-.3,-1.4,.14]}, mic:{R:[-.35,-2.5,.35],L:[.06,-.2,.08]},
+    guitar:{R:[-.25,-1.2,.5],L:[-.8,-1,.15]}, violin:{R:[-.95,-.7,.25],L:[-1.35,-1.05,-.15]}, cello:{R:[-.55,-.8,.35],L:[-.95,-1.05,.32]},
+    flute:{R:[-1,-1.55,-.35],L:[-.95,-1.7,.45]}, sax:{R:[-.4,-1.3,.5],L:[-.55,-1.35,.5]}, piano:{R:[-.75,-.55,.12],L:[-.75,-.55,.12]}, drum:{R:[-.65,-.85,.05],L:[-.65,-.85,.05]},
+  };
+  function man({sit=false, top=0x222226, bottom=0x141418, arms='down'}={}){
+    const g = new THREE.Group(); g.userData.isPerson = true;
+    const skin = std(pick(SKIN),.62), mT = std(top,.78), mB = std(bottom,.82);
+    const hipY = sit ? .47 : .86, zc = sit ? -.03 : 0;
+    if(!sit){ for(const s of [-1,1]){ g.add(at(bx(.13,.86,.16,mB), .085*s,.43,0)); g.add(at(bx(.12,.06,.26,M.black), .085*s,.03,.05)); } }
+    else for(const s of [-1,1]){ g.add(at(bx(.13,.14,.46,mB), .09*s,hipY,.17)); g.add(at(bx(.12,.47,.13,mB), .09*s,.235,.39)); g.add(at(bx(.12,.06,.24,M.black), .09*s,.03,.45)); }
+    const upper = new THREE.Group(); upper.position.set(0,hipY,zc); g.add(upper);
+    const torso = mesh(G('torso', ()=>new THREE.CapsuleGeometry(.17,.34,4,12)), mT); torso.scale.set(1,1,.62); torso.position.y = .32; upper.add(torso);
+    const head = sp(.105, skin); head.position.y = .78; upper.add(head);
+    const hair = mesh(G('hair', ()=>new THREE.SphereGeometry(.113,16,8,0,Math.PI*2,0,Math.PI*.55)), std(pick(HAIR),.9));
+    hair.position.set(0,.785,-.008); hair.rotation.x = -.3; upper.add(hair);
+    const P = ARM[arms];
+    for(const side of ['R','L']){
+      const sx = side==='R' ? -1 : 1, p = P[side];
+      const sh = new THREE.Group(); sh.position.set(.215*sx,.58,0); sh.rotation.x = p[0]; sh.rotation.z = p[2]*(-sx);
+      const up = mesh(G('uarm', ()=>new THREE.CapsuleGeometry(.048,.22,3,8)), mT); up.position.y = -.155; sh.add(up);
+      const el = new THREE.Group(); el.position.y = -.31; el.rotation.x = p[1]; sh.add(el);
+      const fo = mesh(G('farm', ()=>new THREE.CapsuleGeometry(.042,.2,3,8)), mT); fo.position.y = -.14; el.add(fo);
+      const hand = sp(.045, skin); hand.position.y = -.29; el.add(hand);
+      upper.add(sh); g.userData[side] = el;
+    }
+    const sh = mesh(blobGeo, blobMat); sh.rotation.x = -Math.PI/2; sh.position.y = .012; sh.renderOrder = 1; g.add(sh);
+    g.userData.hipY = hipY; g.userData.upper = upper;
+    return g;
+  }
+  function chair(){ const g = new THREE.Group();
+    g.add(at(bx(.44,.05,.42,M.black),0,.45,.04)); g.add(at(bx(.44,.38,.04,M.black),0,.68,-.17));
+    for(const [x,z] of [[-.19,-.14],[.19,-.14],[-.19,.22],[.19,.22]]) g.add(at(bx(.025,.44,.025,M.black),x,.22,z)); return g; }
+  function musicStand(h=.95){ const g = new THREE.Group();
+    g.add(at(cy(.011,.011,h,M.black,6),0,h/2,0)); g.add(at(cy(.22,.22,.015,M.black,3),0,.01,0));
+    const d = at(bx(.5,.36,.012,M.black),0,h+.12,0); d.rotation.x = .42; g.add(d); return g; }
+  function micStand(h=1.45, boom=.4, tilt=.5){ const g = new THREE.Group();
+    g.add(at(cy(.13,.13,.02,M.black,16),0,.01,0)); g.add(at(cy(.011,.011,h,M.black,6),0,h/2,0));
+    const b = new THREE.Group(); b.position.y = h; b.rotation.x = -(Math.PI/2-tilt); g.add(b);
+    b.add(at(cy(.008,.008,boom,M.black,6),0,boom/2,0)); b.add(at(cy(.02,.016,.14,M.black,8),0,boom+.06,0)); return g; }
+  const handMic = p => { const el = p.userData.R; el.add(at(cy(.02,.014,.17,M.black,8),0,-.38,0)); el.add(at(sp(.03,std(0x3a3b3f,.5,.6)),0,-.48,0)); };
+  const folder = p => { const f = at(bx(.28,.34,.02,std(0x14182a,.6)),0,.37,.43); f.rotation.x = .95; p.userData.upper.add(f); };
+  function guitar(kind){ const g = new THREE.Group();
+    const bodyM = kind==='ac' ? M.woodLight : kind==='el' ? std(0x8e1b1b,.35,.15) : kind==='el2' ? std(0xe9e6dd,.35,.1) : std(0x15151a,.35,.2);
+    const r = kind==='ac' ? .2 : .16, t = kind==='ac' ? .1 : .045;
+    const body = mesh(G('gb'+r+t, ()=>{ const c = new THREE.CylinderGeometry(r,r,t,22); c.rotateX(Math.PI/2); return c; }), bodyM); body.scale.set(1,1.22,1); g.add(body);
+    if(kind==='ac') g.add(at(mesh(G('ghole', ()=>new THREE.CircleGeometry(.055,16)), M.woodDark), .05,.02,t/2+.002));
+    const nl = kind==='bass' ? .88 : .6;
+    g.add(at(bx(nl,.055,.03,M.woodDark), r*.8+nl/2,0,0)); g.add(at(bx(.17,.08,.03,M.woodDark), r*.8+nl+.07,0,0));
+    g.rotation.z = .48; return g; }
+  function violin(sc=1){ const g = new THREE.Group();
+    const b = mesh(G('vb', ()=>new THREE.SphereGeometry(1,14,10)), M.wood); b.scale.set(.1*sc,.035,.18*sc); g.add(b);
+    g.add(at(bx(.025,.02,.22*sc,M.woodDark),0,.01,.27*sc)); return g; }
+  function cello(){ const g = new THREE.Group();
+    const b = mesh(G('vb', ()=>new THREE.SphereGeometry(1,14,10)), M.wood); b.scale.set(.21,.37,.11); b.position.y = .5; g.add(b);
+    g.add(at(bx(.05,.56,.04,M.woodDark),0,1.08,-.01)); g.add(at(cy(.008,.008,.16,M.chrome,6),0,.08,0)); return g; }
+  function sax(){ const g = new THREE.Group();
+    const b = cy(.033,.05,.56,M.gold,12); b.rotation.x = .22; g.add(b);
+    const bell = at(cy(.095,.05,.13,M.gold,16),0,-.24,.13); bell.rotation.x = -1.15; g.add(bell);
+    const n = at(cy(.012,.02,.2,M.gold,8),0,.33,-.06); n.rotation.x = -.9; g.add(n); return g; }
+  function seated(kind, top, bottom){ const g = new THREE.Group(); g.add(chair());
+    const p = man({sit:true, top, bottom, arms:{vn:'violin',va:'violin',vc:'cello',fl:'flute',sx:'sax'}[kind]}); g.add(p);
+    const hip = p.userData.hipY;
+    if(kind==='vn' || kind==='va'){ const v = at(violin(kind==='va'?1.12:1), .11,hip+.55,.12); v.rotation.set(-.25,.55,.35); p.add(v);
+      const bow = at(cy(.004,.004,.72,M.woodDark,4), -.08,hip+.5,.32); bow.rotation.set(.2,0,1.25); p.add(bow); }
+    if(kind==='vc'){ const c = at(cello(),0,0,.42); c.rotation.x = -.18; p.add(c); }
+    if(kind==='fl'){ const f = at(cy(.011,.011,.66,M.chrome,8), -.3,hip+.72,.1); f.rotation.z = Math.PI/2-.12; p.add(f); }
+    if(kind==='sx') p.add(at(sax(), -.04,hip+.28,.24));
+    g.add(at(musicStand(kind==='vc'?.9:1), 0,0,kind==='vc'?.95:.72)); return g; }
+  function standing(kind, {mic=false, top=0x2a2b30, bottom=0x16161a}={}){ const g = new THREE.Group();
+    const p = man({top, bottom, arms:'guitar'}); g.add(p); p.add(at(guitar(kind), -.06,1.03,.16));
+    if(mic){ const m = micStand(1.42,.38,.45); m.position.z = .62; m.rotation.y = Math.PI; g.add(m); } return g; }
+  function combo(){ const g = new THREE.Group();
+    g.add(at(bx(.62,.5,.27,M.spk),0,.33,0)); g.add(at(bx(.56,.36,.01,M.grille),0,.3,.14)); g.add(at(bx(.5,.08,.3,M.black),0,.04,0)); return g; }
+  function bassCab(){ const g = new THREE.Group();
+    g.add(at(bx(.6,1.05,.45,M.spk),0,.525,0)); g.add(at(bx(.54,.95,.01,M.grille),0,.52,.23)); g.add(at(bx(.6,.16,.3,M.black),0,1.13,0)); return g; }
+  function drumKit(){ const g = new THREE.Group(), shell = std(0x5c1220,.32,.25), headM = std(0xe7e3d6,.6);
+    const kick = at(cy(.28,.28,.42,shell,24),0,.28,.36); kick.rotation.x = Math.PI/2; g.add(kick);
+    const kh = at(cy(.27,.27,.01,headM,24),0,.28,.575); kh.rotation.x = Math.PI/2; g.add(kh);
+    g.add(at(cy(.18,.18,.14,M.chrome,20),-.32,.62,.06)); g.add(at(cy(.175,.175,.01,headM,20),-.32,.695,.06));
+    for(const x of [-.16,.18]){ const t = at(cy(.15,.15,.17,shell,20),x,.84,.36); t.rotation.x = -.35; g.add(t); }
+    g.add(at(cy(.2,.2,.4,shell,20),.46,.42,.04)); g.add(at(cy(.195,.195,.01,headM,20),.46,.625,.04));
+    const cymbal = (r,x,y,z,rx=0,rz=0) => { const c = at(cy(r,.02,.02,M.cymbal,24),x,y,z); c.rotation.set(rx,0,rz); g.add(c); g.add(at(cy(.01,.01,y,M.chrome,6),x,y/2,z)); };
+    cymbal(.18,-.62,.98,.12); cymbal(.23,-.52,1.42,.52,.25,-.2); cymbal(.27,.66,1.22,.42,.2,.25); cymbal(.21,.25,1.5,.62,.3,0);
+    g.add(at(cy(.17,.17,.07,M.black,16),0,.47,-.45)); g.add(at(cy(.03,.03,.44,M.chrome,6),0,.22,-.45));
+    const d = man({sit:true, top:0x26272b, arms:'drum'}); d.position.z = -.47; g.add(d); return g; }
+  function drumCage(w=2.4, d=2.4, h=2){ const g = new THREE.Group();
+    const front = mesh(new THREE.PlaneGeometry(w,h), M.plexi); front.position.set(0,h/2,d/2); g.add(front);
+    for(const s of [-1,1]){ const p = mesh(new THREE.PlaneGeometry(d,h), M.plexi); p.rotation.y = Math.PI/2; p.position.set(s*w/2,h/2,0); g.add(p); }
+    const roof = mesh(new THREE.PlaneGeometry(w,d), M.plexi); roof.rotation.x = -Math.PI/2; roof.position.y = h; g.add(roof);
+    g.add(at(bx(w,h,.08,M.absorber),0,h/2,-d/2+.04));
+    const t = .035;
+    for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]) g.add(at(bx(t,h,t,M.cageFrame),x*w/2,h/2,z*d/2));
+    for(const z of [-1,1]) g.add(at(bx(w,t,t,M.cageFrame),0,h,z*d/2));
+    for(const x of [-1,1]) g.add(at(bx(t,t,d,M.cageFrame),x*w/2,h,0));
+    g.add(at(bx(w,t,t,M.cageFrame),0,.02,d/2)); return g; }
+  function grandPiano(){ const g = new THREE.Group(), s = new THREE.Shape();
+    s.moveTo(-.75,0); s.lineTo(.75,0); s.lineTo(.75,-1.85);
+    s.bezierCurveTo(.55,-1.97,.06,-1.58,-.1,-1.25); s.bezierCurveTo(-.3,-.95,-.75,-.88,-.75,-.5); s.lineTo(-.75,0);
+    const caseG = new THREE.ExtrudeGeometry(s,{depth:.3, bevelEnabled:false, curveSegments:28}); caseG.rotateX(-Math.PI/2);
+    g.add(at(mesh(caseG, M.pianoBlack),0,.64,0));
+    const sb = new THREE.ShapeGeometry(s,28); sb.rotateX(-Math.PI/2); sb.scale(.96,1,.97); g.add(at(mesh(sb, M.soundboard),0,.9,.02));
+    const lidG = new THREE.ExtrudeGeometry(s,{depth:.02, bevelEnabled:false, curveSegments:28}); lidG.rotateX(-Math.PI/2); lidG.translate(-.75,0,0);
+    const hinge = new THREE.Group(); hinge.position.set(.75,.94,0); hinge.rotation.z = -.62; g.add(hinge); hinge.add(mesh(lidG, M.pianoBlack));
+    const prop = at(cy(.012,.012,.72,M.black,6),-.45,1.2,.85); prop.rotation.z = .25; g.add(prop);
+    g.add(at(bx(1.5,.1,.24,M.pianoBlack),0,.69,-.1)); g.add(at(bx(1.38,.035,.16,M.keysW),0,.755,-.11)); g.add(at(bx(1.36,.014,.07,M.black),0,.777,-.07));
+    const desk = at(bx(.75,.26,.02,M.pianoBlack),0,1.03,.1); desk.rotation.x = .3; g.add(desk);
+    for(const [x,z] of [[-.62,.18],[.62,.18],[.45,1.6]]) g.add(at(cy(.045,.05,.64,M.pianoBlack,10),x,.32,z));
+    g.add(at(bx(.16,.5,.06,M.pianoBlack),0,.3,.06)); g.add(at(bx(.75,.06,.34,M.black),0,.44,-.62)); g.add(at(bx(.68,.41,.28,M.black),0,.205,-.62));
+    const pl = man({sit:true, top:0x1e1f24, arms:'piano'}); pl.position.z = -.6; g.add(pl); return g; }
+
+  /* dispunere: cor, orchestră (stânga din sală), band (dreapta), soliști */
+  const CAT = {cor:new THREE.Group(), orch:new THREE.Group(), band:new THREE.Group(), sol:new THREE.Group(), vorb:new THREE.Group()};
+  const P = (k,o,x,y,z,ry=0) => { o.position.set(x,y,z); o.rotation.y = ry; CAT[k].add(o); return o; };
+  const ORCH_TOP = 0x17171a, ORCH_BOT = 0x101012;
+  for(const r of [{n:13,z:-6.5,h:.4},{n:14,z:-7.5,h:.8},{n:13,z:-8.5,h:1.2}])
+    for(let i=0;i<r.n;i++){ const x = (i-(r.n-1)/2)*.58, p = man({top:0xe8e3d7, bottom:0x1a2135, arms:'folder'}); folder(p); P('cor', p, x, r.h, r.z, -x*.035); }
+  for(const x of [-3.2,-1.6,0,1.6,3.2]) P('cor', micStand(2.75,.85,.35), x,0,-5.55, Math.PI);
+  for(const [k,x,z] of [['vn',-2.6,-3.1],['vn',-3.6,-3.2],['vn',-4.6,-3.3],['vn',-5.6,-3.4],['va',-2.75,-4.5],['va',-3.75,-4.6],['vc',-4.85,-4.7],['vc',-5.95,-4.8]])
+    P('orch', seated(k, ORCH_TOP, ORCH_BOT), x,0,z, .38);
+  P('orch', seated('fl', ORCH_TOP, ORCH_BOT), -6,.4,-6.35, .3);
+  P('orch', seated('sx', ORCH_TOP, ORCH_BOT), -4.95,.4,-6.35, .3);
+  P('band', drumCage(), 5.6,.4,-8);
+  P('band', drumKit(), 5.6,.4,-7.85, -.55);
+  P('band', standing('bass'), 5.75,0,-5.85, -.5);
+  P('band', bassCab(), 6.55,0,-6.4, -.9);
+  P('band', standing('el'), 6.15,0,-4.5, -.85);
+  P('band', standing('el2'), 6.25,0,-3.1, -.75);
+  P('band', combo(), 6.8,0,-4.8, -1.45);
+  P('band', combo(), 6.85,0,-3.4, -1.45);
+  P('band', grandPiano(), 2.5,0,-4.6, Math.PI/2);
+  P('band', standing('ac',{mic:true}), 3.1,0,-2.85, -.22);
+  P('band', standing('ac',{mic:true}), 4.45,0,-2.75, -.3);
+  const SOLO_TOPS = [0xf0ebe1,0x7a1e2a,0x1f2d52,0xcbb48c,0x2b2c33,0xf0ebe1,0x5a2f4f,0x1f2d52,0xcbb48c,0x7a1e2a,0xf0ebe1];
+  for(let i=0;i<11;i++){ const x = -5+i, z = -1.1-.02*x*x, p = man({top:SOLO_TOPS[i], bottom:0x17171c, arms:'mic'}); handMic(p); P(i===5?'vorb':'sol', p, x,0,z, -x*.03); }
+
+  /* oamenii se pot ascunde pe categorii; instrumentele rămân pe scenă. Totul se unește în câteva mesh-uri. */
+  function merge(root){
+    root.updateMatrixWorld(true);
+    const buckets = new Map(), keep = [];
+    root.traverse(o => {
+      if(!o.isMesh) return;
+      if(o.material.transparent || !o.geometry.index){ keep.push(o); return; }
+      const k = o.material.uuid; if(!buckets.has(k)) buckets.set(k, {mat:o.material, geos:[]});
+      const gg = o.geometry.clone(); gg.applyMatrix4(o.matrixWorld);
+      for(const a of Object.keys(gg.attributes)) if(!['position','normal','uv'].includes(a)) gg.deleteAttribute(a);
+      buckets.get(k).geos.push(gg);
+    });
+    const out = [];
+    for(const b of buckets.values()) out.push(new THREE.Mesh(mergeGeometries(b.geos,false), b.mat));
+    for(const o of keep){ o.updateMatrixWorld(true); o.matrixWorld.decompose(o.position, o.quaternion, o.scale); o.removeFromParent(); out.push(o); }
+    return out;
+  }
+  const inst = new THREE.Group();
+  for(const [k,g] of Object.entries(CAT)){
+    scene.add(g); g.updateMatrixWorld(true);
+    const ppl = new THREE.Group(), found = [];
+    g.traverse(o => { if(o.userData.isPerson) found.push(o); });
+    for(const p of found) ppl.attach(p);
+    scene.remove(g); inst.add(g);
+    PEOPLE[k] = merge(ppl); scene.add(...PEOPLE[k]);
+  }
+  scene.add(...merge(inst));
+}
 
 { const c = document.createElement('canvas'); c.width = 512; c.height = 8; const x = c.getContext('2d');
   for(let i=0;i<512;i++){ const v = 14 + 9*Math.pow(Math.sin(i/512*Math.PI*46),2); x.fillStyle = `rgb(${v},${v},${v+5})`; x.fillRect(i,0,1,8); }
