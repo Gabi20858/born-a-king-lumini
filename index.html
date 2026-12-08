@@ -269,9 +269,9 @@ const SONGS = [
   ['Urcare pe scenă: orchestră, trupă, cor','19:25','=',5,'trebuie să vadă treptele',null,[40,25,0,40],null,1],
   ['Sala în întuneric: doar orchestra și trupa','19:30','=',5,'ecran negru',null,[40,30,0,0],OB]]],
  ['0a. Intro','aur','aur',[
-  ['Intro 1: blackout','','=',0,'orchestra și trupa au nevoie de lumini pe pupitre',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1}],
-  ['Intro 2: la cinele, prima rază (slabă)','','=',1,'o rază din centru (Z6); P1–P7 coboară încet, de sus în jos, cu raza spre public (doar dacă se pot înclina)',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,one:30,pub:45,sub:'a'}],
-  ['Intro 3: câte două raze, S, D, S, D (lent)','','=',1,'S și D: butoane flash, bătute după muzică; 30%',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,sd:[30,30],alt:1714,sub:'b'}],
+  ['Intro 1: blackout','','=',0,'orchestra și trupa au nevoie de lumini pe pupitre; P1–P7 stau deja SUS (spre tavan), dimmer 0, ca să nu se vadă cum urcă',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1}],
+  ['Intro 2: la cinele, prima rază (slabă)','','=',1,'o rază din centru (Z6); P1–P7 coboară în ~6 s de sus spre public, dimmer 20–30%. Fără haze nu se vede raza: publicul vede doar lumina care îi trece peste capete și lămpile care se aprind',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,one:30,pub:25,sub:'a'}],
+  ['Intro 3: câte două raze, S, D, S, D (lent)','','=',1,'S și D: butoane flash, bătute după muzică; 30%. P1–P7 se sting (0%) și revin cu dimmer 0 în poziția obișnuită; se aprind iar abia de la Intro 4',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,sd:[30,30],alt:1714,sub:'b'}],
   ['Intro 4: creștere treptată','','=',8,'',{p:'aur',z:'aur'},[25, 20, 0, 0],INTRO,0,{hz:1,tl:.7,sd:[45,45],sub:'c'}],
   ['Intro 5: „pam, pam, pam”: S, D, S, D','','=',0,'lovituri scurte cu butoanele flash S și D; 60%',{p:'aur',z:'aur'},[20, 15, 0, 0],INTRO,0,{hz:1,tl:.7,sd:[60,60],alt:857,sub:'d'}],
   ['Intro 6: ne retragem, foarte puțină lumină','','=',3,'',{p:'aur',z:'aur'},[12, 8, 0, 0],INTRO,0,{hz:1,tl:1,sub:'e'}],
@@ -850,8 +850,8 @@ function apply(){
   for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9*(type==='z' ? 1-.85*cur.tl : 1); if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
   for(const b of beams){ const type = GROUPS[b.group][0], v = b.side ? Math.max(on(b.group,!!b.alt), sdv(b.side)) : on(b.group,!!b.alt); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.4+.3*cur.tl+.4*bumpK,t:.3,f:.2,w:.34})[type]*(1+2.2*cur.hz); b.o.visible = showBeams && v>0; if(type==='z'){ b.o.scale.set(cur.a,1,cur.a); if(b.q0) b.o.quaternion.slerpQuaternions(b.q0,b.q1,cur.tl); } }
   for(const l of lenses){ const type = GROUPS[l.group][0], v = l.side ? Math.max(on(l.group,!!l.alt), sdv(l.side)) : on(l.group,!!l.alt); l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*v); if(l.halo){ l.halo.material.color.copy(col(type,!!l.alt)).multiplyScalar(.9*v); l.halo.visible = v>.01; } }
-  for(const b of pubB){ b.o.quaternion.slerpQuaternions(b.q0,b.q1,pubK); b.m.uniforms.c.value.copy(cur.cp); b.m.uniforms.a.value = cur.pub/100*2.4; b.o.visible = cur.pub>.5; }
-  pubSpot.color.copy(cur.cp); pubSpot.intensity = cur.pub/100*7*pubK*pubK; pubSpot.target.position.set(0, 11-9.6*pubK, 11);
+  for(const b of pubB){ b.o.quaternion.slerpQuaternions(b.q0,b.q1,pubK); b.m.uniforms.c.value.copy(cur.cp); b.m.uniforms.a.value = cur.pub/100*2.4; b.o.visible = false; }   // fără haze: raza nu se vede, doar lumina pe public
+  pubSpot.color.copy(cur.cp); pubSpot.intensity = cur.pub/100*22*pubK*pubK; pubSpot.target.position.set(0, 11-9.6*pubK, 11);
   for(const lm of pubL) lm.color.copy(cur.cp).multiplyScalar(cur.pub/60);
   ledMat.color.setScalar(cur.led/100*1.5);
   hemi.intensity = work ? 2.2 : .34 + cur.h*1.1 + cur.t*.009;
