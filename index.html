@@ -58,7 +58,7 @@ main{display:flex}
 #vnone{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:16px;background:#0c0e15;color:var(--mut);z-index:2}
 body.novid #vnone{display:flex}
 #vlocal{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:14px;background:#0c0e15;color:var(--mut);z-index:3;font-size:13px}
-#vlocal b{color:#fff;font-size:15px} #vlocal small{color:var(--acc)}
+#vlocal b{color:#fff;font-size:15px} #vlocal .tapb{font-size:11.5px;max-width:420px;opacity:.85} #vlocal .tapb i{color:var(--acc);font-style:normal} #vlocal a{color:var(--acc)} #vlocal small{color:var(--acc)}
 #vlocal .pick{background:var(--acc);color:#16120a;font-weight:700;border-radius:999px;padding:8px 16px;cursor:pointer}
 #vlocal .pick{position:relative;overflow:hidden}
 #vlocal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px}
@@ -111,7 +111,7 @@ body.novid #ytgo{display:none}
 </style>
 <main>
   <section id="side">
-    <div id="vbox"><div id="ytp"></div><div id="vlocal"><b>Intro orchestră și band</b><span>Alege fișierul audio al intro-ului (de la MD). Se redă doar pe dispozitivul tău, nu se încarcă nicăieri.</span><span class="pick">Alege fișierul<input type="file" id="aFile" accept=".mp3,.m4a,.wav,.aac,.ogg,.mp4,audio/*" aria-label="Alege fișierul intro"></span><small id="aName"></small></div><div id="vnone">Moment fără filmare.<br>Treci mai departe cu „Cue ▶”.</div></div>
+    <div id="vbox"><div id="ytp"></div><div id="vlocal"><b>Intro orchestră și band</b><span>Alege fișierul audio al intro-ului (de la MD). Se redă doar pe dispozitivul tău, nu se încarcă nicăieri.</span><span class="pick">Alege fișierul<input type="file" id="aFile" accept=".mp3,.m4a,.wav,.aac,.ogg,.mp4,audio/*" aria-label="Alege fișierul intro"></span><small id="aName"></small><span class="tapb">Vrei timpii exacți? Scoate bifa „cue-uri automat”, pornește audio și apasă Cue ▶ pe fiecare moment: pagina ține minte timpii, iar cu bifa pusă înapoi îi dă singură. <i id="tapInfo"></i> <a href="#" id="tapReset" hidden>resetează</a></span></div><div id="vnone">Moment fără filmare.<br>Treci mai departe cu „Cue ▶”.</div></div>
     <button id="ytgo" disabled>Se încarcă filmarea…</button>
     <div id="nowbox"><div id="big"><small>CUE</small><span id="bigN">1</span></div><div id="nowtxt"><div id="cueText"></div><div id="cueNote"></div><div id="levels"></div></div></div>
     <span id="nextCue"></span>
@@ -268,20 +268,20 @@ const SONGS = [
   ['Urcare pe scenă: orchestră, trupă, cor','19:25','=',5,'trebuie să vadă treptele',null,[40,25,0,40],null,1],
   ['Sala în întuneric: doar orchestra și trupa','19:30','=',5,'ecran negru',null,[40,30,0,0],OB]]],
  ['0a. Intro','aur','aur',[
-  ['Intro 1: blackout','','=',0,'orchestra și trupa au nevoie de lumini pe pupitre; P1–P7 stau deja SUS (spre tavan), dimmer 0, ca să nu se vadă cum urcă',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1}],
-  ['Intro 2: la cinele, prima rază (slabă)','','=',1,'o rază din centru (Z6); P1–P7 coboară în ~6 s de sus spre public, dimmer 20–30%. Fără haze nu se vede raza: publicul vede doar lumina care îi trece peste capete și lămpile care se aprind',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,one:30,pub:25,sub:'a'}],
-  ['Intro 3: câte două raze, S, D, S, D (lent)','','=',1,'S și D: butoane flash, bătute după muzică, release scurt 0,2 s; 30%. P1–P7 se sting (0%) și revin cu dimmer 0 în poziția obișnuită; se aprind iar abia de la Intro 4',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,sd:[30,30],alt:1714,sub:'b'}],
-  ['Intro 4: creștere treptată','','=',12,'creștere continuă, lipită de orchestră',{p:'aur',z:'aur'},[25, 20, 0, 0],INTRO,0,{hz:1,tl:.7,sd:[45,45],sub:'c'}],
-  ['Intro 5: „pam, pam, pam”: S, D, S, D','','=',0,'lovituri scurte cu butoanele flash S și D; 60%',{p:'aur',z:'aur'},[20, 15, 0, 0],INTRO,0,{hz:1,tl:.7,sd:[60,60],alt:857,sub:'d'}],
-  ['Intro 6: ne retragem, foarte puțină lumină','','=',3,'paruri albastru închis, nocturn',{p:'albI',z:'aur'},[12, 8, 0, 0],INTRO,0,{hz:1,tl:1,sub:'e'}],
-  ['Intro 7: interludiu, rămâne așa','','=',2,'accent verde discret; val lent pe zoom (fader efecte 40%)',{p:'verde',z:'aur'},[12, 8, 15, 0],INTRO,0,{hz:1,tl:1,sub:'f',fx:'val'}],
-  ['Intro 8: la primul kick începem să creștem','','=',6,'',{p:'aur',z:'aur'},[45, 40, 25, 0],INTRO,0,{hz:1,tl:.5,sd:[35,35],sub:'g'}],
-  ['Intro 9: „bam, bam”: iar S, D','','=',0,'flash S și D; 100%; paruri roșu: tensiune',{p:'rosu',z:'aur'},[45, 40, 0, 0],INTRO,0,{hz:1,tl:.4,sd:[100,100],alt:857,sub:'h'}],
-  ['Intro 10: creștem mai mult','','=',9,'paruri alternat: impare auriu, pare alb; shimmer pe zoom (fader efecte 70%)',{p:'aur',z:'aur'},[85, 80, 70, 0],INTRO,0,{hz:1,tl:.2,sd:[90,90],sub:'i',p2:['alb', 80],fx:'shim'}],
-  ['Intro 11: tobele finale: S, D pe fiecare lovitură','','=',0,'flash S și D pe tobe; propunere, de probat la repetiție',{p:'aur',z:'aur'},[60, 55, 0, 0],INTRO,0,{hz:1,tl:.3,sd:[100,100],alt:429,sub:'j'}],
-  ['Intro 11b: subito, aproape întuneric','','=',0,'snap, contrast puternic înainte de ultima lovitură; de probat pe audio',{p:'albI',z:'alb'},[10, 8, 0, 0],INTRO,0,{hz:1,tl:.3,sub:'k'}],
-  ['Intro 12: ultima lovitură, totul alb','','=',0,'snap exact pe lovitură; BUMP pe atac',{p:'alb',z:'alb'},[100, 100, 100, 0],INTRO,0,{hz:1,tl:0,sd:[100,100],sub:'l'}],
-  ['Intro 13: stingere după acord','','=',5,'auriu scade la 30%, zoom alb la 0; apoi urmează videoul',{p:'aur',z:'alb'},[30, 30, 0, 0],INTRO,0,{hz:1,tl:0,sub:'m'}]]],
+  ['Intro 1: blackout','','=',0,'orchestra și trupa au nevoie de lumini pe pupitre; P1–P7 stau deja SUS (spre tavan), dimmer 0, ca să nu se vadă cum urcă',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{at:0,hz:1,tl:1}],
+  ['Intro 2: la cinele, prima rază (slabă)','','=',1,'o rază din centru (Z6); P1–P7 coboară în ~6 s de sus spre public, dimmer 20–30%. Fără haze nu se vede raza: publicul vede doar lumina care îi trece peste capete și lămpile care se aprind',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{at:0.3,hz:1,tl:1,one:30,pub:25,sub:'a'}],
+  ['Intro 3: câte două raze, S, D, S, D (lent)','','=',1,'S și D: butoane flash, bătute după muzică, release scurt 0,2 s; 30%. P1–P7 se sting (0%) și revin cu dimmer 0 în poziția obișnuită; se aprind iar abia de la Intro 4',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{at:13.76,hz:1,tl:1,sd:[30,30],alt:1714,sub:'b'}],
+  ['Intro 4: creștere treptată','','=',12,'creștere continuă, lipită de orchestră',{p:'aur',z:'aur'},[25, 20, 0, 0],INTRO,0,{at:27.48,hz:1,tl:.7,sd:[45,45],sub:'c'}],
+  ['Intro 5: „pam, pam, pam”: S, D, S, D','','=',0,'lovituri scurte cu butoanele flash S și D; 60%',{p:'aur',z:'aur'},[20, 15, 0, 0],INTRO,0,{at:41.19,hz:1,tl:.7,sd:[60,60],alt:857,sub:'d'}],
+  ['Intro 6: ne retragem, foarte puțină lumină','','=',3,'paruri albastru închis, nocturn',{p:'albI',z:'aur'},[12, 8, 0, 0],INTRO,0,{at:102.9,hz:1,tl:1,sub:'e'}],
+  ['Intro 7: interludiu, rămâne așa','','=',2,'accent verde discret; val lent pe zoom (fader efecte 40%)',{p:'verde',z:'aur'},[12, 8, 15, 0],INTRO,0,{at:104.6,hz:1,tl:1,sub:'f',fx:'val'}],
+  ['Intro 8: la primul kick începem să creștem','','=',6,'',{p:'aur',z:'aur'},[45, 40, 25, 0],INTRO,0,{at:107.2,hz:1,tl:.5,sd:[35,35],sub:'g'}],
+  ['Intro 9: „bam, bam”: iar S, D','','=',0,'flash S și D; 100%; paruri roșu: tensiune',{p:'rosu',z:'aur'},[45, 40, 0, 0],INTRO,0,{at:113.15,hz:1,tl:.4,sd:[100,100],alt:857,sub:'h'}],
+  ['Intro 10: creștem mai mult','','=',9,'paruri alternat: impare auriu, pare alb; shimmer pe zoom (fader efecte 70%)',{p:'aur',z:'aur'},[85, 80, 70, 0],INTRO,0,{at:128.61,hz:1,tl:.2,sd:[90,90],sub:'i',p2:['alb', 80],fx:'shim'}],
+  ['Intro 11: tobele finale: S, D pe fiecare lovitură','','=',0,'flash S și D pe tobe; propunere, de probat la repetiție',{p:'aur',z:'aur'},[60, 55, 0, 0],INTRO,0,{at:150.9,hz:1,tl:.3,sd:[100,100],alt:429,sub:'j'}],
+  ['Intro 11b: subito, aproape întuneric','','=',0,'snap, contrast puternic înainte de ultima lovitură; de probat pe audio',{p:'albI',z:'alb'},[10, 8, 0, 0],INTRO,0,{at:158.9,hz:1,tl:.3,sub:'k'}],
+  ['Intro 12: ultima lovitură, totul alb','','=',0,'snap exact pe lovitură; BUMP pe atac',{p:'alb',z:'alb'},[100, 100, 100, 0],INTRO,0,{at:159.47,hz:1,tl:0,sd:[100,100],sub:'l'}],
+  ['Intro 13: stingere după acord','','=',5,'auriu scade la 30%, zoom alb la 0; apoi urmează videoul',{p:'aur',z:'alb'},[30, 30, 0, 0],INTRO,0,{at:162.5,hz:1,tl:0,sub:'m'}]]],
  ['0b. Video „Born a King”','verde','aur',[
   ['Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
  ['1. God Rest Ye Merry Gentlemen','albI','aur',[
@@ -821,7 +821,9 @@ let bumpK = 0;
 let alt = 0, altSide = 0;                                   // intro: demonstrație S/D alternativ (ms pe parte)
 const sdv = side => side==='1' ? cur.one/100 : (side==='S' ? cur.sS : cur.sD)/100 * (alt ? (altSide===(side==='S'?0:1) ? 1 : .04) : 1);
 // redare pe muzică: filmările de referință; timpii cue-urilor sunt cei din coloana de timp
+const INTRO_I = SONGS.findIndex(x=>x[0]==='0a. Intro');
 const VID = {
+  [INTRO_I]:{v:'local',local:true,start:0,end:164.5,bumps:[],src:'intro din fișier local'},
   3:{v:'K01cCKfA-6M',start:0,end:164,src:'Phil Wickham'},
   4:{v:'TtNwlAXMWx8',start:0,end:236,src:'BBSO'},
   5:{v:'-q35NbwhNsY',start:0,end:289,src:'BBSO'},
@@ -973,7 +975,12 @@ function play(){
   ended = false; hold = false; pl().playVideo();
 }
 function toggle(){ if(!okP() || !syncing()) return; playing ? pl().pauseVideo() : play(); }
+/* intro: cu bifa automat scoasă, Cue ▶ apăsat pe muzică memorează timpul cue-ului (doar pe dispozitivul ăsta) */
+const TAPK = 'bak_intro_at', AT0 = SONGS[INTRO_I][3].map(c=>c[9].at);
+function tapLoad(){ let m = {}; try{ m = JSON.parse(localStorage.getItem(TAPK)||'{}'); }catch(e){} SONGS[INTRO_I][3].forEach((c,j)=>{ c[9].at = m[j] ?? AT0[j]; }); const n = Object.keys(m).length; $('tapInfo').textContent = n ? `${n} timpi bătuți de tine (salvați pe dispozitivul ăsta)` : 'timpi aproximativi'; $('tapReset').hidden = !n; }
+function tap(j,t){ if(song!==INTRO_I) return; let m = {}; try{ m = JSON.parse(localStorage.getItem(TAPK)||'{}'); }catch(e){} m[j] = Math.round(t*100)/100; for(const k of Object.keys(m)) if(+k>j && m[k]<=m[j]) delete m[k]; try{ localStorage.setItem(TAPK, JSON.stringify(m)); }catch(e){} tapLoad(); }
 function go(j){
+  if(!autoF() && isLocal() && playing) tap(j, pl().getCurrentTime());
   const x = ct(SONGS[song][3][j]);
   if(syncing() && x!==null && autoF()){ hold = false; pre = false; idx = -1; seek(Math.max(VID[song].start, x - ($('lead').checked ? 4 : 0))); }
   else { if(syncing() && okP() && autoF()) pl().pauseVideo(); hold = syncing() && autoF(); pre = false; idx = j; manual = null; show(); if(syncing()) follow(); }
@@ -1003,8 +1010,10 @@ function onState(e){ if(!syncing()){ if(e.data===1) yt.pauseVideo(); return; } i
     if(e.data===1){ want = null; stuckAt = 0; playing = true; hold = false; ended = false; follow(); } else if(e.data===2){ playing = false; if(bumpK){ bumpK=0; apply(); } } else if(e.data===0){ onEnd(); } label(); }
 const useFile = f => { if(!f) return;
   if(A.a.src) URL.revokeObjectURL(A.a.src); A.a.src = URL.createObjectURL(f); A.name = f.name;
-  A.a.onloadedmetadata = () => { A.loaded = true; VID[0].end = Math.min(164.5, A.a.duration||164.5); $('seek').max = VID[0].end; $('aName').textContent = '✓ ' + f.name; if(song===0) loadSong(0); };
+  A.a.onloadedmetadata = () => { A.loaded = true; VID[INTRO_I].end = A.a.duration||164.5; $('seek').max = VID[INTRO_I].end; $('aName').textContent = '✓ ' + f.name; if(song===INTRO_I) loadSong(INTRO_I); };
   A.a.onerror = () => { $('aName').textContent = 'Browserul nu poate reda fișierul ăsta. Încearcă mp3 sau m4a.'; }; };
+$('tapReset').onclick = e => { e.preventDefault(); try{ localStorage.removeItem(TAPK); }catch(x){} tapLoad(); if(song===INTRO_I && autoF()){ idx = -1; follow(true); } };
+tapLoad();
 $('aFile').addEventListener('change', e => useFile(e.target.files[0]));
 for(const ev of ['dragover','drop']) $('vlocal').addEventListener(ev, e => { e.preventDefault(); if(ev==='drop') useFile(e.dataTransfer.files[0]); });
 function startYT(){
