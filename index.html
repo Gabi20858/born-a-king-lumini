@@ -266,8 +266,9 @@ const SONGS = [
  ['Înainte de concert','verde','aur',[
   ['Verificare, uși, countdown','18:00','=',3,'sală aprinsă; statice 30, paruri verde regal 20, zoom stins',null,[30,20,0,40],null,1],
   ['Urcare pe scenă: orchestră, trupă, cor','19:25','=',5,'trebuie să vadă treptele',null,[40,25,0,40],null,1],
-  ['Sala în întuneric: doar orchestra și trupa','19:30','=',5,'ecran negru',null,[40,30,0,0],OB],
-  ['0a Intro 1: blackout','','=',0,'orchestra și trupa au nevoie de lumini pe pupitre',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1}],
+  ['Sala în întuneric: doar orchestra și trupa','19:30','=',5,'ecran negru',null,[40,30,0,0],OB]]],
+ ['0a. Intro','aur','aur',[
+  ['Intro 1: blackout','','=',0,'orchestra și trupa au nevoie de lumini pe pupitre',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1}],
   ['Intro 2: la cinele, prima rază (slabă)','','=',1,'o singură rază, din centru (Z6)',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,one:30,sub:'a'}],
   ['Intro 3: câte două raze, S, D, S, D (lent)','','=',1,'S și D: butoane flash, bătute după muzică; 30%',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{hz:1,tl:1,sd:[30,30],alt:1714,sub:'b'}],
   ['Intro 4: creștere treptată','','=',8,'',{p:'aur',z:'aur'},[25, 20, 0, 0],INTRO,0,{hz:1,tl:.7,sd:[45,45],sub:'c'}],
@@ -278,8 +279,9 @@ const SONGS = [
   ['Intro 9: „bam, bam”: iar S, D','','=',0,'flash S și D; 100%',{p:'aur',z:'aur'},[45, 40, 0, 0],INTRO,0,{hz:1,tl:.4,sd:[100,100],alt:857,sub:'h'}],
   ['Intro 10: creștem mai mult','','=',6,'',{p:'aur',z:'aur'},[85, 80, 70, 0],INTRO,0,{hz:1,tl:.2,sd:[90,90],sub:'i'}],
   ['Intro 11: tobele finale: S, D pe fiecare lovitură','','=',0,'flash S și D pe tobe; propunere, de probat la repetiție',{p:'aur',z:'aur'},[60, 55, 0, 0],INTRO,0,{hz:1,tl:.3,sd:[100,100],alt:429,sub:'j'}],
-  ['Intro 12: ultima lovitură, totul alb','','=',0,'apoi se stinge: urmează videoul',{p:'alb',z:'alb'},[100, 100, 100, 0],INTRO,0,{hz:1,tl:0,sd:[100,100],sub:'k'}],
-  ['0b Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
+  ['Intro 12: ultima lovitură, totul alb','','=',0,'apoi se stinge: urmează videoul',{p:'alb',z:'alb'},[100, 100, 100, 0],INTRO,0,{hz:1,tl:0,sd:[100,100],sub:'k'}]]],
+ ['0b. Video „Born a King”','verde','aur',[
+  ['Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
  ['1. God Rest Ye Merry Gentlemen','albI','aur',[
   ['Primul acord: lumină plină','0:00','E',0,'lumină plină pe toată scena (cerut în setlist)'],
   ['Strofa 1 „Vă bucurați…”: scade','0:13','C',3,''],
@@ -810,20 +812,20 @@ let alt = 0, altSide = 0;                                   // intro: demonstra�
 const sdv = side => side==='1' ? cur.one/100 : (side==='S' ? cur.sS : cur.sD)/100 * (alt ? (altSide===(side==='S'?0:1) ? 1 : .04) : 1);
 // redare pe muzică: filmările de referință; timpii cue-urilor sunt cei din coloana de timp
 const VID = {
-  1:{v:'K01cCKfA-6M',start:0,end:164,src:'Phil Wickham'},
-  2:{v:'TtNwlAXMWx8',start:0,end:236,src:'BBSO'},
-  3:{v:'-q35NbwhNsY',start:0,end:289,src:'BBSO'},
-  4:{v:'5Vwu-t7QRaE',start:0,end:259,src:'Chris Tomlin ft. Lauren Daigle'},
-  5:{v:'1j_z2HV54vw',start:7352,end:7545,src:'BBSO, evenimentul anual 2024'},
-  7:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'},
-  8:{v:'182xcb3GyOg',start:0,end:260,src:'Chris Tomlin, We The Kingdom'},
-  9:{v:'5cSiuZiR13s',start:0,end:216,src:'BBSO'},
-  12:{v:'sPiFsJDgIq8',start:0,end:260,src:'Phil Wickham'},
-  13:{v:'q4F8W0EvSb4',start:830,end:1349,bumps:[836,1187,1341],src:'concertul nostru din 14 dec. 2025'},
-  14:{v:'iFvEkxOhcvw',start:0,end:353,src:'BBSO'},
-  15:{v:'8yjfXvH0Kkw',start:0,end:272,src:'BBSO'},
-  16:{v:'sTVvlehQY2s',start:7588,end:7929,src:'BBSO, 24 dec. 2025'},
-  17:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'}
+  3:{v:'K01cCKfA-6M',start:0,end:164,src:'Phil Wickham'},
+  4:{v:'TtNwlAXMWx8',start:0,end:236,src:'BBSO'},
+  5:{v:'-q35NbwhNsY',start:0,end:289,src:'BBSO'},
+  6:{v:'5Vwu-t7QRaE',start:0,end:259,src:'Chris Tomlin ft. Lauren Daigle'},
+  7:{v:'1j_z2HV54vw',start:7352,end:7545,src:'BBSO, evenimentul anual 2024'},
+  9:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'},
+  10:{v:'182xcb3GyOg',start:0,end:260,src:'Chris Tomlin, We The Kingdom'},
+  11:{v:'5cSiuZiR13s',start:0,end:216,src:'BBSO'},
+  14:{v:'sPiFsJDgIq8',start:0,end:260,src:'Phil Wickham'},
+  15:{v:'q4F8W0EvSb4',start:830,end:1349,bumps:[836,1187,1341],src:'concertul nostru din 14 dec. 2025'},
+  16:{v:'iFvEkxOhcvw',start:0,end:353,src:'BBSO'},
+  17:{v:'8yjfXvH0Kkw',start:0,end:272,src:'BBSO'},
+  18:{v:'sTVvlehQY2s',start:7588,end:7929,src:'BBSO, 24 dec. 2025'},
+  19:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'}
 };
 const snapState = s => ({st:s.st,p:s.p,z:s.z,led:s.led,h:s.h,t:s.t,f:s.f,p2:s.p2,a:s.a,tl:s.tl,hz:s.hz,sS:s.sS,sD:s.sD,one:s.one,m:{...s.m},cp:s.cp.clone(),cp2:s.cp2.clone(),cz:s.cz.clone()});
 function apply(){
@@ -856,7 +858,8 @@ function who(mask){
   const w = {cor:true, orch:true, band:true, sol:true, vorb:true};
   if(mask===NC||mask===WEL||mask===RET||mask===SOL) w.cor = false;
   if(mask===SPK) w.cor = w.orch = w.band = w.sol = false;
-  if(song===0){ if(idx===0) w.cor = w.orch = w.band = w.sol = w.vorb = false; else if(idx<15) w.sol = w.vorb = false; }
+  if(song===0){ if(idx===0) w.cor = w.orch = w.band = w.sol = w.vorb = false; else w.sol = w.vorb = false; }
+  if(song===1) w.sol = w.vorb = false;
   if(song===SONGS.length-1 && idx===SONGS[song][3].length-1) w.cor = w.orch = w.band = w.sol = w.vorb = false;
   for(const [k,list] of Object.entries(PEOPLE)) for(const o of list) o.visible = w[k];
 }
@@ -991,7 +994,7 @@ const useFile = f => { if(!f) return;
 $('aFile').addEventListener('change', e => useFile(e.target.files[0]));
 for(const ev of ['dragover','drop']) $('vlocal').addEventListener(ev, e => { e.preventDefault(); if(ev==='drop') useFile(e.dataTransfer.files[0]); });
 function startYT(){
-  const s = VID[song] || VID[1];
+  const s = VID[song] || VID[3];
   yt = new YT.Player('ytp', {videoId:s.v, width:'100%', height:'100%', playerVars:{start:s.start, playsinline:1, rel:0},
     events:{
       onReady: () => { ytOk = true; if(syncing() && !isLocal()) yt.cueVideoById({videoId:VID[song].v, startSeconds:VID[song].start}); label(); },
@@ -1055,7 +1058,7 @@ controls.addEventListener('change', ()=>dirty=true);
 function resize(){ const w=host.clientWidth, h=host.clientHeight; if(!w||!h) return; const f=Math.min(1.35,Math.max(1,650/h)); labels.forEach(l=>l.scale.set(.036*f,.018*f,1)); renderer.setSize(w,h); camera.aspect=w/h; setView(view); }
 new ResizeObserver(resize).observe(host);
 
-resize(); loadSong(1,0);
+resize(); loadSong(3,0);
 window.onYouTubeIframeAPIReady = startYT;
 { const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; if(window.YT && YT.Player) startYT(); else document.head.appendChild(sc); }
 if(location.hash==='#foaie') buildSheet();
