@@ -14,7 +14,12 @@ SUB={c:f'.{i+1:02d}' for i,c in enumerate('abcdefghijklmnopqrstuvwxyz')}
 def cnum(n):
     m=re.fullmatch(r'(\d+)([a-z]?)',n); assert m,n
     return m.group(1)+(SUB[m.group(2)] if m.group(2) else '')
-def q(s): return s.replace('"',"'").replace('\\','/').replace('\n',' ')
+def q(s):
+    import unicodedata
+    s=s.replace('„','').replace('”','').replace('“','').replace('"','').replace('~','≈').replace('≈','aprox ')
+    s=unicodedata.normalize('NFKD',s.replace('ș','s').replace('ş','s').replace('ț','t').replace('ţ','t').replace('Ș','S').replace('Ț','T'))
+    s=''.join(c for c in s if not unicodedata.combining(c))
+    return s.replace('\\','/').replace('\n',' ').replace('–','-').replace('…','...')
 L=[]
 for c in cues:
     lev={}; col={}
