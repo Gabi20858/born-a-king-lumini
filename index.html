@@ -116,7 +116,7 @@ body.novid #ytgo{display:none}
 </style>
 <main>
   <section id="side">
-    <div id="vbox"><div id="ytp"></div><div id="hvid"></div><div id="vlocal"><b>Intro orchestră și band</b><span>Alege fișierul audio al intro-ului (de la MD). Se redă doar pe dispozitivul tău, nu se încarcă nicăieri.</span><span class="pick">Alege fișierul<input type="file" id="aFile" accept=".mp3,.m4a,.wav,.aac,.ogg,.mp4,audio/*" aria-label="Alege fișierul intro"></span><small id="aName"></small><span class="tapb">Vrei timpii exacți? Scoate bifa „cue-uri automat”, pornește audio și apasă Cue ▶ pe fiecare moment: pagina ține minte timpii, iar cu bifa pusă înapoi îi dă singură. <i id="tapInfo"></i> <a href="#" id="tapReset" hidden>resetează</a></span></div><div id="vnone">Moment fără filmare.<br>Treci mai departe cu „Cue ▶”.</div></div>
+    <div id="vbox"><div id="ytp"></div><div id="hvid"></div><div id="vlocal"><b>Intro orchestră și band</b><span>Alege fișierul audio al intro-ului (de la MD). Se redă doar pe dispozitivul tău, nu se încarcă nicăieri.</span><span class="pick">Alege fișierul<input type="file" id="aFile" accept=".mp3,.m4a,.wav,.aac,.ogg,.mp4,audio/*" aria-label="Alege fișierul intro"></span><small id="aName"></small><span class="tapb">Vrei timpii exacți? Scoate bifa „cue-uri automat”, pornește audio și apasă Cue ▶ pe fiecare moment: pagina ține minte timpii, iar cu bifa pusă înapoi îi dă singură. <i id="tapInfo"></i> <a href="#" id="tapReset" hidden>resetează</a></span></div><div id="vnone"><span>Moment fără filmare.<br>Treci mai departe cu „Cue ▶”.<br><b id="vnoneHH" hidden>Ca să meargă sincron, apasă sus „Fundal” și alege videoul „Pământul s-a oprit - KC”.</b></span></div></div>
     <button id="ytgo" disabled>Se încarcă filmarea…</button>
     <div id="nowbox"><div id="big"><small>CUE</small><span id="bigN">1</span></div><div id="nowtxt"><div id="cueText"></div><div id="cueNote"></div><div id="levels"></div></div></div>
     <span id="nextCue"></span>
@@ -316,7 +316,7 @@ const SONGS = [
   ['Refren 2: corul, chase','≈1:25','D',0,'timp estimat; trecere pe cor, chase',null,null,CHOIR,0,{solo:['Cristi'],fx:'chase'}],
   ['Strofa 3 „Veniți…”: Cristi','1:40','C',3,'FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}],
   ['Refren final: corul, chase','2:10','E',0,'vârf: inversare, paruri alb, zoom albastru închis; chase; P1–P7 urcă lent spre tavanul sălii (3–4 s)',sw('alb','albI'),null,null,0,{fx:'chase',pmove:'up'}],
-  ['Refren final, a doua jumătate: accelerează','','=',0,'pe vers; paruri, podea, pereți alb 95%; zoom albastru închis 100%, chase rapid; fețe 95%; P1–P7 rămân spre tavan',sw('alb','albI'),[95,95,100,60],null,0,{fx:'chase',pmove:'up',t:30,sub:'a'}],
+  ['Refren final, a doua jumătate: accelerează','≈2:24','=',0,'pe vers; paruri, podea, pereți alb 95%; zoom albastru închis 100%, chase rapid; fețe 95%; P1–P7 rămân spre tavan',sw('alb','albI'),[95,95,100,60],null,0,{fx:'chase',pmove:'up',t:30,sub:'a'}],
   ['Final','2:37','A',4,'']]],
  ['2. The Bells','mov','aur',[
   ['Intro și strofa 1 „Se aud armonii”: Ștefan','0:00','C',2,'FOCUS: doar Ștefan; cor 0',null,null,FOC,0,{solo:['Ștefan']}],
@@ -326,7 +326,7 @@ const SONGS = [
   ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, mov pe zoomuri; Ștefan + cor la jumătate',sw('aur','mov'),null,HALF,0,{solo:['Ștefan']}],
   ['Refren final: cad tobele (drop)','2:52','B',0,'revii la mov pe paruri; FOCUS: doar Ștefan',null,null,FOC,0,{solo:['Ștefan']}],
   ['Refren final: explozie','3:08','E',0,'vârf: zoom alb (accent); Ștefan + cor la jumătate',sw('mov','alb'),null,HALF,0,{solo:['Ștefan']}],
-  ['Ultima repetare „Aleluia” înainte de blackout','','=',0,'pe vers; tot la maxim: paruri, podea, pereți mov 100%, zoom alb 100%; Ștefan + cor la jumătate',sw('mov','alb'),[100,100,100,60],HALF,0,{solo:['Ștefan'],t:35,sub:'a'}],
+  ['Ultima repetare „Aleluia” înainte de blackout','≈3:40','=',0,'pe vers; tot la maxim: paruri, podea, pereți mov 100%, zoom alb 100%; Ștefan + cor la jumătate',sw('mov','alb'),[100,100,100,60],HALF,0,{solo:['Ștefan'],t:35,sub:'a'}],
   ['Ultimul „Aleluia”, pe „-ia”','3:48','0',0,'SINGURUL blackout total din concert, 2–3 secunde (inclusiv T1–T6 și B1–B3)']]],
  ['3. Adore','verde','aur',[
   ['Intro și strofa 1 „Ai venit din…”: solist','0:00','B',4,'FOCUS pe solist (provizoriu zoom-ul lui Cristi; de stabilit cine cântă); cor 0',null,null,FOC,0,{solo:['Cristi']}],
@@ -375,10 +375,10 @@ const SONGS = [
   ['Refren „Să cânte pământul”: toți','0:49','D',0,'ALL'],
   ['Strofa 2, partea 1: Emi','≈1:23','B',2,'timp estimat; FOCUS: doar Emi',null,null,FOC,0,{solo:['Emi']}],
   ['Strofa 2, partea 2 „Speranța-i vie”: intră toți','≈1:41','D',1,'timp estimat; ALL și rămâne ALL până la final'],
-  ['Bridge: build-up pe tobe, toți','','=',4,'pe vers, înainte de refrenul coborât; crește în 4 s: paruri, podea, pereți roșu →85%, zoom soliști →80%, fețe →80%',null,[80,85,80,50],null,0,{t:18,sub:'a'}],
+  ['Bridge: build-up pe tobe, toți','≈2:43','=',4,'pe vers, înainte de refrenul coborât; crește în 4 s: paruri, podea, pereți roșu →85%, zoom soliști →80%, fețe →80%',null,[80,85,80,50],null,0,{t:18,sub:'a'}],
   ['Refren coborât (pian și voce)','2:59','B',2,''],
   ['Refren final: vârf','3:28','E',0,'vârf: zoom alb (accent)',sw('rosu','alb')],
-  ['Refren final: accente','','=',0,'pe vers; paruri, podea, pereți roșu 95%, zoom alb 100% cu chase, tavan auriu 30%',sw('rosu','alb'),[95,95,100,60],null,0,{fx:'chase',t:30,sub:'a'}],
+  ['Refren final: accente','≈3:50','=',0,'pe vers; paruri, podea, pereți roșu 95%, zoom alb 100% cu chase, tavan auriu 30%',sw('rosu','alb'),[95,95,100,60],null,0,{fx:'chase',t:30,sub:'a'}],
   ['Ending „Azi de Crăciun”','4:12','A',4,'']],NC],
  ['8. Heavenly Hosts','albI','aur',[
   ['Intro: spațiu, apare Pământul','0:00','=',3,'P/F/W albastru închis 25%, B 20%, Z1/Z12 albastru închis 20% val lent, T auriu 10%, statice stinse',null,[0,25,20,60],NC,0,{X:hx({P:[25,'albI'],F:[25,'albI'],W:[25,'albI'],B:[20,'albI'],ZE:[20,'albI'],T:[10]}),fx:'val',fxz:['Z1','Z12']}],
@@ -459,12 +459,12 @@ const SONGS = [
  ['12. Cu bucurie să cântați','verde','aur',[
   ['Intro','0:00','B',3,''],
   ['Refren 1: crește și rămâne','0:51','D',0,'ține și pe strofa 2'],
-  ['Refren 2: crește față de refrenul 1','','=',1,'pe vers; paruri, podea, pereți verde regal 85%, zoom auriu 85% cu chase lent, fețe 80%',null,[80,85,85,50],null,0,{fx:'chase',t:18,sub:'a'}],
+  ['Refren 2: crește față de refrenul 1','≈1:35','=',1,'pe vers; paruri, podea, pereți verde regal 85%, zoom auriu 85% cu chase lent, fețe 80%',null,[80,85,85,50],null,0,{fx:'chase',t:18,sub:'a'}],
   ['Strofa 3 „În măreție…”: cade energia','2:12','B',2,''],
   ['Refren 3: revine','2:48','D',0,'ține și pe bridge'],
-  ['Bridge: build-up','','=',4,'pe vers; paruri, podea, pereți verde regal 45→85%, W1–W4 accente auriu pe tobe (de mână); zoom auriu 40→80%',null,[70,85,80,45],null,0,{t:18,sub:'a'}],
+  ['Bridge: build-up','≈3:20','=',4,'pe vers; paruri, podea, pereți verde regal 45→85%, W1–W4 accente auriu pe tobe (de mână); zoom auriu 40→80%',null,[70,85,80,45],null,0,{t:18,sub:'a'}],
   ['Din bridge în refrenul final: schimbare de culoare','3:36','E',1,'inversare: auriu pe paruri, verde pe zoomuri; P1–P7 se deschid în evantai spre pereții laterali',sw('aur','verde'),null,null,0,{pmove:'fan'}],
-  ['Refren final, a doua repetare: vârf','','=',0,'pe vers; paruri, podea, pereți auriu 95%, zoom verde regal 100% chase rapid, tavan 35%; P1–P7 rămân în evantai',sw('aur','verde'),[95,95,100,60],null,0,{fx:'chase',t:35,pmove:'fan',sub:'a'}],
+  ['Refren final, a doua repetare: vârf','≈3:58','=',0,'pe vers; paruri, podea, pereți auriu 95%, zoom verde regal 100% chase rapid, tavan 35%; P1–P7 rămân în evantai',sw('aur','verde'),[95,95,100,60],null,0,{fx:'chase',t:35,pmove:'fan',sub:'a'}],
   ['Final','4:21','A',5,'']]],
  ['13. O noapte preasfințită','aur','aur',[
   ['Intro (flaut), din negru','2:06:28','A',4,''],
@@ -978,7 +978,7 @@ const VID = {
   7:{v:'1j_z2HV54vw',start:7352,end:7545,src:'BBSO, evenimentul anual 2024'},
   9:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'},
   10:{v:'182xcb3GyOg',start:0,end:260,src:'Chris Tomlin, We The Kingdom'},
-  11:{v:'5cSiuZiR13s',start:0,end:216,src:'BBSO'},
+  // 11 (Heavenly Hosts): fără filmare de referință; cue-urile sunt pe videoul vostru (3:40), ales din butonul Fundal
   14:{v:'sPiFsJDgIq8',start:0,end:260,src:'Phil Wickham'},
   15:{v:'q4F8W0EvSb4',start:830,end:1349,bumps:[836,1187,1341],src:'concertul nostru din 14 dec. 2025'},
   16:{v:'iFvEkxOhcvw',start:0,end:353,src:'BBSO'},
@@ -1104,7 +1104,7 @@ const A = (() => { const a = new Audio(); a.preload = 'auto'; const o = {a, load
   a.onplay = () => VID[song]?.local && onState({data:1}); a.onpause = () => VID[song]?.local && !a.ended && onState({data:2}); a.onended = () => VID[song]?.local && onState({data:0});
   return o; })();
 /* Heavenly Hosts: videoul vostru, ales din fișier, devine ceasul piesei (sunet + fundal LED + cue-uri pe timpii lui) */
-const HH_I = SONGS.findIndex(x=>x[0]==='8. Heavenly Hosts'), HH_YT = {...VID[HH_I]};
+const HH_I = SONGS.findIndex(x=>x[0]==='8. Heavenly Hosts');
 function useHH(v){ const o = {a:v, loaded:true, el:true,
   getPlayerState(){ return v.ended ? 0 : !v.paused ? 1 : v.currentTime>.01 ? 2 : 5; },
   getCurrentTime(){ return v.currentTime; }, seekTo(t){ v.currentTime = t; },
@@ -1122,7 +1122,7 @@ const pl = () => isLocal() ? (VID[song].el || A) : yt;
 const okP = () => isLocal() ? (VID[song].el || A).loaded : ytOk;
 const ct = c => isLocal() && !VID[song].el ? (c[9]?.at ?? null) : secs(c[1]);
 let yt = null, ytOk = false, playing = false, hold = false, pre = false, ended = false, ovT = 0, ovAt = -1e9;
-let want = null, stuckAt = 0, retried = false;
+let want = null, stuckAt = 0, retried = false, tLast = {raw:-1, at:0};
 const syncing = () => !!VID[song] && (!VID[song].local || (VID[song].el || A).loaded);
 const vidId = () => pl().getVideoData ? (pl().getVideoData()||{}).video_id : VID[song]?.v;
 function nowT(){
@@ -1131,7 +1131,10 @@ function nowT(){
   if(performance.now()-ovAt < 700) return ovT;
   if(!okP()) return s.start;
   const st = pl().getPlayerState(); if(st===-1 || st===5 || (vidId() && vidId()!==s.v)) return want ?? s.start;
-  const t = pl().getCurrentTime(); return st===3 && t<s.start-3 ? s.start : t;
+  let t = pl().getCurrentTime();
+  if(st===1){ const n = performance.now();   // YouTube raportează timpul în trepte: între trepte îl continuăm după ceas, ca cue-urile să intre la timp
+    if(t!==tLast.raw){ tLast = {raw:t, at:n}; } else t = tLast.raw + Math.min(.5,(n-tLast.at)/1000)*(pl().getPlaybackRate?.()||1); }
+  return st===3 && t<s.start-3 ? s.start : t;
 }
 function cueAt(t){ let k = -1; SONGS[song][3].forEach((c,j)=>{ const x = ct(c); if(x!==null && x<=t+.05) k=j; }); return k; }
 window.onShow = () => {
@@ -1194,7 +1197,7 @@ function loadSong(i, cue=0, auto=false){
   const cues = SONGS[i][3];
   $('cues').replaceChildren(...cues.map((c,j)=>{ const b = document.createElement('button'); b.textContent = `${num(i,j)} · ${c[0]}`; b.title = c[0]; b.onclick = ()=>go(j); return b; }));
   $('list').replaceChildren(...cues.map((c,j)=>{ const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('i'), m = document.createElement('span'); n.textContent = num(i,j); t.textContent = c[1] || '—'; m.textContent = `${c[0]} (${fadeTxt(c)})`; b.append(n,t,m); b.onclick = ()=>go(j); return b; }));
-  const s = VID[i]; document.body.classList.toggle('novid', !s); document.body.classList.toggle('local', !!s?.local && !s.el); document.body.classList.toggle('hlocal', !!s?.el);
+  const s = VID[i]; document.body.classList.toggle('novid', !s); $('vnoneHH').hidden = i!==HH_I; document.body.classList.toggle('local', !!s?.local && !s.el); document.body.classList.toggle('hlocal', !!s?.el);
   if(s){
     $('pLink').href = `https://www.youtube.com/watch?v=${s.v}&t=${s.start}s`; $('pLink').title = s.src; $('seek').min = s.start; $('seek').max = s.end; $('seek').value = s.start;
     if(okP()) pl()[auto ? 'loadVideoById' : 'cueVideoById']({videoId:s.v, startSeconds:s.start});
@@ -1234,7 +1237,7 @@ $('next').onclick = () => { const n = pre ? 0 : idx+1; if(n < SONGS[song][3].len
 $('prev').onclick = () => { const n = pre ? -1 : idx-1; if(n >= 0) go(n); else if(song > 0) loadSong(song-1, SONGS[song-1][3].length-1); };
 for(const k of Object.keys(LOOK).sort()){ const b=document.createElement('button'); b.textContent=k; b.onclick=()=>{manual=k;show()}; $('looks').appendChild(b); }
 addEventListener('keydown', e => { if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT') return; if(e.key==='ArrowRight') $('next').click(); if(e.key==='ArrowLeft') $('prev').click(); if(e.key===' '){ e.preventDefault(); toggle(); } });
-setInterval(() => { if(!syncing()) return; if(!isLocal() && ytOk && playing && yt.getPlayerState()===-1){ stuckAt ||= performance.now(); if(!retried && performance.now()-stuckAt>6000){ retried = true; yt.loadVideoById({videoId:VID[song].v, startSeconds:want ?? VID[song].start}); } } else stuckAt = 0; follow(); if(ytOk && playing && nowT()>=VID[song].end){ yt.pauseVideo(); onEnd(); } }, 100);
+setInterval(() => { if(!syncing()) return; if(!isLocal() && ytOk && playing && yt.getPlayerState()===-1){ stuckAt ||= performance.now(); if(!retried && performance.now()-stuckAt>6000){ retried = true; yt.loadVideoById({videoId:VID[song].v, startSeconds:want ?? VID[song].start}); } } else stuckAt = 0; follow(); if(ytOk && playing && nowT()>=VID[song].end){ yt.pauseVideo(); onEnd(); } }, 30);
 
 /* ---------- foaia de cue-uri (se printează sau se salvează PDF) ---------- */
 function buildSheet(){
