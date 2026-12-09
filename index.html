@@ -255,6 +255,13 @@ const C = {   // paleta serii: bază auriu + 4 accente (+ mov la The Bells)
   aur:['auriu','#ffab26'], verde:['verde regal','#0fa862'], albI:['albastru închis','#2038c8'], rosu:['roșu','#e5142b'], alb:['alb','#f2f5ff'], mov:['mov','#7a2bd1']
 };
 const LOOK = {'0':[0,0,0,0], A:[18,0,0,6], B:[35,30,10,18], C:[50,50,30,30], D:[70,75,75,45], E:[90,90,100,60]};
+/* cue-uri cu valori explicite pe fiecare corp (Heavenly Hosts): hx({ALIAS:[nivel,culoare] sau [nivel1,cul1,nivel2,cul2] pentru impare/pare}) */
+const XA = {ST:['ST1','ST2','ST3','ST4','ST5','ST6'], STO:['ST1','ST2','ST5','ST6'], STS:['ST3','ST4'], ZS:['Z3','Z5','Z6','Z7','Z8','Z10'], ZE:['Z1','Z12'],
+  P:['P1','P2','P3','P4','P5','P6','P7'], F:['F1','F2','F3','F4','F5','F6'], W:['W1','W2','W3','W4'], B:['B1','B2','B3'], T:['T1','T2','T3','T4','T5','T6'], R:['R1','R2','R3','R4','R5','R6'], ZC:['Z2','Z4','Z9','Z11']};
+const XALL = [...XA.ST,...XA.ZS,...XA.ZE,...XA.ZC,...XA.P,...XA.R,...XA.T,...XA.F,...XA.B,...XA.W];
+function hx(o){ const X = {}; for(const c of XALL) X[c] = [0, c.startsWith('ST') ? 'alb' : c.startsWith('T') ? 'aur' : 'albI'];
+  for(const [k,v] of Object.entries(o)){ const list = XA[k] || [k]; list.forEach((c,i) => { X[c] = v.length>2 && i%2 ? [v[2],v[3]] : [v[0],v[1]||X[c][1]]; }); }
+  return X; }
 
 /* cue: [moment, timp, look, trecere(s), notă, {p,z} culori temporare] */
 const sw = (p,z) => ({p,z});
@@ -373,20 +380,22 @@ const SONGS = [
   ['Refren final: accente','','=',0,'pe vers; paruri, podea, pereți roșu 95%, zoom alb 100% cu chase, tavan auriu 30%',sw('rosu','alb'),[95,95,100,60],null,0,{fx:'chase',t:30,sub:'a'}],
   ['Ending „Azi de Crăciun”','4:12','A',4,'']],NC],
  ['8. Heavenly Hosts','albI','aur',[
-  ['Intro: puls cinematic, toți','0:00','=',3,'ALL jos; B1–B3 contur (video pe LED)',null,[30,35,25,40]],
-  ['Strofa 1A „Pământul s-a oprit”: Naomi','0:08','B',3,'FOCUS: doar Naomi',null,null,FOC,0,{solo:['Naomi']}],
-  ['Strofa 1B: pre-refren, Naomi crește','0:34','C',4,'FOCUS: doar Naomi, crescendo',null,null,FOC,0,{solo:['Naomi']}],
-  ['Refren 1A „Sfânt e!”: toți','0:49','D',1,'ALL'],
-  ['Refren 1B: accente de tobe','1:06','D',0,'ALL; W1–W4 alb pe hit-uri (de mână)',null,null,null,0,{p2:['alb',75]}],
-  ['Turnaround: toți, redus','1:22','C',2,'ALL redus'],
-  ['Strofa 2A: Emi','1:32','B',2,'FOCUS: doar Emi',null,null,FOC,0,{solo:['Emi']}],
-  ['Strofa 2B: pre-refren, Emi crește','1:52','C',3,'FOCUS: doar Emi, crescendo',null,null,FOC,0,{solo:['Emi']}],
-  ['Refren 2 „Sfânt e!”: toți, vârf','2:02','E',0,'ALL vârf'],
-  ['Bridge 1: drop „Aleluia”, Emi','2:16','A',2,'semi-întuneric; FOCUS: doar Emi',null,null,FOC,0,{solo:['Emi']}],
-  ['Bridge 2: crescendo, Emi','2:25','C',6,'FOCUS: doar Emi, crește',null,null,FOC,0,{solo:['Emi']}],
-  ['Bridge 3: explozie „Aleluia!”, Emi în față','2:34','=',0,'Emi 100% pe zoom; paruri, podea, pereți alb 90% (pare auriu 60%); fără ceilalți soliști',sw('alb','aur'),[90,90,100,60],{stO:0, stB:0, zS:0, zB:0},0,{solo:['Emi'],p2:['aur',60],t:25,pmove:'up'}],
-  ['Refren final, intim: toți, glow cald','2:52','B',2,'ALL; revii la albastru închis'],
-  ['Final','3:25','A',5,'']],NC],
+  ['Intro: spațiu, apare Pământul','0:00','=',3,'P/F/W albastru închis 25%, B 20%, Z1/Z12 albastru închis 20% val lent, T auriu 10%, statice stinse',null,[0,25,20,60],NC,0,{X:hx({P:[25,'albI'],F:[25,'albI'],W:[25,'albI'],B:[20,'albI'],ZE:[20,'albI'],T:[10]}),fx:'val',fxz:['Z1','Z12']}],
+  ['Strofa 1A: intră Naomi (text pe orizont)','0:18','=',1.5,'FOCUS STRICT: doar zoom Naomi (Z7) auriu 45% + ST4 45%; P/F 30%, W 20%, B 25%, T 10%',null,[45,30,45,60],NC,0,{X:hx({Z7:[45,'aur'],ST4:[45],P:[30,'albI'],F:[30,'albI'],W:[20,'albI'],B:[25,'albI'],T:[10]})}],
+  ['Strofa 1B: tăietură, Soarele 3D (LED luminos)','0:26','=',0,'FOCUS STRICT Naomi: Z7 auriu 60% + ST4 55% + Z1/Z12 auriu 35%; P/F jos 25% ca să nu spele Soarele de pe LED; W 45%, T 20%',null,[55,25,60,60],NC,0,{X:hx({Z7:[60,'aur'],ST4:[55],ZE:[35,'aur'],P:[25,'albI'],F:[25,'albI'],W:[45,'albI'],B:[25,'albI'],T:[20]})}],
+  ['Refren 1A: explozie Supernovă „GLORIE”','0:44','=',0,'ALL: soliști Z auriu 85%, ST1–6 75%, W1–W4 ALB 80%, F1–F6 albastru închis 70%, P1–P7 ținute la 45% (să nu spele explozia de pe LED), T 30%',null,[75,45,85,60],NC,0,{X:hx({ZS:[85,'aur'],ZE:[85,'aur'],ST:[75],W:[80,'alb'],F:[70,'albI'],P:[45,'albI'],B:[40,'albI'],T:[30]})}],
+  ['Refren 1B: tăietură constelații „SFÂNT E!” (LED întunecat)','0:54','=',0,'ALL: P/F albastru închis 80%, W1–W4 ALB 75% (lovituri pe tobe / „SFÂNT E!”, de mână), Z soliști auriu 80% + Z1/Z12 ALB 75% bump, ST1–6 75%, T 25%',null,[75,80,80,60],NC,0,{X:hx({P:[80,'albI'],F:[80,'albI'],W:[75,'alb'],ZS:[80,'aur'],ZE:[75,'alb'],ST:[75],B:[40,'albI'],T:[25]})}],
+  ['Turnaround: răsărit portocaliu-auriu','1:10','=',2,'ALL redus: P/F/W albastru închis 45%, B 30%, Z soliști auriu 40% + Z1/Z12 val lent 35%, ST1–6 40%, T 15%',null,[40,45,40,60],NC,0,{X:hx({P:[45,'albI'],F:[45,'albI'],W:[45,'albI'],B:[30,'albI'],ZS:[40,'aur'],ZE:[35,'aur'],ST:[40],T:[15]}),fx:'val',fxz:['Z1','Z12']}],
+  ['Strofa 2A: intră Emi','1:20','=',1.5,'FOCUS STRICT: doar zoom Emi (Z6) auriu 45% + ST3 45%; Naomi și restul 0%; P/F 35%, W 20%, B 25%, T 10%',null,[45,35,45,60],NC,0,{X:hx({Z6:[45,'aur'],ST3:[45],P:[35,'albI'],F:[35,'albI'],W:[20,'albI'],B:[25,'albI'],T:[10]})}],
+  ['Strofa 2B: inima din constelații (build-up)','1:28','=',4,'FOCUS STRICT Emi: Z6 auriu 45→65% + ST3 45→60% + Z1/Z12 auriu 45%; P/F/W albastru închis 35→65%; flash scurt ALB pe tobe (de mână); T 15%',null,[60,65,65,60],NC,0,{X:hx({Z6:[65,'aur'],ST3:[60],ZE:[45,'aur'],P:[65,'albI'],F:[65,'albI'],W:[65,'albI'],B:[25,'albI'],T:[15]})}],
+  ['Refren 2A: explozie Supernovă 2','1:38','=',0,'ALL: W1–W4 ALB 85%, F1–F6 albastru închis 80% / auriu 45% (impare/pare), P1–P7 50% (contrast cu LED), toate Z auriu 90% cu shimmer fin 55%, ST1–6 85%, T 25%',null,[85,50,90,60],NC,0,{X:hx({W:[85,'alb'],F:[80,'albI',45,'aur'],P:[50,'albI'],ZS:[90,'aur'],ZE:[90,'aur'],ST:[85],B:[40,'albI'],T:[25]}),fx:'shim'}],
+  ['Refren 2B: tăietură constelații „SFÂNT E!”','1:46','=',0,'ALL: P/F albastru închis 85% / auriu 40% (impare/pare), W1–W4 albastru închis 80% + hit-uri ALB (de mână), toate Z auriu 85%, ST1–6 80%',null,[80,85,85,60],NC,0,{X:hx({P:[85,'albI',40,'aur'],F:[85,'albI',40,'aur'],W:[80,'albI'],ZS:[85,'aur'],ZE:[85,'aur'],ST:[80],B:[40,'albI'],T:[25]}),sub:'a'}],
+  ['Bridge 1: drop „A-LE-LU-IA” (ecran negru)','2:12','=',.5,'SEMI-BLACKOUT, doar Emi: Z6 auriu 30% + ST3 30%; P/F albastru închis 12%, B 15%, restul 0%',null,[30,12,30,60],NC,0,{X:hx({Z6:[30,'aur'],ST3:[30],P:[12,'albI'],F:[12,'albI'],B:[15,'albI']})}],
+  ['Bridge 2: Îngerul și Nașterea (crescendo tobe)','2:22','=',6,'FOCUS STRICT Emi în creștere: Z6 auriu 30→75% + ST3 30→65%; P/F/W albastru închis 15→65% / auriu 35% (impare/pare), B 35%, T 20%',null,[65,65,75,60],NC,0,{X:hx({Z6:[75,'aur'],ST3:[65],P:[65,'albI',35,'aur'],F:[65,'albI',35,'aur'],W:[65,'albI',35,'aur'],B:[35,'albI'],T:[20]})}],
+  ['Bridge 3: explozia stelei + filmarea reală (2:36–2:47)','2:34','=',0,'Emi în prim-plan 100% (Z6 alb + ST3 90%), ceilalți soliști 0%; W1–W4 + F1–F6 ALB 95% / auriu 60% (impare/pare); P1–P7 tilt-up 45° spre tavan, ALB 80% (să nu spele filmarea de pe LED); Z1/Z12 ALB 95% shimmer rapid 75%; T 40%',null,[90,80,100,60],NC,0,{X:hx({Z6:[100,'alb'],ST3:[90],W:[95,'alb',60,'aur'],F:[95,'alb',60,'aur'],P:[80,'alb'],ZE:[95,'alb'],B:[40,'albI'],T:[40]}),fx:'shim',fxz:['Z1','Z12'],pmove:'up'}],
+  ['Refren final A: tăietură în negru „Din cer se-aude”','2:48','=',.5,'ALL glow intim: P1–P7 revin jos, albastru închis 30%; F/W 30%, B 20%, Z soliști auriu 25% larg, ST3/ST4 30%, ST1–2 și ST5–6 15%, T 15%',null,[30,30,25,60],NC,0,{X:hx({P:[30,'albI'],F:[30,'albI'],W:[30,'albI'],B:[20,'albI'],ZS:[25,'aur'],STS:[30],STO:[15],T:[15]}),a:1.6}],
+  ['Refren final B: Steaua de la Betleem','3:00','=',1.5,'ALL accent controlat: P/F/W albastru închis 45%, B 30%, Z soliști alb/auriu 45% (alternat), Z1/Z12 ALB 40%, ST3/ST4 45%, T 25%',null,[45,45,45,60],NC,0,{X:hx({P:[45,'albI'],F:[45,'albI'],W:[45,'albI'],B:[30,'albI'],ZS:[45,'alb',45,'aur'],ZE:[40,'alb'],STS:[45],STO:[15],T:[25]}),sub:'a'}],
+  ['Outro: Îngerul în stingere, apoi negru','3:20','=',6,'Look A semi-blackout: ST3/ST4 18%, B 15%, P/F/W 20%→0%, restul 0%',null,[18,0,0,60],NC,0,{X:hx({STS:[18],B:[15,'albI']})}]],NC],
  ['Solo Emi („Vino, Iisuse”)','albI','aur',[
   ['Intro și strofa 1 „Doamne, când norii”','0:00','=',4,'semi-întuneric cald; statice doar pe Emi; cei 4 soliști din spate stinși',null,[35,25,0,20],NC,0,{solo:['Emi']}],
   ['Refren 1 „Vino, Iisuse, în…”','0:32','=',3,'zoom îngust-mediu: Emi + cei 4 soliști din spate',null,[50,45,40,30],NC,0,{sub:'a',a:.8}],
@@ -976,7 +985,7 @@ const VID = {
   18:{v:'sTVvlehQY2s',start:7588,end:7929,src:'BBSO, 24 dec. 2025'},
   19:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'}
 };
-const snapState = s => ({st:s.st,p:s.p,z:s.z,led:s.led,h:s.h,t:s.t,f:s.f,p2:s.p2,a:s.a,tl:s.tl,hz:s.hz,sS:s.sS,sD:s.sD,one:s.one,pub:s.pub,m:{...s.m},cp:s.cp.clone(),cp2:s.cp2.clone(),cz:s.cz.clone()});
+const snapState = s => ({st:s.st,p:s.p,z:s.z,led:s.led,h:s.h,t:s.t,f:s.f,p2:s.p2,a:s.a,tl:s.tl,hz:s.hz,sS:s.sS,sD:s.sD,one:s.one,pub:s.pub,m:{...s.m},cp:s.cp.clone(),cp2:s.cp2.clone(),cz:s.cz.clone(),X:s.X?Object.fromEntries(Object.entries(s.X).map(([c,[v,col]])=>[c,[v,col.clone()]])):null});
 const zg = g => { if(!solo && !chase) return 1; const L = lenses.filter(l=>l.group===g && l.code); return L.length ? L.reduce((a,l)=>a+zf(l.code),0)/L.length : 1; };
 let phones = false; const phoneL = [];
 { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16,16,0,16,16,16);
@@ -1005,13 +1014,33 @@ function apply(){
   hemi.intensity = work ? 2.2 : .34 + cur.h*1.1 + cur.t*.009;
   hemi.color.set('#aab6e0').lerp(GOLD, Math.min(.75,cur.t/50));
   neonM.color.set('#4a423c').lerp(new THREE.Color('#fffaf0'), cur.h);
+  if(cur.X) applyX();
   dirty = true;
+}
+/* cue-uri explicite pe corpuri (Heavenly Hosts) */
+let fxz = null;
+const GMEM = {stO:['ST1','ST2'], stS:['ST3','ST4'], stB:['ST5','ST6'], zS:['Z1'], zB:['Z12'], zL:['Z3','Z5','Z6'], zR:['Z7','Z8','Z10'], zC:['Z2','Z4','Z9','Z11'],
+  pO:['P1','P2'], pC:['P3','P4','P5'], pB:['P6','P7'], rS:['R1','R2','R3'], rD:['R4','R5','R6'], fL:['F1','F2','F3'], fR:['F4','F5','F6'], bk:['B1','B2','B3'], wwS:['W1','W2'], wwD:['W3','W4'], tvS:['T1','T2','T3'], tvD:['T4','T5','T6']};
+function xv(c){ const o = cur.X[c]; if(!o) return [0,null]; return [o[0]/100*(fx && c.startsWith('Z') && (!fxz || fxz.has(c)) ? fxk : 1), o[1]]; }
+function xg(g, par){ let L = GMEM[g]; if(!L) return null; if(par!==undefined && L.length>1 && g!=='bk'){ const ev = L.filter(c=>(+c.replace(/\D/g,''))%2===0); L = par ? ev : L.filter(c=>!ev.includes(c)); if(!L.length) L = GMEM[g]; }
+  let sum = 0, best = null, bv = -1; for(const c of L){ const [v,col] = xv(c); sum += v; if(v>bv){ bv = v; best = col; } } return [sum/L.length, best||new THREE.Color()]; }
+function applyX(){
+  const pm = !!pmode;
+  for(const [g,[type,sp,base]] of Object.entries(GROUPS)){ const r = xg(g); if(!r) continue; const P = g==='pO'||g==='pC'||g==='pB';
+    sp.color.copy(type==='st' ? STAT : r[1]); sp.intensity = (pm && P ? 0 : 1)*base*r[0]*1.9; }
+  pmS.forEach((l,i) => { const r = xg('pC'); l.color.copy(r[1]); l.intensity = pm ? r[0]*28 : 0; if(pm) l.target.position.set(...PMOVE[pmode][i]); });
+  for(const b of beams){ const type = GROUPS[b.group][0]; const r = b.code && cur.X[b.code] ? xv(b.code) : xg(b.group, b.alt===undefined ? undefined : !!b.alt); if(!r) continue;
+    const P = /^p[OCB]$/.test(b.group); b.m.uniforms.c.value.copy(type==='st' ? STAT : r[1]); b.m.uniforms.a.value = (pm && P ? 0 : r[0])*({st:.07,p:.34,z:.4,t:.3,f:.2,w:.34,b:.3})[type]; b.o.visible = showBeams && r[0]>0 && !(pm && P); }
+  for(const l of lenses){ const type = GROUPS[l.group][0]; const r = l.code && cur.X[l.code] ? xv(l.code) : xg(l.group, l.alt===undefined ? undefined : !!l.alt); if(!r) continue;
+    l.lm.color.copy(type==='st' ? STAT : r[1]).multiplyScalar(.08+.92*r[0]); if(l.halo){ l.halo.material.color.copy(r[1]).multiplyScalar(.9*r[0]); l.halo.visible = r[0]>.01; } }
 }
 function goTo(levels, p, z, seconds, mask, house, ceil, fs, ext={}){
   from = snapState(cur);
   to = {st:levels[0], p:levels[1], z:levels[2], led:levels[3], h:house||0, t:ceil||0, f:fs||0, p2:ext.p2 ? ext.p2[1] : levels[1], a:ext.a||1, tl:ext.tl||0, hz:ext.hz||0, sS:ext.sd?.[0]||0, sD:ext.sd?.[1]||0, one:ext.one||0, pub:ext.pub||0, m:{...ones(),...mask}, cp:new THREE.Color(C[p][1]), cp2:new THREE.Color(C[ext.p2 ? ext.p2[0] : p][1]), cz:new THREE.Color(C[z][1])};
   fx = matchMedia('(prefers-reduced-motion:reduce)').matches ? null : FX[ext.fx]||null; fxk = 1;
   pmode = ext.pmove || null;
+  to.X = ext.X ? Object.fromEntries(Object.entries(ext.X).map(([c,[v,k]])=>[c,[v, new THREE.Color(k==='alb' && c.startsWith('ST') ? '#ffe4c4' : C[k][1])]])) : null; fxz = ext.fxz ? new Set(ext.fxz) : null;
+  if(to.X && !from.X) from.X = Object.fromEntries(Object.entries(to.X).map(([c,[v,col]])=>[c,[0,col.clone()]]));
   solo = ext.solo ? new Set(ext.solo.map(n=>SOLOIST[n]).filter(Boolean)) : null; chase = ext.fx==='chase' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
   phones = !!ext.phones;
   alt = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : ext.alt||0; altSide = 0;
@@ -1050,6 +1079,8 @@ function show(instant=false){
     `${moment}${time?' · '+time:''}${look==='='?'':' · look '+look}`;
   $('cueNote').textContent = manual!==null ? '' : [look==='=' ? (fade ? `fade ${String(fade).replace('.',',')}s` : 'snap') : fade ? `fade ${String(fade).replace('.',',')}s` : 'snap', note, songMask===NC ? 'fără cor pe scenă' : ''].filter(Boolean).join(' · ');
   const sw_ = (c,txt) => `<span><i style="background:${c}"></i>${txt}</span>`;
+  if(ext.X){ const X = ext.X, G = [['Statice','ST'],['Zoom soliști','ZS'],['Z1/Z12','ZE'],['P1–P7','P'],['F1–F6','F'],['W1–W4','W'],['B1–B3','B'],['Tavan T','T']];
+    $('levels').innerHTML = G.map(([n,k]) => { const L = XA[k], vals = L.map(c=>X[c]); const on = vals.filter(v=>v[0]>0); if(!on.length) return sw_('#333',`${n} 0%`); const t = [...new Map(on.map(v=>[v[1]+v[0],v])).values()].map(v=>`${C[v[1]] ? C[v[1]][0] : ''} ${v[0]}%`).join(' / '); return sw_(C[on[0][1]]?C[on[0][1]][1]:'#ffe4c4', `${n}${on.length<L.length ? ' ('+L.filter(c=>X[c][0]>0).join(', ')+')' : ''}: ${t}`); }).join('') + sw_('#10523a','Cor (Z2, Z4, Z9, Z11, R1–R6) 0%'); } else
   $('levels').innerHTML = (ext.pub ? `<span><i style="background:${C[p][1]}"></i>P1–P7 de sus în jos spre public, ${ext.pub}%</span>` : '') + sw_('#ffe4c4',`Statice ${levels[0]}%`) + sw_(C[p][1],`Paruri ${ext.p2?'impare ':''}${C[p][0]} ${levels[1]}%`) + (ext.p2 ? sw_(C[ext.p2[0]][1],`Paruri pare ${C[ext.p2[0]][0]} ${ext.p2[1]}%`) : '') + sw_(C[z][1],`Zoom ${C[z][0]} ${levels[2]}%`) + (ext.sd ? sw_(C[z][1],`S și D (T1–T3 + Z1–Z3 / T4–T6 + Z10–Z12, pe pereți) ${ext.sd[0]}%${ext.alt?' alternativ':''}`) : '') + sw_('#10523a',`Ecrane (alt operator) ${levels[3]}%`) + sw_(C.aur[1],`Tavan (T) ${ceil}%`) + (fs ? sw_('#e8f0ff','Spot de urmărire pe vorbitor (dreapta); statice pe el ~40%') : '');
   [...$('cues').children].forEach((b,i)=>b.classList.toggle('on', manual===null && i===idx));
   [...$('looks').children].forEach(b=>b.classList.toggle('on', b.textContent===key));
@@ -1246,7 +1277,9 @@ function loop(now){
     desk.visible = camera.position.z < 14.4;
   for(const f of ['st','p','z','led','h','t','f','p2','a','tl','hz','sS','sD','one','pub']) cur[f] = from[f]+(to[f]-from[f])*k;
     for(const g in cur.m) cur.m[g] = from.m[g]+(to.m[g]-from.m[g])*k;
-    cur.cp.lerpColors(from.cp,to.cp,k); cur.cp2.lerpColors(from.cp2,to.cp2,k); cur.cz.lerpColors(from.cz,to.cz,k); if(k>=1) to=null; apply(); }
+    cur.cp.lerpColors(from.cp,to.cp,k); cur.cp2.lerpColors(from.cp2,to.cp2,k); cur.cz.lerpColors(from.cz,to.cz,k);
+    if(to.X){ cur.X ||= {}; for(const c in to.X){ const a = from.X?.[c] || [0,to.X[c][1]], b = to.X[c]; const o = cur.X[c] ||= [0,new THREE.Color()]; o[0] = a[0]+(b[0]-a[0])*k; o[1].lerpColors(a[1],b[1],k); } } else cur.X = null;
+    if(k>=1) to=null; apply(); }
   if(pubT0){ const k = Math.min(1,(now-pubT0)/6000); pubK = k*k*(3-2*k); if(k>=1) pubT0 = 0; apply(); }
   if(alt){ const side = Math.floor((now-t0)/alt)%2; if(side!==altSide){ altSide = side; apply(); } }
   if(fx){ fxk = fx[0]+(fx[1]-fx[0])*(.5-.5*Math.cos(now/fx[2]*2*Math.PI)); apply(); }

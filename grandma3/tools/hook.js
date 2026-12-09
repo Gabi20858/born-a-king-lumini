@@ -26,6 +26,7 @@ window.__exp = () => {
       if(ty==='st') v *= stf(n);
       if(side==='1') v = Math.max(v, T.one/100);
       if((side==='S'||side==='D') && steady){ const f = (side==='S'?T.sS:T.sD)/100; if(f>v){ v = f; if(ty==='t') col = ck(T.cz); } }
+      if(T.X && T.X[n]){ v = T.X[n][0]/100; col = ty==='st' ? null : ck(T.X[n][1]); }
       fix[n] = [Math.round(Math.min(1,v)*100), col];
     }
     res.push({song:s, songName:sg[0], idx:j, num:num(s,j), name:c[0], fade:c[3], note:c[4]||'', alt:ext.alt||0, sd:ext.sd||null, fx:ext.fx||'', a:ext.a||1, pub:ext.pub||0, pmove:ext.pmove||'', fs:T.f, fix});
