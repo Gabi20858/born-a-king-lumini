@@ -10,9 +10,9 @@ for i in range(6): ID[f'F{i+1}']=501+i
 for i in range(3): ID[f'B{i+1}']=511+i
 for i in range(4): ID[f'W{i+1}']=521+i
 PRE={'aur':1,'verde':2,'albI':3,'rosu':4,'alb':5,'mov':6}
-SUB={c:(f'.{i+1}' if i<9 else f'.9{i-8}') for i,c in enumerate('abcdefghijklm')}
+SUB={c:f'.{i+1:02d}' for i,c in enumerate('abcdefghijklmnopqrstuvwxyz')}
 def cnum(n):
-    m=re.fullmatch(r'(\d+)([a-m]?)',n); assert m,n
+    m=re.fullmatch(r'(\d+)([a-z]?)',n); assert m,n
     return m.group(1)+(SUB[m.group(2)] if m.group(2) else '')
 def q(s): return s.replace('"',"'").replace('\\','/').replace('\n',' ')
 L=[]

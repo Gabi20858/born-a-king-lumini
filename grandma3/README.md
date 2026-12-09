@@ -47,7 +47,7 @@ Porniți pluginul. La final scrie `BornAKing: gata. Erori: N`. Dacă N nu e 0, C
 
 - **Grupuri 1–15 și 20:** statice, zoom soliști, zoom cor, paruri, impare și pare, tavan, podea, spate LED, pereți, Flash S, Flash D, Toate.
 - **Sequence 101 „Born a King”:** toate cue-urile, fiecare cu starea completă, deci tracking-ul nu strică nimic.
-  - Numerele de cue sunt cele din foaia de cue-uri. Sub-cue-urile au zecimale: 4a = 4.1, 4b = 4.2 … 4i = 4.9, 4j = 4.91, 4k = 4.92, 4l = 4.93, 4m = 4.94.
+  - Numerele de cue sunt cele din foaia de cue-uri. Sub-cue-urile au două zecimale, ca să rămână în ordine: 4a = 4.01, 4b = 4.02 … 4t = 4.20.
 - **Sequence 102 „Flash S”** (T1–T3 + Z1–Z3) și **103 „Flash D”** (T4–T6 + Z10–Z12):
   - le puneți pe executori și folosiți butonul Flash, pentru S, D, S, D din intro;
   - nivelul îl reglați din fader.
