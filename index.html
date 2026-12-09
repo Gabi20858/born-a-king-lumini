@@ -29,6 +29,7 @@ header h1 small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
   <button id="bSheet">Foaia de cue-uri</button>
   <div class="row" id="views"></div>
   <div class="row">
+    <label class="bgpick" title="Pune pe ecranele LED fundalul real al piesei curente, din fișierul tău. Se vede doar la tine, nu se încarcă nicăieri.">Fundal: <i id="bgName">—</i><input type="file" id="bgFile" accept="video/*,image/*" hidden></label>
     <button id="bVid" class="on" title="Arată sau ascunde filmarea YouTube din stânga (sunetul merge mai departe)">Video</button>
     <button id="bLab" class="on">Numere</button>
     <button id="bBeam" class="on">Fascicule</button>
@@ -68,6 +69,7 @@ body.local #vlocal{display:flex} body.local #pLink{display:none}
 body.novid #ytgo{display:none}
 #ytgo{border:0;border-radius:0;background:var(--acc);color:#16120a;font-size:16px;padding:12px;flex:none}
 #ytgo:disabled{opacity:.6}
+.bgpick{cursor:pointer;font-size:13px;padding:7px 10px;border:1px solid #3a3d4a;border-radius:9px;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}.bgpick i{font-style:normal;color:var(--acc)}
 #nowbox{display:flex;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
 #big{font-size:46px;font-weight:800;color:var(--acc);line-height:1;min-width:80px;text-align:center;font-variant-numeric:tabular-nums}
 #big small{display:block;font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.08em}
@@ -720,6 +722,45 @@ const ledCanvas = document.createElement('canvas'); ledCanvas.width=1048; ledCan
   x.fillStyle='#ffd477'; x.textAlign='center'; x.font='700 62px Georgia,serif'; x.fillText('BORN A KING',524,158);
   x.fillRect(404,184,240,3); }
 const ledTex = new THREE.CanvasTexture(ledCanvas); ledTex.colorSpace = THREE.SRGBColorSpace;
+/* fundalurile pe piese, din documentul „Fundaluri Concert 2026” (coloana Final).
+   Pe pagină apar doar culorile fundalului, desenate aici (fundalurile sunt licențiate, nu le punem public).
+   Fundalul real se poate încărca din fișier, doar pe dispozitivul tău. */
+const BG = {
+ '1. God Rest Ye Merry Gentlemen':['Nativity Visions 10 Alt','alb-negru',['#0b0d14','#5a6070','#e8ecf5']],
+ '2. The Bells':['Christmas Glass Bethlehem','mov, auriu',['#1a0830','#7a2bd1','#ffb43a']],
+ '3. Adore':['christmas-eve-light-03','verde, auriu (provizoriu)',['#04180f','#0f8a52','#ffc35a']],
+ '4. Noel':['christmas_shimmer','alb, auriu',['#2a2418','#f6efe0','#ffc35a']],
+ '5. Departe-ntr-o iesle':['Christmas Elegance 6','albastru închis, auriu',['#050a24','#2038c8','#ffb43a']],
+ '6. Îngeri mii':['glitter de anul trecut (nestabilit)','alb, auriu, cald',['#2a1a08','#fff2d8','#ffab26']],
+ 'Bis: Îngeri mii':['glitter de anul trecut (nestabilit)','alb, auriu, cald',['#2a1a08','#fff2d8','#ffab26']],
+ '7. Christmas Day':['Warm Christmas Glow 06','roșu, auriu',['#2a0406','#e5142b','#ffb43a']],
+ '8. Heavenly Hosts':['videoul vostru „Pământul s-a oprit - KC” (Drive, de la Teo)','albastru închis, auriu',['#040820','#2038c8','#ffc35a'],'sync'],
+ 'Solo Emi („Vino, Iisuse”)':['Soaring Glass Spiral','albastru închis, auriu',['#030716','#1a2a8a','#ffab26']],
+ '9. Manger Throne':['Nativity Glass Panel','albastru închis, auriu',['#050a20','#2038c8','#ffb43a']],
+ '10. Frumoasă zi de bucurii + El a venit':['Silent Night 03 → Silent Night Journey 01','albastru închis, auriu',['#030618','#203090','#ffc35a']],
+ '11. Glorie în înălțime':['christmas_eve_light','verde, auriu',['#04180f','#0fa862','#ffc35a']],
+ '12. Cu bucurie să cântați':['Star Of Wonder 11','verde, auriu',['#03140c','#0f8a52','#ffd477']],
+ '13. O noapte preasfințită':['starry_night','albastru închis, stele',['#020410','#0c1a5a','#fff0c8']]
+};
+const ledBase = (()=>{ const c = document.createElement('canvas'); c.width=1048; c.height=300; c.getContext('2d').drawImage(ledCanvas,0,0); return c; })();
+const bgFile = {};   // fișiere alese de pe dispozitiv, per piesă (doar în memorie)
+let bgKey = null, bgLast = 0;
+function drawBg(now){
+  const x = ledCanvas.getContext('2d'), b = BG[bgKey], vf = bgFile[bgKey];
+  if(vf && b && b[3]==='sync' && vf.duration && VID[song]){ const t = Math.max(0, nowT()-VID[song].start); if(Math.abs(vf.currentTime-t)>.4) vf.currentTime = Math.min(t, vf.duration-.05); if(playing && vf.paused) vf.play().catch(()=>{}); if(!playing && !vf.paused) vf.pause(); }
+  if(vf && vf.readyState>=2){ x.drawImage(vf,0,0,1048,300); return true; }
+  if(!b){ x.drawImage(ledBase,0,0); return false; }
+  const [c0,c1,c2] = b[2], t = now/1000;
+  x.fillStyle = c0; x.fillRect(0,0,1048,300); x.globalCompositeOperation = 'lighter';
+  for(let i=0;i<5;i++){ const cx = 524+Math.sin(t*.13+i*1.7)*420, cy = 150+Math.cos(t*.11+i*2.3)*110, r = 260+70*Math.sin(t*.2+i);
+    const g = x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,(i%2?c2:c1)+'66'); g.addColorStop(1,(i%2?c2:c1)+'00'); x.fillStyle = g; x.fillRect(0,0,1048,300); }
+  for(let i=0;i<90;i++){ const a = .5+.5*Math.sin(t*1.3+i*7.1); x.fillStyle = c2; x.globalAlpha = a*.7; const px=(i*379)%1048, py=(i*163+t*6*(1+i%3))%300; x.fillRect(px,py,i%9?2:3,i%9?2:3); }
+  x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(6,270,620,26); x.fillStyle = '#fff'; x.font = '600 17px system-ui,sans-serif'; x.textAlign = 'left';
+  x.fillText(`Fundal: ${b[0]} · ${b[1]} (doar culorile)`,14,289);
+  return true;
+}
+function setBg(i){ bgKey = SONGS[i][0]; for(const k in bgFile) if(k!==bgKey) bgFile[k].pause(); if(bgFile[bgKey] && !(BG[bgKey]&&BG[bgKey][3]==='sync')) bgFile[bgKey].play().catch(()=>{}); drawBg(performance.now()); ledTex.needsUpdate = true; dirty = true; $('bgName').textContent = BG[bgKey] ? (bgFile[bgKey] ? '✓ fundalul tău' : BG[bgKey][0]) : '—'; }
 const ledMat = new THREE.MeshBasicMaterial({map:ledTex, toneMapped:false});
 { let left = -TOT/2;
   WID.forEach((w,i)=>{ const geo = new THREE.PlaneGeometry(w,3), uv = geo.attributes.uv, u0 = (left+TOT/2)/TOT;
@@ -1104,7 +1145,7 @@ function onEnd(){
 function loadSong(i, cue=0, auto=false){
   if(okP() && playing) pl().pauseVideo();
   playing = false; hold = false; pre = false; ended = false; bumpK = 0; ovAt = -1e9; want = null; retried = false; stuckAt = 0;
-  song = i; idx = cue; manual = null; $('song').value = i;
+  song = i; idx = cue; manual = null; $('song').value = i; setBg(i);
   const cues = SONGS[i][3];
   $('cues').replaceChildren(...cues.map((c,j)=>{ const b = document.createElement('button'); b.textContent = `${num(i,j)} · ${c[0]}`; b.title = c[0]; b.onclick = ()=>go(j); return b; }));
   $('list').replaceChildren(...cues.map((c,j)=>{ const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('i'), m = document.createElement('span'); n.textContent = num(i,j); t.textContent = c[1] || '—'; m.textContent = `${c[0]} (${fadeTxt(c)})`; b.append(n,t,m); b.onclick = ()=>go(j); return b; }));
@@ -1122,6 +1163,7 @@ const useFile = f => { if(!f) return;
   if(A.a.src) URL.revokeObjectURL(A.a.src); A.a.src = URL.createObjectURL(f); A.name = f.name;
   A.a.onloadedmetadata = () => { A.loaded = true; VID[INTRO_I].end = A.a.duration||164.5; $('seek').max = VID[INTRO_I].end; $('aName').textContent = '✓ ' + f.name; if(song===INTRO_I) loadSong(INTRO_I); };
   A.a.onerror = () => { $('aName').textContent = 'Browserul nu poate reda fișierul ăsta. Încearcă mp3 sau m4a.'; }; };
+$('bgFile').onchange = e => { const f = e.target.files[0]; if(!f || !bgKey) return; const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = URL.createObjectURL(f); if(/^image/.test(f.type)){ const im = new Image(); im.src = v.src; im.readyState = 0; im.onload = ()=>{ im.readyState = 4; setBg(song); }; im.play = ()=>Promise.resolve(); im.pause = ()=>{}; bgFile[bgKey] = im; } else { bgFile[bgKey] = v; if(BG[bgKey]&&BG[bgKey][3]==='sync') v.loop = false; v.oncanplay = ()=>{ v.oncanplay = null; setBg(song); }; } e.target.value = ''; };
 $('tapReset').onclick = e => { e.preventDefault(); try{ localStorage.removeItem(TAPK); }catch(x){} tapLoad(); if(song===INTRO_I && autoF()){ idx = -1; follow(true); } };
 tapLoad();
 $('aFile').addEventListener('change', e => useFile(e.target.files[0]));
@@ -1209,6 +1251,7 @@ function loop(now){
   if(alt){ const side = Math.floor((now-t0)/alt)%2; if(side!==altSide){ altSide = side; apply(); } }
   if(fx){ fxk = fx[0]+(fx[1]-fx[0])*(.5-.5*Math.cos(now/fx[2]*2*Math.PI)); apply(); }
   if(chase){ chaseT = now/1800; apply(); } else if(phones) apply();
+  if(now-bgLast>80 && (BG[bgKey]||bgFile[bgKey]) && cur.led>1){ bgLast = now; if(drawBg(now)){ ledTex.needsUpdate = true; dirty = true; } }
   controls.update();
   if(dirty){ dirty=false; renderer.render(scene,camera); }
 }
