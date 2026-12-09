@@ -1,14 +1,16 @@
 import json, re
 cues=json.load(open('/tmp/ma/cues.json'))
-ID={}
-for i in range(6): ID[f'ST{i+1}']=101+i
-for i in range(12): ID[f'Z{i+1}']=201+i
-for i in range(7): ID[f'P{i+1}']=301+i
-for i in range(6): ID[f'R{i+1}']=311+i
-for i in range(6): ID[f'T{i+1}']=401+i
-for i in range(6): ID[f'F{i+1}']=501+i
-for i in range(3): ID[f'B{i+1}']=511+i
-for i in range(4): ID[f'W{i+1}']=521+i
+# sala reală (schema Poli + poze): fiecare nume din schiță -> unul sau mai multe corpuri reale (FID)
+ID={'ST1':[101,102],'ST2':[103,104],'ST3':[111,112],'ST4':[113,114],'ST5':[105,106],'ST6':[107,108],
+    'Z1':[221],'Z12':[222],'P7':[],'R6':[],'B1':[511],'B2':[512,513],'B3':[514],
+    'T1':[405],'T2':[401,402],'T3':[406],'T4':[407],'T5':[403,404],'T6':[408]}
+for i in range(10): ID[f'Z{i+2}']=[201+i]
+for i in range(6): ID[f'P{i+1}']=[301+i]
+for i in range(5): ID[f'R{i+1}']=[311+i]
+for i in range(6): ID[f'F{i+1}']=[501+i]
+for i in range(4): ID[f'W{i+1}']=[521+i]
+HALO=lambda f: f.startswith('ST') or f.startswith('T')   # halogen: doar dimmer, fără culoare
+MOVERS='+'.join([f'Z{i}' for i in range(1,13)]+[f'P{i}' for i in range(1,7)]+[f'R{i}' for i in range(1,7)]+[f'F{i}' for i in range(1,7)]+['B1','B2','B3','W1','W2','W3','W4'])
 PRE={'aur':1,'verde':2,'albI':3,'rosu':4,'alb':5,'mov':6}
 SUB={c:f'.{i+1:02d}' for i,c in enumerate('abcdefghijklmnopqrstuvwxyz')}
 def cnum(n):
@@ -25,7 +27,7 @@ for c in cues:
     lev={}; col={}
     for f,(v,k) in c['fix'].items():
         lev.setdefault(v,[]).append(f)
-        if k: col.setdefault(k,[]).append(f)
+        if k and not HALO(f): col.setdefault(k,[]).append(f)
     lv='{'+','.join(f'{{{v},"{"+".join(fs)}"}}' for v,fs in sorted(lev.items()))+'}'
     cl='{'+','.join(f'{{{PRE[k]},"{"+".join(fs)}"}}' for k,fs in sorted(col.items()))+'}'
     extra=[]
@@ -36,19 +38,22 @@ for c in cues:
     if c.get('pmove'): extra.append({'up':'P1-P7 spre tavan','hall':'P1-P7 sus in sala','fan':'P1-P7 evantai pe pereti'}[c['pmove']])
     lab=f"{c['num']} {c['name']}"+(f" [{', '.join(extra)}]" if extra else '')
     L.append(f'  {{"{cnum(c["num"])}","{q(lab)}",{c["fade"]},{lv},{cl},"{c.get("pmove","")}"}},')
-idtab=',\n'.join(f'  {k}={v}' for k,v in ID.items())
+idtab=',\n'.join(f'  {k}={{'+','.join(map(str,v))+'}' for k,v in ID.items())
 lua=f'''-- Born a King · Aula Magna, 10 decembrie 2026 · plugin grandMA3
 -- Generat din schița 3D (https://gabi20858.github.io/born-a-king-lumini/). Nu edita cue-urile de mână aici: regenerează din schiță.
 -- Ce face: (1) grupuri 1–20, (2) Sequence 101 cu toate cele {len(cues)} cue-uri (niveluri + preseturi de culoare + timpi),
 -- (3) Sequence 102 „Flash S” și 103 „Flash D” pentru butoanele de flash din intro.
--- ÎNAINTE: patch cu ID-urile de mai jos (sau schimbă tabelul ID ca să se potrivească patch-ului vostru)
+-- ÎNAINTE: patch-ul sălii cu FID-urile din tabelul ID (vezi grandma3/README.md: lista cu adrese DMX din schema sălii)
 -- și preseturile de culoare 4.1 auriu, 4.2 verde regal, 4.3 albastru închis, 4.4 roșu, 4.5 alb, 4.6 mov.
 
 local SEQ = 101
--- P1–P7 sunt capete mobile. Pune USE_POS = true după ce faci preseturile de poziție:
--- 2.1 baza (pe scenă), 2.2 spre tavan, 2.3 sus în sală (peste capete!), 2.4 evantai pe pereții laterali
+-- Corpurile mobile au nevoie de poziții. Pune USE_POS = true după ce faci preseturile de poziție:
+-- 2.1 baza: fiecare corp mobil pe locul lui (zoom-urile pe soliști, R pe cor, F pe trupă, W pe pereți)
+-- 2.2 P1–P6 spre tavan, 2.3 P1–P6 sus în sală (peste capete!), 2.4 P1–P6 evantai pe pereții laterali
 local USE_POS = false
 local POS = {{[""]=1, up=2, hall=3, fan=4}}
+-- toate corpurile mobile (FOS 600 Hex, ArtFox BeamWash19E, ADJ Focus Spot Three Z); preset 2.1 = focusul de bază al fiecăruia
+local MOVERS = "{MOVERS}"
 local ID = {{
 {idtab}
 }}
@@ -72,8 +77,9 @@ local errors = 0
 local function sel(list)
   local out = {{}}
   for name in string.gmatch(list, "[^+]+") do
-    local n = ID[name]; if n then out[#out+1] = tostring(n) else Printf("BornAKing: corp necunoscut %s", name) end
+    local n = ID[name]; if n then for _, f in ipairs(n) do out[#out+1] = tostring(f) end else Printf("BornAKing: corp necunoscut %s", name) end
   end
+  if #out == 0 then return nil end
   return "Fixture " .. table.concat(out, " + ")
 end
 -- încearcă pe rând variante de comandă; prima care întoarce OK câștigă
@@ -87,19 +93,23 @@ local function run(...)
   Printf("BornAKing EROARE (%s): %s", last, (select(1, ...)))
   return false
 end
+local function at(list, what) local s = sel(list); if s then run(s .. " At " .. what) end end
 
 return function()
   Printf("BornAKing: încep. %d cue-uri.", #CUES)
   for _, g in ipairs(GROUPS) do
-    run("ClearAll"); run(sel(g[3]))
+    run("ClearAll"); local s = sel(g[3]); if s then run(s) end
     run(string.format('Store Group %d "%s" /Overwrite', g[1], g[2]))
   end
   for i, c in ipairs(CUES) do
     local num, name, fade, levels, colors, pm = c[1], c[2], c[3], c[4], c[5], c[6] or ""
     run("ClearAll")
-    for _, l in ipairs(levels) do run(sel(l[2]) .. " At " .. l[1]) end
-    for _, k in ipairs(colors) do run(sel(k[2]) .. " At Preset 4." .. k[1]) end
-    if USE_POS then run(sel("P1+P2+P3+P4+P5+P6+P7") .. " At Preset 2." .. POS[pm]) end
+    for _, l in ipairs(levels) do at(l[2], l[1]) end
+    for _, k in ipairs(colors) do at(k[2], "Preset 4." .. k[1]) end
+    if USE_POS then
+      if i == 1 then at(MOVERS, "Preset 2.1") end
+      at("P1+P2+P3+P4+P5+P6", "Preset 2." .. POS[pm])
+    end
     run(string.format("Store Sequence %d Cue %s /Overwrite", SEQ, num),
         string.format("Store Cue %s Sequence %d /Overwrite", num, SEQ))
     run(string.format('Label Sequence %d Cue %s "%s"', SEQ, num, name),
@@ -112,7 +122,7 @@ return function()
   run(string.format('Label Sequence %d "Born a King"', SEQ))
   -- flash S / D: doar dimmer 100, pentru butonul Flash al unui executor
   for _, f in ipairs({{{{102, "Flash S", "T1+T2+T3+Z1+Z2+Z3"}}, {{103, "Flash D", "T4+T5+T6+Z10+Z11+Z12"}}}}) do
-    run("ClearAll"); run(sel(f[3]) .. " At 100")
+    run("ClearAll"); at(f[3], "100")
     run(string.format("Store Sequence %d Cue 1 /Overwrite", f[1]), string.format("Store Cue 1 Sequence %d /Overwrite", f[1]))
     run(string.format('Label Sequence %d "%s"', f[1], f[2]))
   end
