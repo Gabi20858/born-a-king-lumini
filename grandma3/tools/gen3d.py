@@ -7,7 +7,7 @@ for i,x in enumerate([-3.2,-1.9,-.65,.65,1.9,3.2]): F.append((f'R{i+1}',(x,.22,-
 for i,z in enumerate([9.3,9.9,10.5]): F.append((f'T{i+1}',(-10.1,6.2,z),(-4,10.9,6.5),35)); F.append((f'T{i+4}',(10.1,6.2,z),(4,10.9,6.5),35))
 for i,x in enumerate([-6.3,-5.2,-4.1,4.1,5.2,6.3]): F.append((f'F{i+1}',(x,.22,-6.7),(x*1.08,4.6,-9.5),40))
 for i,x in enumerate([-4.6,0,4.6]): F.append((f'B{i+1}',(x,1.3,-9.8),(x*1.25,6.4,-10.03),50))
-for i,(s,z) in enumerate([(-1,2.5),(-1,5.5),(1,2.5),(1,5.5)]): F.append((f'W{i+1}',(s*11.25,.4,z),(s*11.75,8,z),40))
+for i,(s,x) in enumerate([(-1,8.2),(-1,10.4),(1,8.2),(1,10.4)]): F.append((f'W{i+1}',(s*x,6.55,9.8),(s*11.7,7.5,2.5),40))
 ma=lambda p:(p[0],-p[2],p[1])
 L=['return function()','  local D = {']
 for n,p,t,b in F:
@@ -22,5 +22,5 @@ L+=['  }','  local byName = {}','  for _,c in ipairs(Patch().Stages[1].Fixtures:
 '  Printf("Pozitii 3D: %d corpuri puse; lipsesc: %s", ok, table.concat(miss," "))',
 '  local f = io.open("/Users/gabi/MALightingTechnology/bak/pozitii3d.txt","w"); if f then f:write(ok," ",table.concat(miss," ")); f:close() end',
 'end']
-open('/home/claude/ma3d/Pozitii3D.lua','w').write('\n'.join(L)+'\n')
+open('/home/claude/born-a-king-lumini/grandma3/Pozitii3D.lua','w').write('\n'.join(L)+'\n')
 print(len(F))
