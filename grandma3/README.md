@@ -52,6 +52,10 @@ Porniți pluginul. La final scrie `BornAKing: gata. Erori: N`. Dacă N nu e 0, C
   - le puneți pe executori și folosiți butonul Flash, pentru S, D, S, D din intro;
   - nivelul îl reglați din fader.
 
+## Pozițiile 3D
+
+`Pozitii3D.lua` pune toate cele 50 de corpuri la pozițiile din schița 3D, cu unghiul fasciculului spre țintă. Se rulează la fel ca pluginul principal: `Lua "dofile('…/Pozitii3D.lua')()"`. Apoi, în fereastra 3D, dai Go pe cue-uri. Pozițiile rămân și după Change Fixture Type. Axe: X stânga–dreapta, Y spre fundul scenei (sala e pe Y negativ), Z în sus; în metri.
+
 ## Capete mobile P1–P7
 
 P1–P7 se mișcă la 4 momente: God Rest refren final (spre tavan), Heavenly Hosts explozia din bridge (spre tavan), lovitura „Slava e a Ta!” din medley (scurt, sus în sală, peste capete) și Cu bucurie refrenul final (evantai pe pereți). Ca pluginul să le pună, fă preseturile de poziție **2.1 bază pe scenă, 2.2 spre tavan, 2.3 sus în sală, 2.4 evantai pe pereți** și schimbă `USE_POS = false` în `true` în capul fișierului. Revenirea la bază se face mereu cu cue-ul următor. Nu le îndrepta niciodată spre ochii publicului de la parter.
