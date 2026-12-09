@@ -113,10 +113,10 @@ Adresele sălii sunt din schema ei (univers.adresă). Moduri: FOS 600 Hex și AD
 | 406 | T3 | PC 1kW (halogen) | 1 | 2.55 | bara 3 | lumină caldă de sus (T, „auriu”) |
 | 407 | T4 | PC 1kW (halogen) | 1 | 2.57 | bara 3 | lumină caldă de sus (T, „auriu”) |
 | 408 | T6 | PC 1kW (halogen) | 1 | 2.62 | bara 3 | lumină caldă de sus (T, „auriu”) |
-| 521 | W1 | FOS 600 Hex (mobil) | 18 | 2.367 | balcon spate, stânga | pereții și tavanul sălii |
-| 522 | W2 | FOS 600 Hex (mobil) | 18 | 2.385 | balcon spate, stânga | pereții și tavanul sălii |
-| 523 | W3 | FOS 600 Hex (mobil) | 18 | 2.403 | balcon spate, dreapta | pereții și tavanul sălii |
-| 524 | W4 | FOS 600 Hex (mobil) | 18 | 2.421 | balcon spate, dreapta | pereții și tavanul sălii |
+| 521 | T1 | FOS 600 Hex (mobil) | 18 | 2.367 | balcon spate, stânga | tavanul sălii, auriu (în intro: pereții laterali) |
+| 522 | T2 | FOS 600 Hex (mobil) | 18 | 2.385 | balcon spate, stânga | tavanul sălii, auriu (în intro: pereții laterali) |
+| 523 | T4 | FOS 600 Hex (mobil) | 18 | 2.403 | balcon spate, dreapta | tavanul sălii, auriu (în intro: pereții laterali) |
+| 524 | T5 | FOS 600 Hex (mobil) | 18 | 2.421 | balcon spate, dreapta | tavanul sălii, auriu (în intro: pereții laterali) |
 | 601 | R1 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
 | 602 | R2 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
 | 603 | R3 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
@@ -135,7 +135,7 @@ Adresele sălii sunt din schema ei (univers.adresă). Moduri: FOS 600 Hex și AD
 | 634 | Tobe4 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
 
 Nu sunt în schema sălii: cele 10 proiectoare clasice din turnurile laterale (din poze). Dacă sunt pe dimmere, se adaugă la ST3/ST4 ca lumină laterală pe soliști.
-Halogenele (ST, T) nu fac culoare: pluginul le dă doar intensitate.
+Halogenele (ST și PC-urile de 1 kW din T) nu fac culoare: pluginul le dă doar intensitate. T = cele 2 capete mobile din balcon pe fiecare parte (cu culoare) + PC-urile de 1 kW de pe bare. W (pereții laterali) nu mai există.
 Pași: patch → preseturi de culoare 4.1–4.6 (FOS, BeamWash, PAR-urile noastre; ADJ pe roată) → preset 2.1 (focusul fiecărui corp mobil) și 2.2–2.4 (P spre tavan / sală / pereți) → `USE_POS = true` → rulezi pluginul.
 
 ## Pozițiile 3D

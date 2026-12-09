@@ -5,14 +5,14 @@ cues=json.load(open('/tmp/ma/cues.json'))
 ID={'ST1':[101,102],'ST2':[103,104],'ST3':[111,112],'ST4':[113,114],'ST5':[105,106],'ST6':[107,108],
     'Z1':[221],'Z12':[222],
     'P1':[301,302,303,304],'P2':[305,306,321,322],'P3':[307,323],'P4':[308,324],'P5':[309,325,326],'P6':[310,311],'P7':[312,313,314,315],
-    'T1':[405],'T2':[401,402],'T3':[406],'T4':[407],'T5':[403,404],'T6':[408]}
+    'T1':[521,405],'T2':[522,401,402],'T3':[406],'T4':[523,407],'T5':[524,403,404],'T6':[408],'TB':[521,522,523,524],'TC1':[521],'TC2':[522],'TC4':[523],'TC5':[524]}   # T: 2 capete mobile în balcon pe fiecare parte + PC 1kW de pe bare
 for i in range(10): ID[f'Z{i+2}']=[201+i]
 for i in range(6): ID[f'R{i+1}']=[601+i]
 ID.update({'F1':[611],'F2':[612],'F3':[631,632],'F4':[633,634],'F5':[613],'F6':[]})   # 631–634: în cușca tobei
 for i in range(3): ID[f'B{i+1}']=[621+i]
-for i in range(4): ID[f'W{i+1}']=[521+i]
+for i in range(4): ID[f'W{i+1}']=[]   # W scoase
 HALO=lambda f: f.startswith('ST') or f.startswith('T')   # halogen: doar dimmer, fără culoare
-MOVERS='+'.join([f'Z{i}' for i in range(1,13)]+[f'P{i}' for i in range(1,8)]+['W1','W2','W3','W4'])
+MOVERS='+'.join([f'Z{i}' for i in range(1,13)]+[f'P{i}' for i in range(1,8)]+['TB'])
 PRE={'aur':1,'verde':2,'albI':3,'rosu':4,'alb':5,'mov':6}
 SUB={c:f'.{i+1:02d}' for i,c in enumerate('abcdefghijklmnopqrstuvwxyz')}
 def cnum(n):
@@ -29,7 +29,8 @@ for c in cues:
     lev={}; col={}
     for f,(v,k) in c['fix'].items():
         lev.setdefault(v,[]).append(f)
-        if k and not HALO(f): col.setdefault(k,[]).append(f)
+        if k and f in ('T1','T2','T4','T5'): col.setdefault(k,[]).append('TC'+f[1])   # culoare doar pe capetele din balcon
+        elif k and not HALO(f): col.setdefault(k,[]).append(f)
     lv='{'+','.join(f'{{{v},"{"+".join(fs)}"}}' for v,fs in sorted(lev.items()))+'}'
     cl='{'+','.join(f'{{{PRE[k]},"{"+".join(fs)}"}}' for k,fs in sorted(col.items()))+'}'
     extra=[]

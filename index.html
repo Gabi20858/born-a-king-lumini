@@ -141,8 +141,8 @@ body.novid #ytgo{display:none}
       <tr><td>R1–R6</td><td>Corpuri montabile în spatele corului, jos, în sus. Număr și tip necunoscute (aici 6). Aceeași culoare și același nivel ca P3–P5</td></tr>
       <tr><td>F1–F6</td><td>PAR-uri pe podea în spatele orchestrei (F1–F3) și trupei (F4–F6), în sus spre fundal. Culoarea parurilor; când corul nu e pe scenă merg la nivelul parurilor, cu cor la jumătate</td></tr>
       <tr><td>B1–B3</td><td>PAR-uri în spatele ecranelor LED, dau contur ca să nu fie negru complet în jurul ecranelor. Culoarea parurilor, minim ~12% cât timp e lumină pe scenă</td></tr>
-      <tr><td>W1–W4</td><td>Capete mobile (FOS 600 Hex) în balconul din spate (W1–W2 stânga, W3–W4 dreapta), spre scenă, din spatele publicului (culoare din față). Pereții laterali ai sălii nu mai sunt luminați. Culoarea parurilor, ~60% din nivelul lor.</td></tr>
-      <tr><td>T1–T6</td><td>PAR-uri în colțurile din spate (T1–T3 stânga, T4–T6 dreapta). În intro luminează pereții laterali: S = T1–T3 + Z1–Z3, D = T4–T6 + Z10–Z12. În rest: tavan, auriu</td></tr>
+      
+      <tr><td>T1–T2, T4–T5</td><td>Capete mobile în balconul din spate, 2 pe fiecare parte (T1–T2 stânga, T4–T5 dreapta). În intro luminează pereții laterali: S = T stânga + Z1–Z3, D = T dreapta + Z10–Z12. În rest: tavan, auriu</td></tr>
       <tr><td>FS-S FS-D</td><td>Spoturi de urmărire 1200 MSD/MSR, manuale. În plan e folosit cel din dreapta, la momentele vorbite</td></tr>
       <tr><td>N1–N4</td><td>Corpuri mari neidentificate în poze. Nu mă bazez pe ele în nicio presetare</td></tr>
     </table>
@@ -887,7 +887,7 @@ const GROUPS = {
   rS:['p',spot([-2,.2,-9.35],[-2,2.7,-8.4],.85),2.2], rD:['p',spot([2,.2,-9.35],[2,2.7,-8.4],.85),2.2],
   fL:['p',spot([-5.2,.2,-6.7],[-5.6,5,-9.5],.6),2.6], fR:['p',spot([5.2,.2,-6.7],[5.6,5,-9.5],.6),2.6],
   bk:['b',spot([0,1.2,-9.8],[0,5.2,-10.04],1.25),6],
-  wwS:['p',spot([-9.3,6.55,9.8],[-3,1.2,-3],.3),9], wwD:['p',spot([9.3,6.55,9.8],[3,1.2,-3],.3),9],
+  wwS:['p',spot([-9.3,6.55,9.8],[-3,1.2,-3],.3),0], wwD:['p',spot([9.3,6.55,9.8],[3,1.2,-3],.3),0],   // W scoase: nu mai sunt corpuri
   pO:['p',spot([-4.6,6.7,-9.4],[-4.6,0,-5.2],.38),5], pC:['p',spot([0,7.4,-9.4],[0,1,-7.4],.66),4], pB:['p',spot([4.8,6.7,-9.4],[4.9,0,-5.6],.38),5]
 };
 
@@ -913,13 +913,12 @@ function floorPar(x,y,z,tx,ty,tz,g,r,alt){
 tag('F1–F3', V(-5.2,.75,-6.5), '#ff7ac2'); tag('F4–F6', V(5.2,.75,-6.5), '#ff7ac2');
 [-4.6,0,4.6].forEach(x=>floorPar(x,1.3,-9.8, x*1.25,6.4,-10.03,'bk',.9));   // pe o cutie / stativ scund, între ecrane și fundal
 tag('B1–B3 (spate LED)', V(0,6.35,-9.9), '#ff7ac2');
-for(const s of [-1,1]) for(const x of [8.2,10.4]) floorPar(s*x,6.55,9.8, s*3,1.2,-3, s<0?'wwS':'wwD', .5);   // W1–W4: capete mobile FOS în balconul din spate, spre scenă (nu pe pereții laterali)
-tag('W1–W2', V(-9.3,7.3,9.8), '#ff7ac2'); tag('W3–W4', V(9.3,7.3,9.8), '#ff7ac2');
 
-/* T1–T6: PAR-uri în colțurile din spate (3 pe fiecare parte): tavan, iar în intro pereții laterali; și spoturi de urmărire */
+
+/* T: capete mobile în balconul din spate, 2 pe fiecare parte (T1–T2 stânga, T4–T5 dreapta): tavan, iar în intro pereții laterali; și spoturi de urmărire */
 for(const s of [-1,1]){
   const g = s<0 ? 'tvS' : 'tvD', f = s<0 ? 'fsS' : 'fsD';
-  [[9.35,6.0,9.66,true],[10.95,6.0,9.66,true],[10.15,5.45,9.95,false]].forEach(([x,y,z,hung])=>{
+  [[9.35,6.0,9.66,true],[10.95,6.0,9.66,true]].forEach(([x,y,z,hung])=>{
     flat(new THREE.BoxGeometry(.42,.18,.3),bodyDark, s*x, hung ? y+.2 : y-.17, z);
     const h = new THREE.Group(); h.position.set(s*x,y-(hung?.14:-.1),z); scene.add(h); h.lookAt(s*3.8,10.9,6.5);
     const b = flat(new THREE.CylinderGeometry(.19,.16,.24,18),bodyDark,0,0,0,h); b.rotation.x = Math.PI/2;
@@ -933,7 +932,7 @@ for(const s of [-1,1]){
   flat(new THREE.BoxGeometry(.26,.3,1.35),bodyDark,0,0,0,fsg);
   const fl = new THREE.MeshBasicMaterial({color:'#000'}); put(new THREE.CircleGeometry(.12,18), fl, 0,0,.69, fsg); lenses.push({lm:fl,group:f});
   beam(V(s*10.2,7,10.35), V(0,.95,-1.1), .45, f);
-  tag(s<0?'T1–T3':'T4–T6', V(s*10.15,4.75,9.6), '#ffab26');
+  tag(s<0?'T1–T2':'T4–T5', V(s*10.15,4.75,9.6), '#ffab26');
   tag(s<0?'FS-S':'FS-D', V(s*10.2,7.65,10.35), '#e8f0ff');
 }
 
@@ -1021,7 +1020,7 @@ function apply(){
 /* cue-uri explicite pe corpuri (Heavenly Hosts) */
 let fxz = null;
 const GMEM = {stO:['ST1','ST2'], stS:['ST3','ST4'], stB:['ST5','ST6'], zS:['Z1'], zB:['Z12'], zL:['Z3','Z5','Z6'], zR:['Z7','Z8','Z10'], zC:['Z2','Z4','Z9','Z11'],
-  pO:['P1','P2'], pC:['P3','P4','P5'], pB:['P6','P7'], rS:['R1','R2','R3'], rD:['R4','R5','R6'], fL:['F1','F2','F3'], fR:['F4','F5','F6'], bk:['B1','B2','B3'], wwS:['W1','W2'], wwD:['W3','W4'], tvS:['T1','T2','T3'], tvD:['T4','T5','T6']};
+  pO:['P1','P2'], pC:['P3','P4','P5'], pB:['P6','P7'], rS:['R1','R2','R3'], rD:['R4','R5','R6'], fL:['F1','F2','F3'], fR:['F4','F5','F6'], bk:['B1','B2','B3'], wwS:['W1','W2'], wwD:['W3','W4'], tvS:['T1','T2'], tvD:['T4','T5']};
 function xv(c){ const o = cur.X[c]; if(!o) return [0,null]; return [o[0]/100*(fx && c.startsWith('Z') && (!fxz || fxz.has(c)) ? fxk : 1), o[1]]; }
 function xg(g, par){ let L = GMEM[g]; if(!L) return null; if(par!==undefined && L.length>1 && g!=='bk'){ const ev = L.filter(c=>(+c.replace(/\D/g,''))%2===0); L = par ? ev : L.filter(c=>!ev.includes(c)); if(!L.length) L = GMEM[g]; }
   let sum = 0, best = null, bv = -1; for(const c of L){ const [v,col] = xv(c); sum += v; if(v>bv){ bv = v; best = col; } } return [sum/L.length, best||new THREE.Color()]; }
