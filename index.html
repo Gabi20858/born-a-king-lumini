@@ -136,6 +136,9 @@ body.novid #ytgo{display:none}
       <tr><td>P6 P7</td><td>Par spate trupă, culoarea 1</td></tr>
       <tr><td>P1–P7 în intro</td><td>La cinele (cue 4a) coboară cu lumina spre public. Merge doar dacă se pot înclina din consolă (capete mobile), de confirmat cu tehnicianul</td></tr>
       <tr><td>R1–R6</td><td>Corpuri montabile în spatele corului, jos, în sus. Număr și tip necunoscute (aici 6). Aceeași culoare și același nivel ca P3–P5</td></tr>
+      <tr><td>F1–F6</td><td>PAR-uri pe podea în spatele orchestrei (F1–F3) și trupei (F4–F6), în sus spre fundal. Culoarea parurilor; când corul nu e pe scenă merg la nivelul parurilor, cu cor la jumătate</td></tr>
+      <tr><td>B1–B3</td><td>PAR-uri în spatele ecranelor LED, dau contur ca să nu fie negru complet în jurul ecranelor. Culoarea parurilor, minim ~12% cât timp e lumină pe scenă</td></tr>
+      <tr><td>W1–W4</td><td>PAR-uri pe pereții sălii (W1–W2 stânga, W3–W4 dreapta), în sus pe perete. Culoarea parurilor, ~60% din nivelul lor. (Din cele 16 PAR-uri: 13 aici, restul în altă parte)</td></tr>
       <tr><td>T1–T6</td><td>PAR-uri în colțurile din spate (T1–T3 stânga, T4–T6 dreapta). În intro luminează pereții laterali: S = T1–T3 + Z1–Z3, D = T4–T6 + Z10–Z12. În rest: tavan, auriu</td></tr>
       <tr><td>FS-S FS-D</td><td>Spoturi de urmărire 1200 MSD/MSR, manuale. În plan e folosit cel din dreapta, la momentele vorbite</td></tr>
       <tr><td>N1–N4</td><td>Corpuri mari neidentificate în poze. Nu mă bazez pe ele în nicio presetare</td></tr>
@@ -765,6 +768,9 @@ const GROUPS = {
   zL:['z',spot([-2.8,8.15,6],[-2.6,1,-1.3],.22),2.4], zR:['z',spot([2.8,8.15,6],[2.6,1,-1.3],.22),2.4], zC:['z',spot([0,8.15,6],[0,1.7,-7.6],.24),3],
   zS:['z',spot([-8,8.15,6],[-5.2,.7,-4.2],.15),3], zB:['z',spot([8,8.15,6],[5.4,.7,-4.8],.15),3],
   rS:['p',spot([-2,.2,-9.35],[-2,2.7,-8.4],.85),2.2], rD:['p',spot([2,.2,-9.35],[2,2.7,-8.4],.85),2.2],
+  fL:['p',spot([-5.2,.2,-6.7],[-5.6,5,-9.5],.6),2.6], fR:['p',spot([5.2,.2,-6.7],[5.6,5,-9.5],.6),2.6],
+  bk:['b',spot([0,1.2,-9.8],[0,5.2,-10.04],1.25),6],
+  wwS:['p',spot([-11.25,.4,4],[-11.75,8,4],.75),4], wwD:['p',spot([11.25,.4,4],[11.75,8,4],.75),4],
   pO:['p',spot([-4.6,6.7,-9.4],[-4.6,0,-5.2],.38),5], pC:['p',spot([0,7.4,-9.4],[0,1,-7.4],.66),4], pB:['p',spot([4.8,6.7,-9.4],[4.9,0,-5.6],.38),5]
 };
 
@@ -777,6 +783,21 @@ const GROUPS = {
   beam(h.position.clone(), V(x,3.1,-8.3), .5, g, alt);
 });
 tag('R1–R6', V(4.35,.75,-9.2), '#ff7ac2');
+
+/* PAR-uri fixe noi (13 din cele 16): F1–F6 pe podea în spatele orchestrei și trupei, B1–B3 în spatele ecranelor LED (contur), W1–W4 pe pereții sălii */
+function floorPar(x,y,z,tx,ty,tz,g,r,alt){
+  flat(new THREE.BoxGeometry(.34,.07,.26),bodyDark, x,y-.18,z);
+  const h = new THREE.Group(); h.position.set(x,y,z); scene.add(h); h.lookAt(tx,ty,tz);
+  const b = flat(new THREE.CylinderGeometry(.13,.11,.22,16),bodyDark,0,0,0,h); b.rotation.x = Math.PI/2;
+  const lm = new THREE.MeshBasicMaterial({color:'#000'}); put(new THREE.CircleGeometry(.11,18), lm, 0,0,.12, h); lenses.push({lm,group:g,alt});
+  beam(h.position.clone(), V(tx,ty,tz), r, g, alt);
+}
+[-6.3,-5.2,-4.1,4.1,5.2,6.3].forEach((x,i)=>floorPar(x,.22,-6.7, x*1.08,4.6,-9.5, x<0?'fL':'fR', .75, i%2===1));
+tag('F1–F3', V(-5.2,.75,-6.5), '#ff7ac2'); tag('F4–F6', V(5.2,.75,-6.5), '#ff7ac2');
+[-4.6,0,4.6].forEach(x=>floorPar(x,1.3,-9.8, x*1.25,6.4,-10.03,'bk',.9));   // pe o cutie / stativ scund, între ecrane și fundal
+tag('B1–B3 (spate LED)', V(0,6.35,-9.9), '#ff7ac2');
+for(const s of [-1,1]) for(const z of [1.5,6.5]) floorPar(s*11.25,.45,z, s*11.7,8,z+.4, s<0?'wwS':'wwD', 1.1);
+tag('W1–W2', V(-11.1,1.2,4), '#ff7ac2'); tag('W3–W4', V(11.1,1.2,4), '#ff7ac2');
 
 /* T1–T6: PAR-uri în colțurile din spate (3 pe fiecare parte): tavan, iar în intro pereții laterali; și spoturi de urmărire */
 for(const s of [-1,1]){
@@ -848,10 +869,10 @@ function apply(){
   if(bumpK){ lv.st += (1-lv.st)*bumpK; lv.z += (1-lv.z)*bumpK; }
   const p2 = cur.p2/100, sum = lv.p+p2;
   const mix = sum ? cur.cp.clone().multiplyScalar(lv.p/sum).add(cur.cp2.clone().multiplyScalar(p2/sum)) : cur.cp;   // pe suprafețe, cele două culori se adună
-  const col = (g,alt) => g==='st' ? STAT : g==='p' ? (alt===undefined ? mix : alt ? cur.cp2 : cur.cp) : g==='t' ? GOLD : g==='f' ? FSC : cz;
-  const on = (g,alt) => { const type = GROUPS[g][0]; if(type==='w') return sdv(g.slice(-1))*cur.m[g]; const m = bumpK && (type==='z'||type==='st') ? cur.m[g]+(1-cur.m[g])*bumpK : cur.m[g]; return (type!=='p' ? lv[type] : alt===undefined ? sum/2 : alt ? p2 : lv.p)*m; };
+  const col = (g,alt) => g==='st' ? STAT : g==='p' ? (alt===undefined ? mix : alt ? cur.cp2 : cur.cp) : g==='t' ? GOLD : g==='f' ? FSC : g==='b' ? cur.cp : cz;
+  const on = (g,alt) => { const type = GROUPS[g][0]; if(type==='w') return sdv(g.slice(-1))*cur.m[g]; if(type==='b') return (lv.p>0||lv.st>0 ? Math.max(.12, lv.p*.4) : 0)*cur.m[g]; const m = bumpK && (type==='z'||type==='st') ? cur.m[g]+(1-cur.m[g])*bumpK : cur.m[g]; return (type!=='p' ? lv[type] : alt===undefined ? sum/2 : alt ? p2 : lv.p)*m; };
   for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9*(type==='z' ? 1-.85*cur.tl : 1); if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
-  for(const b of beams){ const type = GROUPS[b.group][0], v = b.side ? Math.max(on(b.group,!!b.alt), sdv(b.side)) : on(b.group,!!b.alt); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.4+.3*cur.tl+.4*bumpK,t:.3,f:.2,w:.34})[type]*(1+2.2*cur.hz); b.o.visible = showBeams && v>0; if(type==='z'){ b.o.scale.set(cur.a,1,cur.a); if(b.q0) b.o.quaternion.slerpQuaternions(b.q0,b.q1,cur.tl); } }
+  for(const b of beams){ const type = GROUPS[b.group][0], v = b.side ? Math.max(on(b.group,!!b.alt), sdv(b.side)) : on(b.group,!!b.alt); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.4+.3*cur.tl+.4*bumpK,t:.3,f:.2,w:.34,b:.3})[type]*(1+2.2*cur.hz); b.o.visible = showBeams && v>0; if(type==='z'){ b.o.scale.set(cur.a,1,cur.a); if(b.q0) b.o.quaternion.slerpQuaternions(b.q0,b.q1,cur.tl); } }
   for(const l of lenses){ const type = GROUPS[l.group][0], v = l.side ? Math.max(on(l.group,!!l.alt), sdv(l.side)) : on(l.group,!!l.alt); l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*v); if(l.halo){ l.halo.material.color.copy(col(type,!!l.alt)).multiplyScalar(.9*v); l.halo.visible = v>.01; } }
   for(const b of pubB){ b.o.quaternion.slerpQuaternions(b.q0,b.q1,pubK); b.m.uniforms.c.value.copy(cur.cp); b.m.uniforms.a.value = cur.pub/100*2.4; b.o.visible = false; }   // fără haze: raza nu se vede, doar lumina pe public
   pubSpot.color.copy(cur.cp); pubSpot.intensity = cur.pub/100*22*pubK*pubK; pubSpot.target.position.set(0, 11-9.6*pubK, 11);
@@ -895,7 +916,7 @@ function show(instant=false){
   const man = manual!==null, fs = !man && moment in SPEECH ? 1 : 0;
   let ceil = man ? CEIL[manual] : fs ? SPEECH[moment] : look!=='=' ? CEIL[look] : (ext.t ?? CEILX[moment] ?? 0);
   if(!man && name.startsWith('13.') && idx>0) ceil = 40;            // „O noapte”: cântă sala
-  const m2 = {fsS:0, ...mask}; m2.rS = m2.rD = m2.pC ?? 1; if(fs) m2.stS = (mask?.stS ?? 1)*.6;   // cu spot pe vorbitor, staticele coboară
+  const m2 = {fsS:0, ...mask}; m2.rS = m2.rD = m2.pC ?? 1; m2.fL = m2.fR = mask?.zC===0 ? 1 : .5; m2.wwS = m2.wwD = .6; if(fs) m2.stS = (mask?.stS ?? 1)*.6;   // cu spot pe vorbitor, staticele coboară
   goTo(levels, p, z, instant ? 0 : man ? 1 : fade, m2, house, ceil, fs, ext);
   $('cueText').textContent = manual!==null ? `Look ${manual} (manual) · ${name}` :
     `${moment}${time?' · '+time:''}${look==='='?'':' · look '+look}`;
