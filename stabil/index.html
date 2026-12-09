@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[Versiunea stabilă 8 dec 22:00] Born a King · lumini · 10 decembrie</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#07080c;--panel:#11131b;--line:#2a2e3d;--txt:#eceef3;--mut:#9ea6b4;--acc:#f2b84b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,select{font:600 13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#16120a}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:15px;margin:0 auto 0 0}
+header h1 small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;flex:none}
+</style>
+<header>
+  <h1>Born a King · lumini<small>Aula Magna, 10 decembrie · schiță pentru operator</small></h1>
+  <button id="bSheet">Foaia de cue-uri</button>
+  <div class="row" id="views"></div>
+  <div class="row">
+    <button id="bVid" class="on" title="Arată sau ascunde filmarea YouTube din stânga (sunetul merge mai departe)">Video</button>
+    <button id="bLab" class="on">Numere</button>
+    <button id="bBeam" class="on">Fascicule</button>
+    <button id="bWork">Lumină de lucru</button>
+    <button id="bInfo">Corpuri</button>
+  </div>
+</header>
+
+<style>
+main{position:relative;flex:1;min-height:0}
+#stage{position:absolute;inset:0;touch-action:none}
+#stage canvas{display:block}
+#err{position:absolute;inset:0;display:none;padding:24px;color:var(--mut)}
+#info{position:absolute;right:8px;top:8px;bottom:8px;width:min(430px,calc(100% - 16px));overflow:auto;background:rgba(17,19,27,.97);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px;z-index:3}
+#info[hidden]{display:none}
+#info h2{font-size:13px;color:var(--acc);margin:14px 0 6px}
+#info table{border-collapse:collapse;width:100%;font-size:12.5px}
+#info td{border-top:1px solid var(--line);padding:5px 6px 5px 0;vertical-align:top}
+#info td:first-child{white-space:nowrap;font-weight:700}
+#info li{margin:4px 0}
+#info ul{padding-left:18px;margin:0}
+</style>
+<style>
+main{display:flex}
+#side{flex:0 0 min(40%,540px);display:flex;flex-direction:column;min-height:0;min-width:0;border-right:1px solid var(--line)}
+#vbox{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:none;margin:0 auto}
+#vbox iframe{width:100%;height:100%;border:0;display:block}
+body.hidevid:not(.local) #vbox{aspect-ratio:auto;height:0;overflow:hidden}
+#vnone{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:16px;background:#0c0e15;color:var(--mut);z-index:2}
+body.novid #vnone{display:flex}
+#vlocal{position:absolute;inset:0;display:none;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;padding:14px;background:#0c0e15;color:var(--mut);z-index:3;font-size:13px}
+#vlocal b{color:#fff;font-size:15px} #vlocal .tapb{font-size:11.5px;max-width:420px;opacity:.85} #vlocal .tapb i{color:var(--acc);font-style:normal} #vlocal a{color:var(--acc)} #vlocal small{color:var(--acc)}
+#vlocal .pick{background:var(--acc);color:#16120a;font-weight:700;border-radius:999px;padding:8px 16px;cursor:pointer}
+#vlocal .pick{position:relative;overflow:hidden}
+#vlocal input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:40px}
+body.local #vlocal{display:flex} body.local #pLink{display:none}
+body.novid #ytgo{display:none}
+#ytgo{border:0;border-radius:0;background:var(--acc);color:#16120a;font-size:16px;padding:12px;flex:none}
+#ytgo:disabled{opacity:.6}
+#nowbox{display:flex;gap:12px;padding:9px 12px;border-bottom:1px solid var(--line);flex:none}
+#big{font-size:46px;font-weight:800;color:var(--acc);line-height:1;min-width:80px;text-align:center;font-variant-numeric:tabular-nums}
+#big small{display:block;font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.08em}
+#nowtxt{min-width:0;flex:1}
+#cueText{font-weight:700;font-size:15px}
+#nextCue{display:block;flex:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt);font-size:13px;padding:6px 12px;border-bottom:1px solid var(--line);flex:none;background:var(--panel)}
+#nextCue.soon{background:var(--acc)!important;color:#16120a!important;font-weight:700}
+#list{flex:1;overflow:auto;min-height:0}
+#list button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-weight:500;padding:7px 12px}
+#list button b{min-width:28px;font-variant-numeric:tabular-nums}
+#list button i{min-width:52px;font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
+#list button.on{background:var(--acc);color:#16120a}
+#list button.on i{color:#16120a}
+#wrap{flex:1;position:relative;min-width:0;min-height:0}
+#bSheet{border-color:var(--acc);color:var(--acc)}
+#sheet{position:fixed;inset:0;z-index:50;background:#fff;color:#111;overflow:auto;padding:14px 16px 40px}
+#sheet[hidden]{display:none}
+#sheet h2{margin:18px 0 6px;font-size:16px}
+#sheet table{border-collapse:collapse;width:100%;font-size:12px}
+#sheet th,#sheet td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}
+#sheet td:first-child{font-weight:800;font-size:14px}
+#sheet .bar{display:flex;gap:8px;position:sticky;top:0;background:#fff;padding:4px 0}
+#sheet button{background:#111;color:#fff;border-color:#111}
+#sheet p{margin:4px 0;font-size:13px}
+@media (max-width:820px){
+  main{flex-direction:column}
+  #side{flex:none;border:0}
+  #list,header #views+.row,header h1 small{display:none}
+  #vbox{width:min(100%,46dvh);max-width:100%}
+  header{padding:5px 8px;gap:5px}header h1{font-size:13px}header button{padding:5px 8px}
+  #ytgo{font-size:14px;padding:8px}
+  #nowbox{padding:6px 10px}
+  #nextCue{padding:3px 10px;font-size:12px}
+  html,body{height:auto}body{overflow:auto;height:auto;min-height:100dvh}main{flex:none}#wrap{flex:none;height:46vh;min-height:230px}
+  footer{padding:6px 8px;gap:5px}#play{padding:6px;gap:4px}#play #pGo,#play label{display:none}
+  #cueText{font-size:13.5px}
+  #big{font-size:34px;min-width:60px}
+  #cueNote{font-size:12px;max-height:34px;overflow:auto;line-height:1.35}
+  #levels{display:none}
+}
+@media (max-height:600px) and (min-width:821px){html,body{height:auto}body{overflow:auto;height:auto;min-height:100dvh}main{flex:none;height:600px}}
+@media print{body{height:auto;overflow:visible;display:block;background:#fff}body>*:not(#sheet){display:none!important}#sheet{position:static;overflow:visible;padding:0}#sheet .bar{display:none}#sheet tr{break-inside:avoid}}
+</style>
+<main>
+  <section id="side">
+    <div id="vbox"><div id="ytp"></div><div id="vlocal"><b>Intro orchestră și band</b><span>Alege fișierul audio al intro-ului (de la MD). Se redă doar pe dispozitivul tău, nu se încarcă nicăieri.</span><span class="pick">Alege fișierul<input type="file" id="aFile" accept=".mp3,.m4a,.wav,.aac,.ogg,.mp4,audio/*" aria-label="Alege fișierul intro"></span><small id="aName"></small><span class="tapb">Vrei timpii exacți? Scoate bifa „cue-uri automat”, pornește audio și apasă Cue ▶ pe fiecare moment: pagina ține minte timpii, iar cu bifa pusă înapoi îi dă singură. <i id="tapInfo"></i> <a href="#" id="tapReset" hidden>resetează</a></span></div><div id="vnone">Moment fără filmare.<br>Treci mai departe cu „Cue ▶”.</div></div>
+    <button id="ytgo" disabled>Se încarcă filmarea…</button>
+    <div id="nowbox"><div id="big"><small>CUE</small><span id="bigN">1</span></div><div id="nowtxt"><div id="cueText"></div><div id="cueNote"></div><div id="levels"></div></div></div>
+    <span id="nextCue"></span>
+    <div id="list"></div>
+  </section>
+  <div id="wrap">
+  <div id="stage"></div>
+  <div id="err">Scena 3D nu s-a putut încărca (WebGL sau biblioteca three.js). Încearcă alt browser.</div>
+  <aside id="info" hidden>
+    <h2>Grupele de lumini (stânga = stânga privind din sală)</h2>
+    <table>
+      <tr><td>ST1 ST2</td><td>Statice, doar dimmer: fețe orchestră</td></tr>
+      <tr><td>ST3 ST4</td><td>Statice: fețe soliști (centru)</td></tr>
+      <tr><td>ST5 ST6</td><td>Statice: fețe trupă</td></tr>
+      <tr><td>Z3 Z5–Z8 Z10</td><td>Zoom pe soliști, culoarea 2</td></tr>
+      <tr><td>Z2 Z4 Z9 Z11</td><td>Zoom pe cor, culoarea 2. Fascicul strâns, țintit pe rândul din mijloc, ca să nu spele ecranul</td></tr>
+      <tr><td>Z1 Z12</td><td>Zoom pe margini (orchestră, trupă)</td></tr>
+      <tr><td>P1 P2</td><td>Par spate orchestră, culoarea 1</td></tr>
+      <tr><td>P3–P5</td><td>Par spate cor (contur pe capete), culoarea 1</td></tr>
+      <tr><td>P6 P7</td><td>Par spate trupă, culoarea 1</td></tr>
+      <tr><td>P1–P7 în intro</td><td>La cinele (cue 4a) coboară cu lumina spre public. Merge doar dacă se pot înclina din consolă (capete mobile), de confirmat cu tehnicianul</td></tr>
+      <tr><td>R1–R6</td><td>Corpuri montabile în spatele corului, jos, în sus. Număr și tip necunoscute (aici 6). Aceeași culoare și același nivel ca P3–P5</td></tr>
+      <tr><td>T1–T6</td><td>PAR-uri în colțurile din spate (T1–T3 stânga, T4–T6 dreapta). În intro luminează pereții laterali: S = T1–T3 + Z1–Z3, D = T4–T6 + Z10–Z12. În rest: tavan, auriu</td></tr>
+      <tr><td>FS-S FS-D</td><td>Spoturi de urmărire 1200 MSD/MSR, manuale. În plan e folosit cel din dreapta, la momentele vorbite</td></tr>
+      <tr><td>N1–N4</td><td>Corpuri mari neidentificate în poze. Nu mă bazez pe ele în nicio presetare</td></tr>
+    </table>
+    <h2>Nivele pe look (%)</h2>
+    <table>
+      <tr><td>Look</td><td>Statice / Paruri / Zoom / Ecrane (orientativ)</td></tr>
+      <tr><td>0 negru</td><td>0 / 0 / 0 / 0</td></tr>
+      <tr><td>A semi-blackout</td><td>18 / 0 / 0 / 6</td></tr>
+      <tr><td>B intim</td><td>35 / 30 / 10 / 18</td></tr>
+      <tr><td>C strofă</td><td>50 / 50 / 30 / 30</td></tr>
+      <tr><td>D refren</td><td>70 / 75 / 75 / 45</td></tr>
+      <tr><td>E vârf</td><td>90 / 90 / 100 / 60</td></tr>
+    </table>
+    <h2>Tavan (T) pe look (%)</h2>
+    <table><tr><td>0 · A · B · C · D · E</td><td>0 · 0 · 5 · 10 · 18 · 25. La „O noapte” de la strofa 1 și la mulțumiri/donații: 40</td></tr></table>
+    <h2>Ce e sigur și ce nu</h2>
+    <ul>
+      <li>Toate capetele sunt pe un singur pupitru, comandat din Daslight.</li>
+      <li>Platformele, ușile, hublourile și tavanul din lamele sunt refăcute din video și poză. Dimensiunile sunt estimate, nu măsurate.</li>
+      <li>Tavanul e din lemn: culorile pe el ies stinse. De aceea T rămâne auriu.</li>
+      <li>Cele două capete agățate pe balustradă probabil nu pot bate drept în sus. De testat.</li>
+      <li>Grinda din față: 22 de corpuri numărate din pozele voastre (12 capete mobile, 6 proiectoare dreptunghiulare, 4 neidentificate). Tipul lor e presupunere: capetele mobile = „zoomuri”, dreptunghiularele = „statice”.</li>
+      <li>Truss-ul din spate cu 7 corpuri e luat din schița 3D a scenei. Nu apare în pozele cu sala goală.</li>
+      <li>Cele 5 ecrane (1 / 1,5 / 5 / 1,5 / 1 × 3 m) sunt după descrierea de pe grupul de producție. Înălțimea la care stau e presupunere. Grafica e un desen orientativ.</li>
+      <li>Barele de lumini dintre ecrane apar stinse: nu știm cine le controlează.</li>
+      <li>Program și momente: setlist de producție v2, 21.11. La piesele 4–10 corul nu e pe scenă (figurile rămân în 3D, dar neluminate din față).</li>
+      <li>Ecranele le controlează altcineva. Nivelele lor de aici sunt doar ca să vezi cum arată scena.</li>
+      <li>Fasciculele și intensitățile din 3D sunt orientative. Nu sunt o simulare fotometrică.</li>
+      <li>Capetele mobile stau fixe în timpul pieselor. Își primesc pozițiile o singură dată, la soundcheck.</li>
+      <li>Excepție la piesa 10 (adaptat la „El a venit”): se schimbă și unghiul de zoom, parurile alternează impare/pare și zoomurile au efecte pe dimmer. Unghiul real depinde de corpuri, aici e doar sugerat.</li>
+      <li>Parurile din spate nu se țintesc spre sală: pot intra în ochii primelor rânduri.</li>
+    </ul>
+  </aside>
+  </div>
+</main>
+<div id="sheet" hidden></div>
+
+<style>
+footer{border-top:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:7px;flex:none}
+#now{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#now select{max-width:100%;flex:1 1 210px}
+#cueText{font-weight:600}
+#cueNote{color:var(--mut);font-size:12.5px;min-height:18px}
+#levels{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+#levels i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid #fff3}
+#cues button{flex:none;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav{min-width:76px}
+#play{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:8px}
+#play[hidden],#bPlay[hidden],#player[hidden]{display:none}
+#play .row{align-items:center}
+#play input[type=text]{width:62px;font:600 13px system-ui,sans-serif;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:center}
+#seek{width:100%;accent-color:var(--acc)}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;min-width:52px}
+#nextCue{color:var(--mut);font-size:12.5px;white-space:nowrap}
+#play a{color:var(--acc);white-space:nowrap}
+#play label{color:var(--mut);font-size:12.5px;white-space:nowrap}
+#player{width:100%;height:36px}
+#playHelp{color:var(--mut);font-size:12px}
+#play button,#play a{white-space:nowrap}
+#play summary{color:var(--mut);font-size:12.5px;cursor:pointer}
+#play details>*:not(summary){margin-top:6px}
+body.pm #looks{display:none}
+#nextCue{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+@media (max-width:640px){body.pm header>.row:last-child,body.pm header small,body.pm #levels,body.pm #cueNote,body.pm .nav#prev,body.pm .nav#next{display:none}#play .row:first-child{flex-wrap:wrap;overflow:visible}#nextCue{flex:1 0 100%}}
+</style>
+<style>
+body.novid #play{display:none}
+@media (min-width:821px){footer #cues{display:none}}
+#looks{display:none}
+#play .row{flex-wrap:wrap;overflow:visible}
+#play label{display:flex;gap:6px;align-items:center}
+</style>
+<footer>
+  <div id="now">
+    <select id="song" aria-label="Piesa"></select>
+    <button class="nav" id="prev">◀ Înapoi</button>
+    <button class="nav" id="next">Cue ▶</button>
+    <div id="looks"></div>
+  </div>
+  <div id="play">
+    <div class="row">
+      <button id="pGo" class="nav">▶ Pornește</button>
+      <span id="clock">0:00</span>
+      <button id="pBack">−2 s</button>
+      <button id="pFwd">+2 s</button>
+      <label class="fol"><input type="checkbox" id="fol" checked> cue-uri automat pe muzică</label>
+      <label><input type="checkbox" id="auto"> tot concertul, fără oprire</label>
+      <label><input type="checkbox" id="lead"> la clic pe cue: intră cu 4 s înainte</label>
+      <a id="pLink" target="_blank" rel="noopener">YouTube ↗</a>
+    </div>
+    <input type="range" id="seek" step="1" aria-label="Poziția în filmare">
+  </div>
+  <div class="row" id="cues"></div>
+</footer>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+const $ = id => document.getElementById(id);
+window.addEventListener('error', () => { if(!window.__ready) $('err').style.display='block'; }, true);
+let THREE, OrbitControls, mergeGeometries;
+try {
+  THREE = await import('three');
+  ({OrbitControls} = await import('three/addons/controls/OrbitControls.js'));
+  ({mergeGeometries} = await import('three/addons/utils/BufferGeometryUtils.js'));
+} catch(e) { $('err').style.display='block'; throw e; }
+
+/* ---------- culori și look-uri ---------- */
+const C = {   // paleta serii: bază auriu + 4 accente
+  aur:['auriu','#ffab26'], verde:['verde regal','#0fa862'], albI:['albastru închis','#2038c8'], rosu:['roșu','#e5142b'], alb:['alb','#f2f5ff']
+};
+const LOOK = {'0':[0,0,0,0], A:[18,0,0,6], B:[35,30,10,18], C:[50,50,30,30], D:[70,75,75,45], E:[90,90,100,60]};
+
+/* cue: [moment, timp, look, trecere(s), notă, {p,z} culori temporare] */
+const sw = (p,z) => ({p,z});
+/* măști pe grupe (factor 0–1): cine NU trebuie luminat */
+const NC = {zC:0, pC:.5};                                   // fără cor pe scenă
+const OB = {stS:0, zL:0, zR:0, zC:0, pC:0};                 // doar orchestra și trupa
+const INTRO = {stS:0, zC:0, pC:0};                          // intro: orchestra, trupa și razele din față (fără cor)
+const WEL = {stO:.5, stB:.5, zC:0, pC:.5};                  // bun venit
+const SPK = {stO:0, stB:0, zC:0, pC:.5};                    // doar vorbitorul
+const RET = {stS:0, zC:0, pC:.5};                           // muzicienii revin
+const OUT = {stO:.4, stB:.4};                               // corul iese
+const CHOIR = {zS:.25, zL:.25, zR:.25, zB:.25, zC:1, pO:.35, pC:1, pB:.35};   // focus pe cor, restul coborât
+const G = {p:'verde', z:'aur'};
+const SOL = {stO:0, stB:0, zC:0, pC:.5};                    // statice doar pe solist, fără cor
+const SONGS = [
+ ['Înainte de concert','verde','aur',[
+  ['Verificare, uși, countdown','18:00','=',3,'sală aprinsă; statice 30, paruri verde regal 20, zoom stins',null,[30,20,0,40],null,1],
+  ['Urcare pe scenă: orchestră, trupă, cor','19:25','=',5,'trebuie să vadă treptele',null,[40,25,0,40],null,1],
+  ['Sala în întuneric: doar orchestra și trupa','19:30','=',5,'ecran negru',null,[40,30,0,0],OB]]],
+ ['0a. Intro','aur','aur',[
+  ['Intro 1: blackout','','=',0,'orchestra și trupa au nevoie de lumini pe pupitre; P1–P7 stau deja SUS (spre tavan), dimmer 0, ca să nu se vadă cum urcă',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{at:0,hz:1,tl:1}],
+  ['Intro 2: la cinele, prima rază (slabă)','','=',1,'o rază din centru (Z6); P1–P7 coboară în ~6 s de sus spre public, dimmer 20–30%. Fără haze nu se vede raza: publicul vede doar lumina care îi trece peste capete și lămpile care se aprind',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{at:0.3,hz:1,tl:1,one:30,pub:25,sub:'a'}],
+  ['Intro 3: câte două raze, S, D, S, D (lent)','','=',1,'S și D: butoane flash, bătute după muzică, release scurt 0,2 s; 30%. P1–P7 se sting (0%) și revin cu dimmer 0 în poziția obișnuită; se aprind iar abia de la Intro 4',{p:'aur',z:'aur'},[0, 0, 0, 0],INTRO,0,{at:13.76,hz:1,tl:1,sd:[30,30],alt:1714,sub:'b'}],
+  ['Intro 4: creștere treptată','','=',12,'creștere continuă, lipită de orchestră',{p:'aur',z:'aur'},[25, 20, 0, 0],INTRO,0,{at:27.48,hz:1,tl:.7,sd:[45,45],sub:'c'}],
+  ['Intro 5: „pam, pam, pam”: S, D, S, D','','=',0,'lovituri scurte cu butoanele flash S și D; 60%',{p:'aur',z:'aur'},[20, 15, 0, 0],INTRO,0,{at:41.19,hz:1,tl:.7,sd:[60,60],alt:857,sub:'d'}],
+  ['Intro 6: ne retragem, foarte puțină lumină','','=',3,'paruri albastru închis, nocturn',{p:'albI',z:'aur'},[12, 8, 0, 0],INTRO,0,{at:102.9,hz:1,tl:1,sub:'e'}],
+  ['Intro 7: interludiu, rămâne așa','','=',2,'accent verde discret; val lent pe zoom (fader efecte 40%)',{p:'verde',z:'aur'},[12, 8, 15, 0],INTRO,0,{at:104.6,hz:1,tl:1,sub:'f',fx:'val'}],
+  ['Intro 8: la primul kick începem să creștem','','=',6,'',{p:'aur',z:'aur'},[45, 40, 25, 0],INTRO,0,{at:107.2,hz:1,tl:.5,sd:[35,35],sub:'g'}],
+  ['Intro 9: „bam, bam”: iar S, D','','=',0,'flash S și D; 100%; paruri roșu: tensiune',{p:'rosu',z:'aur'},[45, 40, 0, 0],INTRO,0,{at:113.15,hz:1,tl:.4,sd:[100,100],alt:857,sub:'h'}],
+  ['Intro 10: creștem mai mult','','=',9,'paruri alternat: impare auriu, pare alb; shimmer pe zoom (fader efecte 70%)',{p:'aur',z:'aur'},[85, 80, 70, 0],INTRO,0,{at:128.61,hz:1,tl:.2,sd:[90,90],sub:'i',p2:['alb', 80],fx:'shim'}],
+  ['Intro 11: tobele finale: S, D pe fiecare lovitură','','=',0,'flash S și D pe tobe; propunere, de probat la repetiție',{p:'aur',z:'aur'},[60, 55, 0, 0],INTRO,0,{at:150.9,hz:1,tl:.3,sd:[100,100],alt:429,sub:'j'}],
+  ['Intro 11b: subito, aproape întuneric','','=',0,'snap, contrast puternic înainte de ultima lovitură; de probat pe audio',{p:'albI',z:'alb'},[10, 8, 0, 0],INTRO,0,{at:158.9,hz:1,tl:.3,sub:'k'}],
+  ['Intro 12: ultima lovitură, totul alb','','=',0,'snap exact pe lovitură; BUMP pe atac',{p:'alb',z:'alb'},[100, 100, 100, 0],INTRO,0,{at:159.47,hz:1,tl:0,sd:[100,100],sub:'l'}],
+  ['Intro 13: stingere după acord','','=',5,'auriu scade la 30%, zoom alb la 0; apoi urmează videoul',{p:'aur',z:'alb'},[30, 30, 0, 0],INTRO,0,{at:162.5,hz:1,tl:0,sub:'m'}]]],
+ ['0b. Video „Born a King”','verde','aur',[
+  ['Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
+ ['1. God Rest Ye Merry Gentlemen','albI','aur',[
+  ['Primul acord: lumină plină','0:00','E',0,'lumină plină pe toată scena (cerut în setlist)'],
+  ['Strofa 1 „Vă bucurați…”: scade','0:13','C',3,''],
+  ['Refren 1: crește și rămâne','0:44','D',0,'ține și pe strofa 2'],
+  ['Strofa 3 „Veniți…”: scade înainte de final','1:40','C',3,''],
+  ['Refren final','2:10','E',0,'paruri roșu',sw('rosu','aur')],
+  ['Final','2:37','A',4,'']]],
+ ['2. The Bells','rosu','aur',[
+  ['Intro și strofa 1 „Se aud armonii”','0:00','C',2,''],
+  ['Refren „Glorie în înălțime”: crește și rămâne','0:51','D',0,''],
+  ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
+  ['Refren final: cad tobele','2:52','B',0,'revii la roșu pe paruri'],
+  ['Refren final: explozie','3:08','E',0,'ține până la capăt'],
+  ['Ultimul „Aleluia”, pe „-ia”','3:48','0',0,'blackout total 2–3 secunde']]],
+ ['3. Adore','verde','aur',[
+  ['Intro și strofa 1 „Ai venit din…”','0:00','B',4,''],
+  ['Refren 1 „Veniți…”: crește','1:06','C',3,''],
+  ['Refren 2: crește','2:33','D',3,''],
+  ['Bridge: scade, focus pe cor','3:10','=',3,'FOCUS PE COR: Z2, Z4, Z9, Z11 la 65% și paruri P3–P5 la 60%; restul coborât: statice 20, celelalte zoomuri ~15, P1–P2 și P6–P7 ~20',null,[20,60,65,30],CHOIR,0,{t:5}],
+  ['Al doilea refren: focus pe toată scena','3:35','E',2,'toată lumea de pe scenă: orchestră, trupă, cor, soliști'],
+  ['Outro','4:28','A',5,''],
+  ['Corul iese, Cristi vorbește','','=',3,'statice soliști 65, paruri auriu 25; fără blackout',{p:'aur',z:'aur'},[65,25,0,15],OUT]]],
+ ['4. Noel','alb','aur',[
+  ['Strofa 1 „Dragostea S-a întrupat”','0:00','B',4,''],
+  ['Refren 1 „Noel, Noel”: crește','0:50','C',2,''],
+  ['Refren 2: crește','2:14','D',1,''],
+  ['Instrumental: build până la refrenul final (3:25)','2:53','E',30,'o singură urcare'],
+  ['Final „Isus…”','3:57','A',0,'moment dramatic']],NC],
+ ['5. Departe-ntr-o iesle','albI','aur',[
+  ['Strofa 1 „Departe într-o iesle”','2:02:44','B',3,''],
+  ['Interludiu, modulație în F#: crește și schimbă culoarea','2:04:10','C',2,'auriu pe paruri, albastru pe zoomuri',sw('aur','albI')],
+  ['Tag „Și viața…”: scade','2:05:03','B',3,'culorile rămân inversate',sw('aur','albI')],
+  ['Outro','2:05:21','A',5,'']],NC],
+ ['Bun venit (2–3 min)','aur','aur',[['Bun venit','','=',3,'statice 70 pe vorbitor, paruri auriu 20, zoom stins',null,[70,20,0,15]]],WEL],
+ ['6. Îngeri mii','alb','aur',[
+  ['Strofa 1 „Îngeri mii în ceruri”','1:59:32','C',2,''],
+  ['Refren „Gloria”: crește și rămâne','1:59:58','D',0,''],
+  ['Strofa 3 (pian și bas): cade','2:01:20','A',0,'moment dramatic'],
+  ['Refren final: explozie','2:01:47','E',0,''],
+  ['Ending','≈2:02:21','A',6,'']],NC],
+ ['7. Christmas Day','rosu','aur',[
+  ['Intro','0:00','D',0,''],
+  ['Strofa 1 „Ce bucurii…”: scade','0:15','B',2,''],
+  ['Refren „Să cânte pământul”: crește și rămâne','0:49','D',0,'ține până la refrenul coborât'],
+  ['Refren coborât (pian și voce)','2:59','B',2,''],
+  ['Refren final: vârf','3:28','E',0,''],
+  ['Ending „Azi de Crăciun”','4:12','A',4,'']],NC],
+ ['8. Heavenly Hosts','albI','aur',[
+  ['Strofa 1 „Pământul s-a oprit”','0:00','B',4,''],
+  ['Refren „Sfânt e!”: crește și rămâne','0:49','D',1.5,''],
+  ['Bridge „Aleluia”, pian și solist: cade','2:16','A',3,'moment dramatic'],
+  ['Bridge, explozia (la voi fără cor): schimbare de culoare','2:34','E',0,'alb pe paruri',sw('alb','aur')],
+  ['Refren final, intim','2:52','B',2,'revii la albastru închis'],
+  ['Final','3:25','A',5,'']],NC],
+ ['Solo Emi („Vino, Iisuse”)','albI','aur',[
+  ['Intro și strofa 1 „Doamne, când norii”','0:00','=',4,'semi-întuneric cald; statice doar pe solistă',null,[35,25,0,20],NC],
+  ['Refren 1 „Vino, Iisuse, în…”','0:32','=',3,'zoom îngust-mediu pe solistă',null,[50,45,40,30],NC,0,{sub:'a',a:.8}],
+  ['Strofa 2 „Dar dacă aur”','1:01','=',2.5,'rămâne doar vocea',null,[40,30,0,20],NC,0,{sub:'b'}],
+  ['Refren 2','1:30','=',2.5,'zoom larg',null,[65,60,65,40],NC,0,{sub:'c',a:1.1}],
+  ['Strofa 3 „În fir de paie”','1:58','=',2.5,'iar doar vocea, rugăciune',null,[35,25,0,20],NC,0,{sub:'d'}],
+  ['Refren 3, final: vârful piesei','2:27','=',2,'zoom deschis complet; acordul ținut la 2:53',null,[80,75,85,50],NC,0,{sub:'e',a:1.25}],
+  ['Outro: acordul se stinge','2:57','=',4,'',null,[20,20,0,15],NC,0,{sub:'f'}]],NC],
+ ['Mesaj (15–20 min)','aur','aur',[
+  ['Mesaj','','=',3,'statice 75 doar pe vorbitor, paruri auriu 15, nimic nu se mișcă',null,[75,15,0,15],SPK],
+  ['Tranziție spre piesa 9: intră pad-urile','','=',8,'muzicienii își reiau locurile',{p:'verde',z:'aur'},[25,15,0,15],RET]]],
+ ['9. Manger Throne','verde','aur',[
+  ['Strofa 1 „Puteai veni în lumea”','0:00','B',3,''],
+  ['Refren „Slavă”: intră tobele','0:50','D',0,'ține până la bridge'],
+  ['Bridge: solist și pian','2:19','A',0.5,'moment dramatic'],
+  ['Bridge 2 și refren: explodează trupa','2:44','D',0,''],
+  ['STOP, doar voci','3:21','A',0,'snap pe stop'],
+  ['Reintră trupa','3:24','E',0,''],
+  ['Outro','4:05','A',6,'']],NC],
+ ['10. Frumoasă zi de bucurii + El a venit','albI','aur',[
+  ["Intro fanfară: primul acord",'13:56','=',0,"zoom îngust → larg, deschidere rapidă; shimmer fin pe alămuri; BUMP 1 pe atac",sw('albI','aur'),[85,85,95,60],null,null,{t:25,p2:['alb', 50],a:1.4,fx:'shim'}],
+  ["Interludiu pastoral (flaut, oboi, corzi)",'≈14:12','=',2.5,"zoom îngust 15°, spre orchestră și centru",sw('albI','alb'),[25,30,25,18],null,null,{t:5,a:0.65}],
+  ["Strofa 1 „Frumoasă zi de bucurii”",'14:47','=',3,"zoom îngust, respiră 15–30%; fader efecte 30–40%",sw('albI','albI'),[40,35,20,18],SOL,null,{t:5,a:0.65,fx:'resp'}],
+  ["Refren 1 „Slavă lui Dumnezeu cântăm”",'15:17','=',2,"zoom larg, se deschide în 4 s; fader efecte la 0",sw('albI','alb'),[65,70,75,45],null,null,{t:18,a:1.45}],
+  ["Interludiu (respirație)",'15:47','=',2.5,"zoom se strâng spre îngust",sw('albI','alb'),[30,35,30,18],null,null,{t:5,a:0.7}],
+  ["Strofa 2 „Când întunericul domnea”",'15:59','=',1.5,"întuneric pe vers",sw('albI','alb'),[30,20,0,10],SOL,null,{t:0,a:0.7}],
+  ["„Lumina a venit”",'≈16:06','=',3,"zoom îngust → larg; exact pe cuvântul „Lumina”",sw('albI','aur'),[60,50,75,30],null,null,{t:10,a:1.4}],
+  ["„Căci Dumnezeu…”: reluare mai jos",'16:14','=',1.5,"zoom se strâng spre mediu; coboară lin, fără stingere",sw('albI','aur'),[35,30,35,18],null,null,{t:5,a:0.9}],
+  ["Refren 2 și tag „S-a născut azi Domnul”",'16:29','=',1.5,"zoom larg, val 75–95%; urcă pe intrarea tobei",sw('albI','aur'),[80,80,90,45],null,null,{t:18,a:1.45,fx:'val'}],
+  ["Trecere și intro „El a venit”",'17:11','=',3,"zoom îngust 15°; cade după tag",sw('albI','alb'),[25,25,20,18],SOL,null,{t:5,a:0.65}],
+  ["Strofa „Mult har ți s-a arătat”",'17:23','=',2,"zoom îngust, respiră 15–30%; fader efecte 30–40%",sw('albI','aur'),[40,35,25,18],SOL,null,{t:5,a:0.65,fx:'resp'}],
+  ["Refren 1 „El a venit, cântă îngerii” (ținut jos)",'17:47','=',1.5,"zoom mediu; primul refren stă jos; fader efecte la 0",sw('albI','aur'),[50,45,50,30],null,null,{t:10,a:1.15}],
+  ["Strofa „O lume rea”",'18:11','=',1.5,"zoom se strâng spre îngust; apare roșul",sw('rosu','aur'),[40,35,35,25],null,null,{t:8,p2:['albI', 30],a:0.75}],
+  ["Refren 2 „El a venit, viața am primit” (+ „cântă îngerii”)",'18:35','=',1.5,"zoom larg; al doilea refren: clar mai tare decât primul",sw('rosu','aur'),[95,90,100,55],null,null,{t:30,p2:['aur', 75],a:1.5}],
+  ["Interludiu cu modulație",'19:23','=',3,"zoom strângere rapidă pe îngust; statice în crescendo",sw('aur','alb'),[95,90,90,45],null,null,{t:18,a:0.65}],
+  ["Refren modulat",'19:47','=',0,"zoom deschidere bruscă pe larg, shimmer 85–100%; BUMP 1 pe intrare; fader efecte 70%",sw('aur','alb'),[95,100,100,60],null,null,{t:25,p2:['alb', 70],a:1.6,fx:'shim'}],
+  ["Strofa „Acum la ieslea Ta venim”",'20:35','=',1.5,"zoom larg; fader efecte la 0",sw('albI','aur'),[85,80,90,60],null,null,{t:20,a:1.5}],
+  ["Nota ținută „…la Cel glorificat”: hit pe sală",'20:44','=',0,"zoom larg; tavan 100% cât se ține nota (≈3 s)",sw('albI','alb'),[100,100,100,70],null,null,{t:100,a:1.6}],
+  ["„Umilul prunc…”: sala coboară",'≈20:47','=',1.5,"zoom larg",sw('albI','aur'),[85,80,95,60],null,null,{t:25,a:1.5}],
+  ["Refren „Slavă lui Dumnezeu”",'21:02','=',1.5,"zoom larg",sw('albI','aur'),[90,85,100,60],null,null,{t:25,p2:['aur', 60],a:1.5}],
+  ["Refren a doua oară",'21:29','=',1,"zoom larg, shimmer rapid și fin 85–100%; fader efecte 70%",sw('aur','alb'),[100,100,100,60],null,null,{t:25,a:1.6,fx:'shim'}],
+  ["Final „S-a născut azi Domnul Sfânt” (rărire)",'21:56','=',8,"zoom se strâng lent: larg → îngust; fader efecte la 0",sw('aur','alb'),[90,85,100,60],null,null,{t:25,a:0.6}],
+  ["Pauza dinainte de „Slava e a Ta”",'≈22:11','=',0,"circa 1 s; vezi BUMP 2",sw('aur','alb'),[15,0,0,6],null,null,{t:0,a:0.6}],
+  ["Lovitura finală „Slava e a Ta!”",'22:12','=',0,"zoom deschidere bruscă pe larg; ții până la lovitura de închidere, ≈22:21; BUMP 1 pe lovitură",sw('aur','alb'),[100,100,100,60],null,null,{t:25,a:1.6}],
+  ["Aplauze",'≈22:22','=',4,"rămâne până începe „Glorie”",sw('albI','alb'),[20,20,0,18],null,null,{t:5}]],NC],
+ ['11. Glorie în înălțime','verde','aur',[
+  ['Corul revine pe scenă (moment nestabilit)','','=',3,'statice 40, paruri verde regal 25, zoom stins',null,[40,25,0,15]],
+  ['Intro și strofa 1 „Isus, Tu cerul ai…”','0:00','B',3,''],
+  ['Refren „Un Fiu ni S-a…”: crește și rămâne','0:50','D',1.5,''],
+  ['Bridge „Prin Numele Tău sfânt”, soliști și pian: cade','2:49','A',1.5,'moment dramatic'],
+  ['Refrenul lung: explozie','3:16','E',0,''],
+  ['„Veniți să ne-nchinăm”: schimbare de culoare','4:00','D',2,'alb pe paruri',sw('alb','aur')],
+  ['Ultimul refren','4:56','E',0,'revii la verde regal pe paruri'],
+  ['Acordul final','5:44','A',3,'']]],
+ ['12. Cu bucurie să cântați','rosu','aur',[
+  ['Intro','0:00','B',3,''],
+  ['Refren 1: crește și rămâne','0:51','D',0,'ține și pe strofa 2'],
+  ['Strofa 3 „În măreție…”: cade energia','2:12','B',2,''],
+  ['Refren 3: revine','2:48','D',0,'ține și pe bridge'],
+  ['Din bridge în refrenul final: schimbare de culoare','3:36','E',1,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
+  ['Final','4:21','A',5,'']]],
+ ['13. O noapte preasfințită','albI','aur',[
+  ['Intro (flaut), din negru','2:06:28','A',4,''],
+  ['Strofa 1 „O noapte preasfințită”','2:07:28','B',4,'tavan auriu ~40% din T; refren la 2:08:12',null,null,null,0],
+  ['Strofa 3 „…saltă o inimă”','2:09:47','D',6,'',null,null,null,0],
+  ['Strofa 4 și ultimul refren: coborâre lentă','2:10:55','A',30,'',null,null,null,0]]],
+ ['Bis: Îngeri mii','alb','aur',[
+  ['Strofa 1 „Îngeri mii în ceruri”','1:59:32','C',2,''],
+  ['Refren „Gloria”: crește și rămâne','1:59:58','D',0,''],
+  ['Strofa 3 (pian și bas): cade','2:01:20','A',0,'moment dramatic'],
+  ['Refren final: explozie','2:01:47','E',0,''],
+  ['Ending','≈2:02:21','A',6,'']]],
+ ['Final (~21:00)','aur','aur',[
+  ['Mulțumiri','','=',5,'tavan din T; statice 70, paruri auriu 30',null,[70,30,0,15],null,0],
+  ['Apel la donații (QR pe ecran)','','=',3,'tavan din T; statice 60, paruri verde regal 20',{p:'verde',z:'aur'},[60,20,0,60],null,0],
+  ['Prezentare carte de meditații Advent','','=',3,'tavan din T; statice 70 pe vorbitor, paruri auriu 30',null,[70,30,0,40],null,0],
+  ['Închiderea serii','','=',5,'sală aprinsă; statice 50, paruri auriu 30',null,[50,30,0,60],null,1],
+  ['Ieșirea publicului (~20 min)','','=',3,'sală aprinsă; statice 30, paruri verde regal 20',{p:'verde',z:'aur'},[30,20,0,60],null,1]]]
+];
+
+/* ---------- scenă ---------- */
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const host = $('stage');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); }
+catch(e){ $('err').style.display='block'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio||1, 1.75));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#07080c');
+const camera = new THREE.PerspectiveCamera(45, 1, .1, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+const mats = {};
+const mat = (c, r=.75) => mats[c+r] ||= new THREE.MeshStandardMaterial({color:c, roughness:r});
+function put(geo, m, x,y,z, parent=scene){ const o = new THREE.Mesh(geo, m); o.position.set(x,y,z); parent.add(o); return o; }
+const box = (w,h,d,c,x,y,z,p) => put(new THREE.BoxGeometry(w,h,d), mat(c), x,y,z,p);
+const cyl = (rt,rb,h,c,x,y,z,p) => put(new THREE.CylinderGeometry(rt,rb,h,18), mat(c,.45), x,y,z,p);
+
+put(new THREE.BoxGeometry(14,1,10), new THREE.MeshStandardMaterial({color:'#55565d', roughness:.42, metalness:.05}), 0,-.5,-5);
+put(new THREE.BoxGeometry(14,.06,.06), new THREE.MeshBasicMaterial({color:'#8a7a5a'}), 0,.0,0.01);   // muchia scenei
+box(24,.1,3,'#5a4330', 0,-1.05,1.5);
+for(let k=0;k<12;k++){ const top = -1 + .63*(k+1), z = 3+.9*k;
+  box(20,.63,.9,'#2c241e', 0, top-.315, z+.45); }
+{ const seat = new THREE.InstancedMesh(new THREE.BoxGeometry(.46,.5,.1), new THREE.MeshStandardMaterial({color:'#3a2478', roughness:.8, emissive:'#0b0719'}), 12*30), m = new THREE.Matrix4(); let n=0;
+  for(let k=0;k<12;k++) for(let i=0;i<30;i++){ const x=-8.7+i*.6; if(k>=7 && Math.abs(x)>6.8) continue; m.makeTranslation(x, -1+.63*(k+1)+.4, 3+.9*k+.7); seat.setMatrixAt(n++, m); } seat.count=n; scene.add(seat); }
+for(const s of [-1,1]) put(new THREE.BoxGeometry(.1,8,10), new THREE.MeshBasicMaterial({color:'#6a4a90', transparent:true, opacity:.08, depthWrite:false}), s*7.2, 4, -5.2);
+
+const hairGeo = new THREE.SphereGeometry(.125,14,8,0,Math.PI*2,0,Math.PI*.55), blobGeo = new THREE.CircleGeometry(.32,20);
+const blobMat = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,2,32,32,32);
+  g.addColorStop(0,'rgba(0,0,0,.6)'); g.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
+  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}); })();
+for(const [z0,h] of [[-6.5,.4],[-7.5,.8],[-8.5,1.2]]) box(8,h,1,'#2b2c33', 0,h/2,z0);
+box(2.6,.4,1.55,'#2b2c33', -5.6,.2,-6.12);
+box(2.6,.4,2.6,'#2b2c33', 5.6,.2,-8);
+/* ---------- oameni și instrumente (modele detaliate, aceeași dispunere ca pe scena primită) ---------- */
+const PEOPLE = {};
+{
+  let seed = 11;
+  const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const pick = a => a[Math.floor(rnd()*a.length)];
+  const geoCache = new Map(), G = (k, fn) => { if(!geoCache.has(k)) geoCache.set(k, fn()); return geoCache.get(k); };
+  const matCache = new Map();
+  const std = (color, rough=.7, metal=0) => { const k = color+'|'+rough+'|'+metal; if(!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({color, roughness:rough, metalness:metal})); return matCache.get(k); };
+  const mesh = (geo, m) => new THREE.Mesh(geo, m);
+  const bx = (w,h,d,m) => mesh(G(`b${w},${h},${d}`, ()=>new THREE.BoxGeometry(w,h,d)), m);
+  const cy = (rt,rb,h,m,seg=16) => mesh(G(`c${rt},${rb},${h},${seg}`, ()=>new THREE.CylinderGeometry(rt,rb,h,seg)), m);
+  const sp = (r,m) => mesh(G(`s${r}`, ()=>new THREE.SphereGeometry(r,16,12)), m);
+  const at = (o,x,y,z) => { o.position.set(x,y,z); return o; };
+  const M = {
+    black: std(0x0e0e10,.6), wood: std(0x7a3e1a,.42), woodLight: std(0xc89356,.5), woodDark: std(0x2a1a10,.6),
+    chrome: std(0xd0d4da,.25,1), gold: std(0xd2a443,.3,1), cymbal: std(0xbf9a46,.32,.9), pianoBlack: std(0x050506,.12,.15),
+    soundboard: std(0xc89a5c,.55), keysW: std(0xf3f1ea,.4), spk: std(0x2e3034,.55,.15), grille: std(0x404248,.85,.2),
+    absorber: std(0x2e3036,.95), cageFrame: std(0x8fa2b8,.4,.6),
+    plexi: new THREE.MeshPhysicalMaterial({color:0xd6ecff, roughness:.05, transparent:true, opacity:.14, depthWrite:false, side:THREE.DoubleSide}),
+  };
+  const SKIN = [0xe3bf9e,0xd3a684,0xbf8d6a,0x9c6a4a], HAIR = [0x17110c,0x24180f,0x35261a,0x0d0d0d,0x4f3725,0x6e6a66];
+  const ARM = {
+    down:{R:[.06,-.18,.07],L:[.06,-.18,.07]}, folder:{R:[-.3,-1.4,.14],L:[-.3,-1.4,.14]}, mic:{R:[-.35,-2.5,.35],L:[.06,-.2,.08]},
+    guitar:{R:[-.25,-1.2,.5],L:[-.8,-1,.15]}, violin:{R:[-.95,-.7,.25],L:[-1.35,-1.05,-.15]}, cello:{R:[-.55,-.8,.35],L:[-.95,-1.05,.32]},
+    flute:{R:[-1,-1.55,-.35],L:[-.95,-1.7,.45]}, sax:{R:[-.4,-1.3,.5],L:[-.55,-1.35,.5]}, piano:{R:[-.75,-.55,.12],L:[-.75,-.55,.12]}, drum:{R:[-.65,-.85,.05],L:[-.65,-.85,.05]},
+  };
+  function man({sit=false, top=0x222226, bottom=0x141418, arms='down'}={}){
+    const g = new THREE.Group(); g.userData.isPerson = true;
+    const skin = std(pick(SKIN),.62), mT = std(top,.78), mB = std(bottom,.82);
+    const hipY = sit ? .47 : .86, zc = sit ? -.03 : 0;
+    if(!sit){ for(const s of [-1,1]){ g.add(at(bx(.13,.86,.16,mB), .085*s,.43,0)); g.add(at(bx(.12,.06,.26,M.black), .085*s,.03,.05)); } }
+    else for(const s of [-1,1]){ g.add(at(bx(.13,.14,.46,mB), .09*s,hipY,.17)); g.add(at(bx(.12,.47,.13,mB), .09*s,.235,.39)); g.add(at(bx(.12,.06,.24,M.black), .09*s,.03,.45)); }
+    const upper = new THREE.Group(); upper.position.set(0,hipY,zc); g.add(upper);
+    const torso = mesh(G('torso', ()=>new THREE.CapsuleGeometry(.17,.34,4,12)), mT); torso.scale.set(1,1,.62); torso.position.y = .32; upper.add(torso);
+    const head = sp(.105, skin); head.position.y = .78; upper.add(head);
+    const hair = mesh(G('hair', ()=>new THREE.SphereGeometry(.113,16,8,0,Math.PI*2,0,Math.PI*.55)), std(pick(HAIR),.9));
+    hair.position.set(0,.785,-.008); hair.rotation.x = -.3; upper.add(hair);
+    const P = ARM[arms];
+    for(const side of ['R','L']){
+      const sx = side==='R' ? -1 : 1, p = P[side];
+      const sh = new THREE.Group(); sh.position.set(.215*sx,.58,0); sh.rotation.x = p[0]; sh.rotation.z = p[2]*(-sx);
+      const up = mesh(G('uarm', ()=>new THREE.CapsuleGeometry(.048,.22,3,8)), mT); up.position.y = -.155; sh.add(up);
+      const el = new THREE.Group(); el.position.y = -.31; el.rotation.x = p[1]; sh.add(el);
+      const fo = mesh(G('farm', ()=>new THREE.CapsuleGeometry(.042,.2,3,8)), mT); fo.position.y = -.14; el.add(fo);
+      const hand = sp(.045, skin); hand.position.y = -.29; el.add(hand);
+      upper.add(sh); g.userData[side] = el;
+    }
+    const sh = mesh(blobGeo, blobMat); sh.rotation.x = -Math.PI/2; sh.position.y = .012; sh.renderOrder = 1; g.add(sh);
+    g.userData.hipY = hipY; g.userData.upper = upper;
+    return g;
+  }
+  function chair(){ const g = new THREE.Group();
+    g.add(at(bx(.44,.05,.42,M.black),0,.45,.04)); g.add(at(bx(.44,.38,.04,M.black),0,.68,-.17));
+    for(const [x,z] of [[-.19,-.14],[.19,-.14],[-.19,.22],[.19,.22]]) g.add(at(bx(.025,.44,.025,M.black),x,.22,z)); return g; }
+  function musicStand(h=.95){ const g = new THREE.Group();
+    g.add(at(cy(.011,.011,h,M.black,6),0,h/2,0)); g.add(at(cy(.22,.22,.015,M.black,3),0,.01,0));
+    const d = at(bx(.5,.36,.012,M.black),0,h+.12,0); d.rotation.x = .42; g.add(d); return g; }
+  function micStand(h=1.45, boom=.4, tilt=.5){ const g = new THREE.Group();
+    g.add(at(cy(.13,.13,.02,M.black,16),0,.01,0)); g.add(at(cy(.011,.011,h,M.black,6),0,h/2,0));
+    const b = new THREE.Group(); b.position.y = h; b.rotation.x = -(Math.PI/2-tilt); g.add(b);
+    b.add(at(cy(.008,.008,boom,M.black,6),0,boom/2,0)); b.add(at(cy(.02,.016,.14,M.black,8),0,boom+.06,0)); return g; }
+  const handMic = p => { const el = p.userData.R; el.add(at(cy(.02,.014,.17,M.black,8),0,-.38,0)); el.add(at(sp(.03,std(0x3a3b3f,.5,.6)),0,-.48,0)); };
+  const folder = p => { const f = at(bx(.28,.34,.02,std(0x14182a,.6)),0,.37,.43); f.rotation.x = .95; p.userData.upper.add(f); };
+  function guitar(kind){ const g = new THREE.Group();
+    const bodyM = kind==='ac' ? M.woodLight : kind==='el' ? std(0x8e1b1b,.35,.15) : kind==='el2' ? std(0xe9e6dd,.35,.1) : std(0x15151a,.35,.2);
+    const r = kind==='ac' ? .2 : .16, t = kind==='ac' ? .1 : .045;
+    const body = mesh(G('gb'+r+t, ()=>{ const c = new THREE.CylinderGeometry(r,r,t,22); c.rotateX(Math.PI/2); return c; }), bodyM); body.scale.set(1,1.22,1); g.add(body);
+    if(kind==='ac') g.add(at(mesh(G('ghole', ()=>new THREE.CircleGeometry(.055,16)), M.woodDark), .05,.02,t/2+.002));
+    const nl = kind==='bass' ? .88 : .6;
+    g.add(at(bx(nl,.055,.03,M.woodDark), r*.8+nl/2,0,0)); g.add(at(bx(.17,.08,.03,M.woodDark), r*.8+nl+.07,0,0));
+    g.rotation.z = .48; return g; }
+  function violin(sc=1){ const g = new THREE.Group();
+    const b = mesh(G('vb', ()=>new THREE.SphereGeometry(1,14,10)), M.wood); b.scale.set(.1*sc,.035,.18*sc); g.add(b);
+    g.add(at(bx(.025,.02,.22*sc,M.woodDark),0,.01,.27*sc)); return g; }
+  function cello(){ const g = new THREE.Group();
+    const b = mesh(G('vb', ()=>new THREE.SphereGeometry(1,14,10)), M.wood); b.scale.set(.21,.37,.11); b.position.y = .5; g.add(b);
+    g.add(at(bx(.05,.56,.04,M.woodDark),0,1.08,-.01)); g.add(at(cy(.008,.008,.16,M.chrome,6),0,.08,0)); return g; }
+  function sax(){ const g = new THREE.Group();
+    const b = cy(.033,.05,.56,M.gold,12); b.rotation.x = .22; g.add(b);
+    const bell = at(cy(.095,.05,.13,M.gold,16),0,-.24,.13); bell.rotation.x = -1.15; g.add(bell);
+    const n = at(cy(.012,.02,.2,M.gold,8),0,.33,-.06); n.rotation.x = -.9; g.add(n); return g; }
+  function seated(kind, top, bottom){ const g = new THREE.Group(); g.add(chair());
+    const p = man({sit:true, top, bottom, arms:{vn:'violin',va:'violin',vc:'cello',fl:'flute',sx:'sax'}[kind]}); g.add(p);
+    const hip = p.userData.hipY;
+    if(kind==='vn' || kind==='va'){ const v = at(violin(kind==='va'?1.12:1), .11,hip+.55,.12); v.rotation.set(-.25,.55,.35); p.add(v);
+      const bow = at(cy(.004,.004,.72,M.woodDark,4), -.08,hip+.5,.32); bow.rotation.set(.2,0,1.25); p.add(bow); }
+    if(kind==='vc'){ const c = at(cello(),0,0,.42); c.rotation.x = -.18; p.add(c); }
+    if(kind==='fl'){ const f = at(cy(.011,.011,.66,M.chrome,8), -.3,hip+.72,.1); f.rotation.z = Math.PI/2-.12; p.add(f); }
+    if(kind==='sx') p.add(at(sax(), -.04,hip+.28,.24));
+    g.add(at(musicStand(kind==='vc'?.9:1), 0,0,kind==='vc'?.95:.72)); return g; }
+  function standing(kind, {mic=false, top=0x2a2b30, bottom=0x16161a}={}){ const g = new THREE.Group();
+    const p = man({top, bottom, arms:'guitar'}); g.add(p); p.add(at(guitar(kind), -.06,1.03,.16));
+    if(mic){ const m = micStand(1.42,.38,.45); m.position.z = .62; m.rotation.y = Math.PI; g.add(m); } return g; }
+  function combo(){ const g = new THREE.Group();
+    g.add(at(bx(.62,.5,.27,M.spk),0,.33,0)); g.add(at(bx(.56,.36,.01,M.grille),0,.3,.14)); g.add(at(bx(.5,.08,.3,M.black),0,.04,0)); return g; }
+  function bassCab(){ const g = new THREE.Group();
+    g.add(at(bx(.6,1.05,.45,M.spk),0,.525,0)); g.add(at(bx(.54,.95,.01,M.grille),0,.52,.23)); g.add(at(bx(.6,.16,.3,M.black),0,1.13,0)); return g; }
+  function drumKit(){ const g = new THREE.Group(), shell = std(0x5c1220,.32,.25), headM = std(0xe7e3d6,.6);
+    const kick = at(cy(.28,.28,.42,shell,24),0,.28,.36); kick.rotation.x = Math.PI/2; g.add(kick);
+    const kh = at(cy(.27,.27,.01,headM,24),0,.28,.575); kh.rotation.x = Math.PI/2; g.add(kh);
+    g.add(at(cy(.18,.18,.14,M.chrome,20),-.32,.62,.06)); g.add(at(cy(.175,.175,.01,headM,20),-.32,.695,.06));
+    for(const x of [-.16,.18]){ const t = at(cy(.15,.15,.17,shell,20),x,.84,.36); t.rotation.x = -.35; g.add(t); }
+    g.add(at(cy(.2,.2,.4,shell,20),.46,.42,.04)); g.add(at(cy(.195,.195,.01,headM,20),.46,.625,.04));
+    const cymbal = (r,x,y,z,rx=0,rz=0) => { const c = at(cy(r,.02,.02,M.cymbal,24),x,y,z); c.rotation.set(rx,0,rz); g.add(c); g.add(at(cy(.01,.01,y,M.chrome,6),x,y/2,z)); };
+    cymbal(.18,-.62,.98,.12); cymbal(.23,-.52,1.42,.52,.25,-.2); cymbal(.27,.66,1.22,.42,.2,.25); cymbal(.21,.25,1.5,.62,.3,0);
+    g.add(at(cy(.17,.17,.07,M.black,16),0,.47,-.45)); g.add(at(cy(.03,.03,.44,M.chrome,6),0,.22,-.45));
+    const d = man({sit:true, top:0x26272b, arms:'drum'}); d.position.z = -.47; g.add(d); return g; }
+  function drumCage(w=2.4, d=2.4, h=2){ const g = new THREE.Group();
+    const front = mesh(new THREE.PlaneGeometry(w,h), M.plexi); front.position.set(0,h/2,d/2); g.add(front);
+    for(const s of [-1,1]){ const p = mesh(new THREE.PlaneGeometry(d,h), M.plexi); p.rotation.y = Math.PI/2; p.position.set(s*w/2,h/2,0); g.add(p); }
+    const roof = mesh(new THREE.PlaneGeometry(w,d), M.plexi); roof.rotation.x = -Math.PI/2; roof.position.y = h; g.add(roof);
+    g.add(at(bx(w,h,.08,M.absorber),0,h/2,-d/2+.04));
+    const t = .035;
+    for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]) g.add(at(bx(t,h,t,M.cageFrame),x*w/2,h/2,z*d/2));
+    for(const z of [-1,1]) g.add(at(bx(w,t,t,M.cageFrame),0,h,z*d/2));
+    for(const x of [-1,1]) g.add(at(bx(t,t,d,M.cageFrame),x*w/2,h,0));
+    g.add(at(bx(w,t,t,M.cageFrame),0,.02,d/2)); return g; }
+  function grandPiano(){ const g = new THREE.Group(), s = new THREE.Shape();
+    s.moveTo(-.75,0); s.lineTo(.75,0); s.lineTo(.75,-1.85);
+    s.bezierCurveTo(.55,-1.97,.06,-1.58,-.1,-1.25); s.bezierCurveTo(-.3,-.95,-.75,-.88,-.75,-.5); s.lineTo(-.75,0);
+    const caseG = new THREE.ExtrudeGeometry(s,{depth:.3, bevelEnabled:false, curveSegments:28}); caseG.rotateX(-Math.PI/2);
+    g.add(at(mesh(caseG, M.pianoBlack),0,.64,0));
+    const sb = new THREE.ShapeGeometry(s,28); sb.rotateX(-Math.PI/2); sb.scale(.96,1,.97); g.add(at(mesh(sb, M.soundboard),0,.9,.02));
+    const lidG = new THREE.ExtrudeGeometry(s,{depth:.02, bevelEnabled:false, curveSegments:28}); lidG.rotateX(-Math.PI/2); lidG.translate(-.75,0,0);
+    const hinge = new THREE.Group(); hinge.position.set(.75,.94,0); hinge.rotation.z = -.62; g.add(hinge); hinge.add(mesh(lidG, M.pianoBlack));
+    const prop = at(cy(.012,.012,.72,M.black,6),-.45,1.2,.85); prop.rotation.z = .25; g.add(prop);
+    g.add(at(bx(1.5,.1,.24,M.pianoBlack),0,.69,-.1)); g.add(at(bx(1.38,.035,.16,M.keysW),0,.755,-.11)); g.add(at(bx(1.36,.014,.07,M.black),0,.777,-.07));
+    const desk = at(bx(.75,.26,.02,M.pianoBlack),0,1.03,.1); desk.rotation.x = .3; g.add(desk);
+    for(const [x,z] of [[-.62,.18],[.62,.18],[.45,1.6]]) g.add(at(cy(.045,.05,.64,M.pianoBlack,10),x,.32,z));
+    g.add(at(bx(.16,.5,.06,M.pianoBlack),0,.3,.06)); g.add(at(bx(.75,.06,.34,M.black),0,.44,-.62)); g.add(at(bx(.68,.41,.28,M.black),0,.205,-.62));
+    const pl = man({sit:true, top:0x1e1f24, arms:'piano'}); pl.position.z = -.6; g.add(pl); return g; }
+
+  /* dispunere: cor, orchestră (stânga din sală), band (dreapta), soliști */
+  const CAT = {cor:new THREE.Group(), orch:new THREE.Group(), band:new THREE.Group(), sol:new THREE.Group(), vorb:new THREE.Group()};
+  const P = (k,o,x,y,z,ry=0) => { o.position.set(x,y,z); o.rotation.y = ry; CAT[k].add(o); return o; };
+  const ORCH_TOP = 0x17171a, ORCH_BOT = 0x101012;
+  for(const r of [{n:13,z:-6.5,h:.4},{n:14,z:-7.5,h:.8},{n:13,z:-8.5,h:1.2}])
+    for(let i=0;i<r.n;i++){ const x = (i-(r.n-1)/2)*.58, p = man({top:0xe8e3d7, bottom:0x1a2135, arms:'folder'}); folder(p); P('cor', p, x, r.h, r.z, -x*.035); }
+  for(const x of [-3.2,-1.6,0,1.6,3.2]) P('cor', micStand(2.75,.85,.35), x,0,-5.55, Math.PI);
+  for(const [k,x,z] of [['vn',-2.6,-3.1],['vn',-3.6,-3.2],['vn',-4.6,-3.3],['vn',-5.6,-3.4],['va',-2.75,-4.5],['va',-3.75,-4.6],['vc',-4.85,-4.7],['vc',-5.95,-4.8]])
+    P('orch', seated(k, ORCH_TOP, ORCH_BOT), x,0,z, .38);
+  P('orch', seated('fl', ORCH_TOP, ORCH_BOT), -6,.4,-6.35, .3);
+  P('orch', seated('sx', ORCH_TOP, ORCH_BOT), -4.95,.4,-6.35, .3);
+  P('band', drumCage(), 5.6,.4,-8);
+  P('band', drumKit(), 5.6,.4,-7.85, -.55);
+  P('band', standing('bass'), 5.75,0,-5.85, -.5);
+  P('band', bassCab(), 6.55,0,-6.4, -.9);
+  P('band', standing('el'), 6.15,0,-4.5, -.85);
+  P('band', standing('el2'), 6.25,0,-3.1, -.75);
+  P('band', combo(), 6.8,0,-4.8, -1.45);
+  P('band', combo(), 6.85,0,-3.4, -1.45);
+  P('band', grandPiano(), 2.5,0,-4.6, Math.PI/2);
+  P('band', standing('ac',{mic:true}), 3.1,0,-2.85, -.22);
+  P('band', standing('ac',{mic:true}), 4.45,0,-2.75, -.3);
+  const SOLO_TOPS = [0xf0ebe1,0x7a1e2a,0x1f2d52,0xcbb48c,0x2b2c33,0xf0ebe1,0x5a2f4f,0x1f2d52,0xcbb48c,0x7a1e2a,0xf0ebe1];
+  for(let i=0;i<11;i++){ const x = -5+i, z = -1.1-.02*x*x, p = man({top:SOLO_TOPS[i], bottom:0x17171c, arms:'mic'}); handMic(p); P(i===5?'vorb':'sol', p, x,0,z, -x*.03); }
+
+  /* oamenii se pot ascunde pe categorii; instrumentele rămân pe scenă. Totul se unește în câteva mesh-uri. */
+  function merge(root){
+    root.updateMatrixWorld(true);
+    const buckets = new Map(), keep = [];
+    root.traverse(o => {
+      if(!o.isMesh) return;
+      if(o.material.transparent || !o.geometry.index){ keep.push(o); return; }
+      const k = o.material.uuid; if(!buckets.has(k)) buckets.set(k, {mat:o.material, geos:[]});
+      const gg = o.geometry.clone(); gg.applyMatrix4(o.matrixWorld);
+      for(const a of Object.keys(gg.attributes)) if(!['position','normal','uv'].includes(a)) gg.deleteAttribute(a);
+      buckets.get(k).geos.push(gg);
+    });
+    const out = [];
+    for(const b of buckets.values()) out.push(new THREE.Mesh(mergeGeometries(b.geos,false), b.mat));
+    for(const o of keep){ o.updateMatrixWorld(true); o.matrixWorld.decompose(o.position, o.quaternion, o.scale); o.removeFromParent(); out.push(o); }
+    return out;
+  }
+  const inst = new THREE.Group();
+  for(const [k,g] of Object.entries(CAT)){
+    scene.add(g); g.updateMatrixWorld(true);
+    const ppl = new THREE.Group(), found = [];
+    g.traverse(o => { if(o.userData.isPerson) found.push(o); });
+    for(const p of found) ppl.attach(p);
+    scene.remove(g); inst.add(g);
+    PEOPLE[k] = merge(ppl); scene.add(...PEOPLE[k]);
+  }
+  scene.add(...merge(inst));
+}
+
+{ const c = document.createElement('canvas'); c.width = 512; c.height = 8; const x = c.getContext('2d');
+  for(let i=0;i<512;i++){ const v = 14 + 9*Math.pow(Math.sin(i/512*Math.PI*46),2); x.fillStyle = `rgb(${v},${v},${v+5})`; x.fillRect(i,0,1,8); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  put(new THREE.PlaneGeometry(13.6,6.6), new THREE.MeshStandardMaterial({map:t, roughness:.95}), 0,3.3,-10.05); }
+/* ---------- 5 ecrane LED (grafică orientativă, controlate de altcineva) ---------- */
+const WID = [1,1.5,5,1.5,1], GAP = .12, TOT = WID.reduce((a,b)=>a+b)+GAP*4;
+const ledCanvas = document.createElement('canvas'); ledCanvas.width=1048; ledCanvas.height=300;
+{ const x = ledCanvas.getContext('2d'), g = x.createRadialGradient(524,330,20,524,330,620);
+  g.addColorStop(0,'#2f9a6a'); g.addColorStop(.45,'#10523a'); g.addColorStop(1,'#04180f'); x.fillStyle=g; x.fillRect(0,0,1048,300);
+  for(let i=0;i<170;i++){ const px=(i*379)%1048, py=(i*163)%230; x.fillStyle='rgba(255,214,120,'+(.25+(i%5)*.13)+')'; x.fillRect(px,py,i%11?2:4,i%11?2:4); }
+  x.fillStyle='#ffd477'; x.textAlign='center'; x.font='700 62px Georgia,serif'; x.fillText('BORN A KING',524,158);
+  x.fillRect(404,184,240,3); }
+const ledTex = new THREE.CanvasTexture(ledCanvas); ledTex.colorSpace = THREE.SRGBColorSpace;
+const ledMat = new THREE.MeshBasicMaterial({map:ledTex, toneMapped:false});
+{ let left = -TOT/2;
+  WID.forEach((w,i)=>{ const geo = new THREE.PlaneGeometry(w,3), uv = geo.attributes.uv, u0 = (left+TOT/2)/TOT;
+    for(let j=0;j<uv.count;j++) uv.setX(j, u0 + uv.getX(j)*w/TOT);
+    put(geo, ledMat, left+w/2, 4.45, -9.55);
+    left += w; if(i<4){ put(new THREE.BoxGeometry(.05,3,.05), new THREE.MeshBasicMaterial({color:'#575b6b'}), left+GAP/2, 4.45, -9.53); left += GAP; } }); }
+
+/* ---------- grinzi și corpuri ---------- */
+const metal = new THREE.MeshBasicMaterial({color:'#5d6270'}), bodyDark = new THREE.MeshBasicMaterial({color:'#3b3e4a'});
+const flat = (geo,m,x,y,z,p) => put(geo,m,x,y,z,p);
+function bar(len,y,z){ for(const dy of [-.13,.13]) flat(new THREE.BoxGeometry(len,.045,.045),metal,0,y+dy,z);
+  for(let x=-len/2;x<len/2;x+=.5){ const d = flat(new THREE.BoxGeometry(.025,.36,.025),metal,x+.25,y,z); d.rotation.z = (Math.round(x*2)%2?1:-1)*.75; } }
+bar(16.6,8.5,6); bar(13.3,6.3,-9.75);
+for(const s of [-1,1]) flat(new THREE.BoxGeometry(.2,6.3,.2),metal, s*6.65,3.15,-9.75);
+
+const labels = [];
+function tag(text, pos, color){
+  const c = document.createElement('canvas'); c.width=128; c.height=64; const x=c.getContext('2d');
+  x.fillStyle='rgba(8,9,13,.88)'; x.beginPath(); x.roundRect(4,8,120,48,12); x.fill(); x.strokeStyle=color; x.lineWidth=4; x.stroke();
+  x.fillStyle='#fff'; x.font='700 32px system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,64,34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:t, depthTest:false, toneMapped:false, sizeAttenuation:false}));
+  s.scale.set(.036,.018,1); s.position.copy(pos); s.renderOrder=20; scene.add(s); labels.push(s);
+}
+const beams = [];
+function beam(from,to,radius,group,alt){
+  const d = V().subVectors(to,from), L = d.length();
+  const g = new THREE.CylinderGeometry(.07,radius,L,22,1,true); g.translate(0,-L/2,0);
+  const m = new THREE.ShaderMaterial({transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+    uniforms:{c:{value:new THREE.Color()}, a:{value:0}},
+    vertexShader:'varying float h;varying vec3 n,e;void main(){h=uv.y;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);e=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
+    fragmentShader:'uniform vec3 c;uniform float a;varying float h;varying vec3 n,e;void main(){float k=a*(.15+.85*h*h)*pow(abs(dot(n,e)),1.6);gl_FragColor=vec4(c*k,k);}'});
+  const o = put(g,m,from.x,from.y,from.z); o.quaternion.setFromUnitVectors(V(0,-1,0), d.normalize()); beams.push({o,m,group,alt});
+}
+const lenses = [];
+function fixture(code, kind, pos, target, group, radius){
+  const alt = kind==='p' && +code.slice(1)%2===0;      // paruri pare (pentru alternanța impar/par)
+  const g = new THREE.Group(); g.position.copy(pos); scene.add(g);
+  const inner = new THREE.Group(); g.add(inner); if(target) inner.lookAt(target);
+  if(kind==='st') flat(new THREE.BoxGeometry(.4,.3,.2),bodyDark,0,0,0,inner);
+  else if(kind==='n') flat(new THREE.BoxGeometry(.26,.52,.3),bodyDark,0,0,0,inner);
+  else { const b = flat(new THREE.CylinderGeometry(.15,.13,.3,16),bodyDark,0,0,0,inner); b.rotation.x = Math.PI/2; flat(new THREE.BoxGeometry(.32,.09,.22),bodyDark,0,.23,0,g); }
+  if(group){ const lm = new THREE.MeshBasicMaterial({color:'#000'});
+    put(kind==='st'?new THREE.PlaneGeometry(.38,.26):new THREE.CircleGeometry(.12,18), lm, 0,0,.19, inner); lenses.push({lm,group,alt}); }
+  const low = ['ST2','Z3','ST5','Z10','N2','N3','Z1','Z12','Z6','Z7'].includes(code);
+  const off = kind==='p' ? V(0,.55,0) : low ? V(0,.55,1.0) : V(0,-.8,-.5);
+  tag(code, pos.clone().add(off), {st:'#ffe2b0', z:'#5fd0ff', p:'#ff7ac2', n:'#777'}[kind]);
+  if(target) beam(pos, target, radius, group, alt);
+  if(target && kind==='z'){ const b = beams[beams.length-1]; b.q0 = b.o.quaternion.clone(); b.q1 = new THREE.Quaternion().setFromUnitVectors(V(0,-1,0), V(target.x*1.3, 4.9, -9.8).sub(pos).normalize()); }   // capetele pot ridica fasciculul deasupra scenei
+}
+/* grinda din față: ordinea din poze, stânga → dreapta */
+const F = (x) => V(x,8.15,6);
+const FRONT = [
+ ['Z1','z',-8.0,[-5.2,.9,-4.2],'zS'],['N1','n',-7.45],['ST1','st',-6.75,[-5,.9,-4],'stO'],['Z2','z',-6.16,[-3,1.9,-7.4],'zC'],
+ ['Z3','z',-5.0,[-4.5,1.3,-1.4],'zL'],['ST2','st',-4.43,[-3.4,.9,-3.8],'stO'],['ST3','st',-3.66,[-2,1.3,-1.3],'stS'],['Z4','z',-3.13,[-1,1.9,-7.4],'zC'],
+ ['Z5','z',-2.0,[-2.7,1.3,-1.2],'zL'],['Z6','z',-.83,[-.9,1.3,-1.1],'zL'],['N2','n',-.21],['N3','n',.73],
+ ['Z7','z',1.3,[.9,1.3,-1.1],'zR'],['Z8','z',2.41,[2.7,1.3,-1.2],'zR'],['Z9','z',3.49,[1,1.9,-7.4],'zC'],['ST4','st',4.05,[2,1.3,-1.3],'stS'],
+ ['ST5','st',4.74,[3.6,.9,-3.6],'stB'],['Z10','z',5.19,[4.5,1.3,-1.4],'zR'],['Z11','z',6.35,[3,1.9,-7.4],'zC'],['ST6','st',6.95,[5.4,.9,-4.8],'stB'],
+ ['N4','n',7.52],['Z12','z',8.0,[5.4,.9,-4.8],'zB']];
+for(const [code,k,x,t,grp] of FRONT){ const b0 = beams.length, l0 = lenses.length;
+  fixture(code,k,F(x), t?V(...t):null, grp, k==='st'?1.5:.55);
+  const side = ['Z1','Z2','Z3'].includes(code) ? 'S' : ['Z10','Z11','Z12'].includes(code) ? 'D' : code==='Z6' ? '1' : null;
+  if(side){ for(let i=b0;i<beams.length;i++) beams[i].side = side; for(let i=l0;i<lenses.length;i++) lenses[i].side = side; } }
+/* truss spate: 7 corpuri, ca în schița 3D */
+[[-6,[-5.4,.3,-4.4],'pO'],[-4,[-3.6,.3,-4],'pO'],[-2,[-2,1.6,-7.2],'pC'],[0,[0,1.6,-7.2],'pC'],[2,[2,1.6,-7.2],'pC'],[4,[4,.3,-4.4],'pB'],[6,[5.8,.5,-6.8],'pB']]
+ .forEach(([x,t,grp],i) => fixture('P'+(i+1),'p',V(x,6.62,-9.5),V(...t),grp,.85));
+
+/* intro, la cinele: P1-P7 pornesc sus și coboară cu lumina spre public */
+const pubB = [], pubL = [];
+[-6,-4,-2,0,2,4,6].forEach((x,i) => { const from = V(x,6.62,-9.5), dir = t => t.sub(from).normalize(), low = V(x*1.5,1.6,10);
+  beam(from, low.clone(), 1.9, 'pC'); const b = beams.pop();
+  b.q0 = new THREE.Quaternion().setFromUnitVectors(V(0,-1,0), dir(V(x*1.2,19,1))); b.q1 = b.o.quaternion.clone(); b.o.quaternion.copy(b.q0); pubB.push(b);
+  const lm = new THREE.MeshBasicMaterial({color:'#000', transparent:true, blending:THREE.AdditiveBlending, depthWrite:false});
+  put(new THREE.SphereGeometry(.17,12,10), lm, x,6.62,-9.28); pubL.push(lm); });
+const pubSpot = new THREE.SpotLight('#ffffff', 0, 0, .5, .7, 0); pubSpot.position.set(0,6.62,-9.2); scene.add(pubSpot, pubSpot.target);   // lumina care cade pe public
+let pubT0 = 0, pubK = 0;                                     // 0 = sus, 1 = coborât pe public
+
+/* ---------- sala din spate: pereți, tavan cu neoane, platforme (din video IMG_0592 și poza IMG_0596) ---------- */
+const std = (c,r=.9) => new THREE.MeshStandardMaterial({color:c, roughness:r});
+const face = (w,h,m,x,y,z,rx=0,ry=0) => { const o = put(new THREE.PlaneGeometry(w,h), m, x,y,z); o.rotation.set(rx,ry,0); return o; };
+const wallM = std('#cfcabd');
+face(23.4,12,wallM, 0,4.9,14.7, 0,Math.PI);
+for(const s of [-1,1]) face(12.7,12,wallM, s*11.7,4.9,8.35, 0,-s*Math.PI/2);
+for(let i=0;i<6;i++){ const o = put(new THREE.CircleGeometry(.46,28), new THREE.MeshBasicMaterial({color:'#23252e'}), -4.5+i*1.8, 8.35, 14.66); o.rotation.y = Math.PI; }
+{ const c = document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+  x.fillStyle='#a98468'; x.fillRect(0,0,256,256); x.fillStyle='#3d2c22'; for(let y=0;y<256;y+=16) x.fillRect(0,y,256,4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3,3);
+  face(23.4,12.7,new THREE.MeshStandardMaterial({map:t, roughness:.85}), 0,10.9,8.35, Math.PI/2); }
+const neonM = new THREE.MeshBasicMaterial({color:'#4a423c', toneMapped:false});
+for(let r=0;r<7;r++) for(let i=0;i<7;i++) face(1.7,.12,neonM, -9.4+i*3+(r%2)*1.2, 10.86, 3.2+r*1.7, Math.PI/2);
+const desk = box(.9,.45,.3,'#0b0b0e', .9,7.75,13.9);   // pupitrul din ultimul rând (siglă MA în video)
+const white = new THREE.MeshBasicMaterial({color:'#b9bcc4'});
+for(const s of [-1,1]){
+  box(4.4,2.3,4.9,'#a9743a', s*9.35, 4.05, 12.15);
+  put(new THREE.BoxGeometry(4.4,.06,.06), white, s*9.35, 6.35, 9.74);
+  for(const x of [7.2,8.65,10.1,11.5]) put(new THREE.BoxGeometry(.05,1.15,.05), white, s*x, 5.78, 9.74);
+  face(2,2.2,std('#3a2c52',.7), s*8.1,6.35,14.62, 0,Math.PI);
+}
+
+const hemi = new THREE.HemisphereLight('#aab6e0','#3a2a1c',.34); scene.add(hemi);
+function spot(pos,tgt,angle){ const s = new THREE.SpotLight('#fff',0,0,angle,.75,0); s.position.set(...pos); s.target.position.set(...tgt); scene.add(s,s.target); return s; }
+const GROUPS = {
+  tvS:['t',spot([-10.1,6.2,9.9],[-4,10.9,6.5],.62),3.2], tvD:['t',spot([10.1,6.2,9.9],[4,10.9,6.5],.62),3.2],
+  fsS:['f',spot([-10.2,7,10.3],[0,.95,-1.1],.046),3.4], fsD:['f',spot([10.2,7,10.3],[0,.95,-1.1],.046),3.4],
+  wS:['w',spot([-10.1,6.2,9.9],[-11.7,6.5,3],.55),7], wD:['w',spot([10.1,6.2,9.9],[11.7,6.5,3],.55),7],
+  ixS:['w',spot([-6.4,8.15,6],[-3.9,.8,-3],.3),2.4], ixD:['w',spot([6.4,8.15,6],[3.9,.8,-3],.3),2.4],
+  stO:['st',spot([-5.6,8.15,6],[-4.5,.8,-4],.2),2.6], stS:['st',spot([0,8.15,6],[0,1,-1.4],.37),2.6], stB:['st',spot([5.8,8.15,6],[4.7,.8,-4.2],.2),2.6],
+  zL:['z',spot([-2.8,8.15,6],[-2.6,1,-1.3],.22),2.4], zR:['z',spot([2.8,8.15,6],[2.6,1,-1.3],.22),2.4], zC:['z',spot([0,8.15,6],[0,1.7,-7.6],.24),3],
+  zS:['z',spot([-8,8.15,6],[-5.2,.7,-4.2],.15),3], zB:['z',spot([8,8.15,6],[5.4,.7,-4.8],.15),3],
+  rS:['p',spot([-2,.2,-9.35],[-2,2.7,-8.4],.85),2.2], rD:['p',spot([2,.2,-9.35],[2,2.7,-8.4],.85),2.2],
+  pO:['p',spot([-4.6,6.7,-9.4],[-4.6,0,-5.2],.38),5], pC:['p',spot([0,7.4,-9.4],[0,1,-7.4],.66),4], pB:['p',spot([4.8,6.7,-9.4],[4.9,0,-5.6],.38),5]
+};
+
+/* corpuri în spatele corului: număr și tip necunoscute, desenate 6; merg la grup cu P3–P5 */
+[-3.2,-1.9,-.65,.65,1.9,3.2].forEach((x,i)=>{ const g = x<0 ? 'rS' : 'rD', alt = i%2===1;
+  flat(new THREE.BoxGeometry(.34,.07,.26),bodyDark, x,.04,-9.28);
+  const h = new THREE.Group(); h.position.set(x,.22,-9.28); scene.add(h); h.lookAt(x,2.7,-8.45);
+  const b = flat(new THREE.CylinderGeometry(.13,.11,.22,16),bodyDark,0,0,0,h); b.rotation.x = Math.PI/2;
+  const lm = new THREE.MeshBasicMaterial({color:'#000'}); put(new THREE.CircleGeometry(.11,18), lm, 0,0,.12, h); lenses.push({lm,group:g,alt});
+  beam(h.position.clone(), V(x,3.1,-8.3), .5, g, alt);
+});
+tag('R1–R6', V(4.35,.75,-9.2), '#ff7ac2');
+
+/* T1–T6: PAR-uri în colțurile din spate (3 pe fiecare parte): tavan, iar în intro pereții laterali; și spoturi de urmărire */
+for(const s of [-1,1]){
+  const g = s<0 ? 'tvS' : 'tvD', f = s<0 ? 'fsS' : 'fsD';
+  [[9.35,6.0,9.66,true],[10.95,6.0,9.66,true],[10.15,5.45,9.95,false]].forEach(([x,y,z,hung])=>{
+    flat(new THREE.BoxGeometry(.42,.18,.3),bodyDark, s*x, hung ? y+.2 : y-.17, z);
+    const h = new THREE.Group(); h.position.set(s*x,y-(hung?.14:-.1),z); scene.add(h); h.lookAt(s*3.8,10.9,6.5);
+    const b = flat(new THREE.CylinderGeometry(.19,.16,.24,18),bodyDark,0,0,0,h); b.rotation.x = Math.PI/2;
+    const lm = new THREE.MeshBasicMaterial({color:'#000'}); put(new THREE.CircleGeometry(.16,20), lm, 0,0,.13, h); lenses.push({lm,group:g,side:s<0?'S':'D'});
+    beam(h.position.clone(), V(s*(2.2+(x-9)*1.6), 10.88, 5.2+(x-9)*1.2), 1.1, g);
+    beam(h.position.clone(), V(s*11.65, 4.2+(x-9)*1.4, 2.6+(x-9)*.9), 1.2, s<0?'wS':'wD');   // în intro: pe peretele lateral
+  });
+  flat(new THREE.CylinderGeometry(.03,.03,1.75,8),metal, s*10.2, 6.07, 10.35);
+  for(const [dx,dz] of [[-.45,0],[.3,.35],[.3,-.35]]){ const leg = flat(new THREE.CylinderGeometry(.02,.02,.85,6),metal, s*10.2+dx/2, 5.53, 10.35+dz/2); leg.rotation.set(-dz,0,dx); }
+  const fsg = new THREE.Group(); fsg.position.set(s*10.2,7,10.35); scene.add(fsg); fsg.lookAt(0,1.2,-1.1);
+  flat(new THREE.BoxGeometry(.26,.3,1.35),bodyDark,0,0,0,fsg);
+  const fl = new THREE.MeshBasicMaterial({color:'#000'}); put(new THREE.CircleGeometry(.12,18), fl, 0,0,.69, fsg); lenses.push({lm:fl,group:f});
+  beam(V(s*10.2,7,10.35), V(0,.95,-1.1), .45, f);
+  tag(s<0?'T1–T3':'T4–T6', V(s*10.15,4.75,9.6), '#ffab26');
+  tag(s<0?'FS-S':'FS-D', V(s*10.2,7.65,10.35), '#e8f0ff');
+}
+
+{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.25,'rgba(255,255,255,.35)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0,0,64,64);
+  const tex = new THREE.CanvasTexture(c), byMat = new Map(); scene.traverse(o => { if(o.isMesh) byMat.set(o.material, o); });
+  for(const l of lenses){ const mesh = byMat.get(l.lm); if(!mesh) continue;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, color:'#000', blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false, transparent:true}));
+    mesh.updateWorldMatrix(true,false); mesh.getWorldPosition(sp.position); const big = mesh.geometry.type==='PlaneGeometry' || l.group[0]==='t' ? 1.1 : .8;
+    sp.scale.setScalar(big); sp.renderOrder = 5; scene.add(sp); l.halo = sp; } }
+/* ---------- stare și tranziții ---------- */
+let song = 1, idx = 0, manual = null;
+const ones = () => Object.fromEntries(Object.keys(GROUPS).map(k=>[k,1]));
+const CEIL = {'0':0,A:0,B:5,C:10,D:18,E:25};                 // tavan (T1–T6) pe look
+const CEILX = {'0a Intro orchestră și band (3 min)':10,'Tranziție spre piesa 9: intră pad-urile':5,'Corul revine pe scenă (moment nestabilit)':10};
+const SPEECH = {'Corul iese, Cristi vorbește':10,'Bun venit':10,'Mesaj':8,'Mulțumiri':40,'Apel la donații (QR pe ecran)':40,'Prezentare carte de meditații Advent':40,'Închiderea serii':0};  // spot de urmărire; valoarea = tavan
+const GOLD = new THREE.Color(C.aur[1]), FSC = new THREE.Color('#e8f0ff');
+const cur = {st:0,p:0,z:0,led:0,h:0,t:0,f:0,p2:0,a:1,tl:0,hz:0,sS:0,sD:0,one:0,pub:0, m:ones(), cp:new THREE.Color(), cp2:new THREE.Color(), cz:new THREE.Color()};
+let fx = null, fxk = 1;                                     // efect pe dimmerul zoomurilor
+const FX = {resp:[.75,1.5,4200], val:[.83,1.06,2600], shim:[.85,1,260]};   // [min, max, perioadă ms]
+for(const [type,s] of Object.values(GROUPS)) if(type==='z') s.userData.a0 = s.angle;
+let from, to, t0 = 0, dur = 0, dirty = true, work = false, showBeams = true;
+const STAT = new THREE.Color('#ffe4c4'), WHITE = new THREE.Color('#f2f5ff');
+let bumpK = 0;
+let alt = 0, altSide = 0;                                   // intro: demonstrație S/D alternativ (ms pe parte)
+const sdv = side => side==='1' ? cur.one/100 : (side==='S' ? cur.sS : cur.sD)/100 * (alt ? (altSide===(side==='S'?0:1) ? 1 : .04) : 1);
+// redare pe muzică: filmările de referință; timpii cue-urilor sunt cei din coloana de timp
+const INTRO_I = SONGS.findIndex(x=>x[0]==='0a. Intro');
+const VID = {
+  [INTRO_I]:{v:'local',local:true,start:0,end:164.5,bumps:[],src:'intro din fișier local'},
+  3:{v:'K01cCKfA-6M',start:0,end:164,src:'Phil Wickham'},
+  4:{v:'TtNwlAXMWx8',start:0,end:236,src:'BBSO'},
+  5:{v:'-q35NbwhNsY',start:0,end:289,src:'BBSO'},
+  6:{v:'5Vwu-t7QRaE',start:0,end:259,src:'Chris Tomlin ft. Lauren Daigle'},
+  7:{v:'1j_z2HV54vw',start:7352,end:7545,src:'BBSO, evenimentul anual 2024'},
+  9:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'},
+  10:{v:'182xcb3GyOg',start:0,end:260,src:'Chris Tomlin, We The Kingdom'},
+  11:{v:'5cSiuZiR13s',start:0,end:216,src:'BBSO'},
+  14:{v:'sPiFsJDgIq8',start:0,end:260,src:'Phil Wickham'},
+  15:{v:'q4F8W0EvSb4',start:830,end:1349,bumps:[836,1187,1341],src:'concertul nostru din 14 dec. 2025'},
+  16:{v:'iFvEkxOhcvw',start:0,end:353,src:'BBSO'},
+  17:{v:'8yjfXvH0Kkw',start:0,end:272,src:'BBSO'},
+  18:{v:'sTVvlehQY2s',start:7588,end:7929,src:'BBSO, 24 dec. 2025'},
+  19:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'}
+};
+const snapState = s => ({st:s.st,p:s.p,z:s.z,led:s.led,h:s.h,t:s.t,f:s.f,p2:s.p2,a:s.a,tl:s.tl,hz:s.hz,sS:s.sS,sD:s.sD,one:s.one,pub:s.pub,m:{...s.m},cp:s.cp.clone(),cp2:s.cp2.clone(),cz:s.cz.clone()});
+function apply(){
+  const lv = {st:cur.st/100, p:cur.p/100, z:Math.min(1.05,cur.z/100*fxk), t:cur.t/100, f:cur.f};
+  const cz = bumpK ? cur.cz.clone().lerp(WHITE,bumpK) : cur.cz;   // BUMP 1: statice și zoom alb la 100%
+  if(bumpK){ lv.st += (1-lv.st)*bumpK; lv.z += (1-lv.z)*bumpK; }
+  const p2 = cur.p2/100, sum = lv.p+p2;
+  const mix = sum ? cur.cp.clone().multiplyScalar(lv.p/sum).add(cur.cp2.clone().multiplyScalar(p2/sum)) : cur.cp;   // pe suprafețe, cele două culori se adună
+  const col = (g,alt) => g==='st' ? STAT : g==='p' ? (alt===undefined ? mix : alt ? cur.cp2 : cur.cp) : g==='t' ? GOLD : g==='f' ? FSC : cz;
+  const on = (g,alt) => { const type = GROUPS[g][0]; if(type==='w') return sdv(g.slice(-1))*cur.m[g]; const m = bumpK && (type==='z'||type==='st') ? cur.m[g]+(1-cur.m[g])*bumpK : cur.m[g]; return (type!=='p' ? lv[type] : alt===undefined ? sum/2 : alt ? p2 : lv.p)*m; };
+  for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9*(type==='z' ? 1-.85*cur.tl : 1); if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
+  for(const b of beams){ const type = GROUPS[b.group][0], v = b.side ? Math.max(on(b.group,!!b.alt), sdv(b.side)) : on(b.group,!!b.alt); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.4+.3*cur.tl+.4*bumpK,t:.3,f:.2,w:.34})[type]*(1+2.2*cur.hz); b.o.visible = showBeams && v>0; if(type==='z'){ b.o.scale.set(cur.a,1,cur.a); if(b.q0) b.o.quaternion.slerpQuaternions(b.q0,b.q1,cur.tl); } }
+  for(const l of lenses){ const type = GROUPS[l.group][0], v = l.side ? Math.max(on(l.group,!!l.alt), sdv(l.side)) : on(l.group,!!l.alt); l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*v); if(l.halo){ l.halo.material.color.copy(col(type,!!l.alt)).multiplyScalar(.9*v); l.halo.visible = v>.01; } }
+  for(const b of pubB){ b.o.quaternion.slerpQuaternions(b.q0,b.q1,pubK); b.m.uniforms.c.value.copy(cur.cp); b.m.uniforms.a.value = cur.pub/100*2.4; b.o.visible = false; }   // fără haze: raza nu se vede, doar lumina pe public
+  pubSpot.color.copy(cur.cp); pubSpot.intensity = cur.pub/100*22*pubK*pubK; pubSpot.target.position.set(0, 11-9.6*pubK, 11);
+  for(const lm of pubL) lm.color.copy(cur.cp).multiplyScalar(cur.pub/60);
+  ledMat.color.setScalar(cur.led/100*1.5);
+  hemi.intensity = work ? 2.2 : .34 + cur.h*1.1 + cur.t*.009;
+  hemi.color.set('#aab6e0').lerp(GOLD, Math.min(.75,cur.t/50));
+  neonM.color.set('#4a423c').lerp(new THREE.Color('#fffaf0'), cur.h);
+  dirty = true;
+}
+function goTo(levels, p, z, seconds, mask, house, ceil, fs, ext={}){
+  from = snapState(cur);
+  to = {st:levels[0], p:levels[1], z:levels[2], led:levels[3], h:house||0, t:ceil||0, f:fs||0, p2:ext.p2 ? ext.p2[1] : levels[1], a:ext.a||1, tl:ext.tl||0, hz:ext.hz||0, sS:ext.sd?.[0]||0, sD:ext.sd?.[1]||0, one:ext.one||0, pub:ext.pub||0, m:{...ones(),...mask}, cp:new THREE.Color(C[p][1]), cp2:new THREE.Color(C[ext.p2 ? ext.p2[0] : p][1]), cz:new THREE.Color(C[z][1])};
+  fx = matchMedia('(prefers-reduced-motion:reduce)').matches ? null : FX[ext.fx]||null; fxk = 1;
+  alt = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : ext.alt||0; altSide = 0;
+  if(ext.pub){ const still = !seconds || matchMedia('(prefers-reduced-motion:reduce)').matches; pubK = still ? 1 : 0; pubT0 = still ? 0 : performance.now(); } else pubT0 = 0;
+  dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : seconds*1000; t0 = performance.now();
+  if(!dur){ Object.assign(cur, snapState(to)); to = null; apply(); }
+}
+/* cine e pe scenă la cue-ul curent */
+function who(mask){
+  const w = {cor:true, orch:true, band:true, sol:true, vorb:true};
+  if(mask===NC||mask===WEL||mask===RET||mask===SOL) w.cor = false;
+  if(mask===SPK) w.cor = w.orch = w.band = w.sol = false;
+  if(song===0){ if(idx===0) w.cor = w.orch = w.band = w.sol = w.vorb = false; else w.sol = w.vorb = false; }
+  if(song===1) w.sol = w.vorb = false;
+  if(song===SONGS.length-1 && idx===SONGS[song][3].length-1) w.cor = w.orch = w.band = w.sol = w.vorb = false;
+  for(const [k,list] of Object.entries(PEOPLE)) for(const o of list) o.visible = w[k];
+}
+let wasIntro = false;
+function show(instant=false){
+  const [name,p0,z0,cues,songMask] = SONGS[song];
+  const [moment,time,look,fade,note,colors,custom,cueMask,house,ext0] = cues[idx];
+  const ext = manual===null && ext0 || {};
+  const mask = cueMask || songMask;
+  who(mask);
+  if(window.__ready){ const inIntro = cueMask===INTRO; if(inIntro && !wasIntro) setView('Intro'); else if(!inIntro && wasIntro && view==='Intro') setView('Public'); wasIntro = inIntro; }
+  const key = manual ?? look;
+  const levels = manual!==null ? LOOK[manual] : (custom || LOOK[look]);
+  const p = colors?.p || p0, z = colors?.z || z0;
+  const man = manual!==null, fs = !man && moment in SPEECH ? 1 : 0;
+  let ceil = man ? CEIL[manual] : fs ? SPEECH[moment] : look!=='=' ? CEIL[look] : (ext.t ?? CEILX[moment] ?? 0);
+  if(!man && name.startsWith('13.') && idx>0) ceil = 40;            // „O noapte”: cântă sala
+  const m2 = {fsS:0, ...mask}; m2.rS = m2.rD = m2.pC ?? 1; if(fs) m2.stS = (mask?.stS ?? 1)*.6;   // cu spot pe vorbitor, staticele coboară
+  goTo(levels, p, z, instant ? 0 : man ? 1 : fade, m2, house, ceil, fs, ext);
+  $('cueText').textContent = manual!==null ? `Look ${manual} (manual) · ${name}` :
+    `${moment}${time?' · '+time:''}${look==='='?'':' · look '+look}`;
+  $('cueNote').textContent = manual!==null ? '' : [look==='=' ? (fade ? `fade ${String(fade).replace('.',',')}s` : 'snap') : fade ? `fade ${String(fade).replace('.',',')}s` : 'snap', note, songMask===NC ? 'fără cor pe scenă' : ''].filter(Boolean).join(' · ');
+  const sw_ = (c,txt) => `<span><i style="background:${c}"></i>${txt}</span>`;
+  $('levels').innerHTML = (ext.pub ? `<span><i style="background:${C[p][1]}"></i>P1–P7 de sus în jos spre public, ${ext.pub}%</span>` : '') + sw_('#ffe4c4',`Statice ${levels[0]}%`) + sw_(C[p][1],`Paruri ${ext.p2?'impare ':''}${C[p][0]} ${levels[1]}%`) + (ext.p2 ? sw_(C[ext.p2[0]][1],`Paruri pare ${C[ext.p2[0]][0]} ${ext.p2[1]}%`) : '') + sw_(C[z][1],`Zoom ${C[z][0]} ${levels[2]}%`) + (ext.sd ? sw_(C[z][1],`S și D (T1–T3 + Z1–Z3 / T4–T6 + Z10–Z12, pe pereți) ${ext.sd[0]}%${ext.alt?' alternativ':''}`) : '') + sw_('#10523a',`Ecrane (alt operator) ${levels[3]}%`) + sw_(C.aur[1],`Tavan (T) ${ceil}%`) + (fs ? sw_('#e8f0ff','Spot de urmărire pe vorbitor (dreapta); statice pe el ~40%') : '');
+  [...$('cues').children].forEach((b,i)=>b.classList.toggle('on', manual===null && i===idx));
+  [...$('looks').children].forEach(b=>b.classList.toggle('on', b.textContent===key));
+  if(window.onShow) window.onShow();
+  const a = $('cues').children[idx]; if(a) $('cues').scrollLeft = a.offsetLeft - $('cues').offsetLeft - 60;
+  $('prev').disabled = song===0 && idx===0; $('next').disabled = song===SONGS.length-1 && idx===cues.length-1;
+}
+/* ---------- redare pe muzică ---------- */
+function secs(t){ const m = String(t).match(/(\d+):(\d\d)(?::(\d\d))?/); if(!m) return null; return m[3]===undefined ? +m[1]*60 + +m[2] : +m[1]*3600 + +m[2]*60 + +m[3]; }
+const mmss = t => { t = Math.max(0,Math.floor(t)); const h = Math.floor(t/3600), m = Math.floor(t%3600/60), x = String(t%60).padStart(2,'0'); return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
+const LBL = (()=>{ let n = 0; return SONGS.map(x=>x[3].map(c=>{ const sub = c[9]&&c[9].sub; if(sub) return n+sub; n++; return String(n); })); })();
+const num = (i,j) => LBL[i][j];
+const fadeTxt = c => { const f = c[3]; return f ? `fade ${String(f).replace('.',',')}s` : 'snap'; };
+
+const A = (() => { const a = new Audio(); a.preload = 'auto'; const o = {a, loaded:false, name:'',
+  getPlayerState(){ return !o.loaded ? -1 : a.ended ? 0 : !a.paused ? 1 : a.currentTime>.01 ? 2 : 5; },
+  getCurrentTime(){ return a.currentTime; }, seekTo(t){ a.currentTime = t; },
+  playVideo(){ a.play().catch(()=>{}); }, pauseVideo(){ a.pause(); }, getVideoData(){ return {video_id:'local'}; },
+  cueVideoById(x){ a.pause(); a.currentTime = x.startSeconds||0; }, loadVideoById(x){ a.currentTime = x.startSeconds||0; a.play().catch(()=>{}); } };
+  a.onplay = () => VID[song]?.local && onState({data:1}); a.onpause = () => VID[song]?.local && !a.ended && onState({data:2}); a.onended = () => VID[song]?.local && onState({data:0});
+  return o; })();
+const autoF = () => $('fol').checked;
+const isLocal = () => !!VID[song]?.local;
+const pl = () => isLocal() ? A : yt;
+const okP = () => isLocal() ? A.loaded : ytOk;
+const ct = c => isLocal() ? (c[9]?.at ?? null) : secs(c[1]);
+let yt = null, ytOk = false, playing = false, hold = false, pre = false, ended = false, ovT = 0, ovAt = -1e9;
+let want = null, stuckAt = 0, retried = false;
+const syncing = () => !!VID[song] && (!VID[song].local || A.loaded);
+const vidId = () => pl().getVideoData ? (pl().getVideoData()||{}).video_id : VID[song]?.v;
+function nowT(){
+  const s = VID[song];
+  if(!playing && want!==null) return want;
+  if(performance.now()-ovAt < 700) return ovT;
+  if(!okP()) return s.start;
+  const st = pl().getPlayerState(); if(st===-1 || st===5 || (vidId() && vidId()!==s.v)) return want ?? s.start;
+  const t = pl().getCurrentTime(); return st===3 && t<s.start-3 ? s.start : t;
+}
+function cueAt(t){ let k = -1; SONGS[song][3].forEach((c,j)=>{ const x = ct(c); if(x!==null && x<=t+.05) k=j; }); return k; }
+window.onShow = () => {
+  $('bigN').textContent = pre ? '·' : num(song,idx);
+  for(const box of [$('list'),$('cues')]) [...box.children].forEach((b,i)=>b.classList.toggle('on', !pre && i===idx));
+  const b = $('list').children[idx]; if(b && !pre){ const L = $('list'); L.scrollTop = b.offsetTop - L.offsetTop - L.clientHeight/3; }
+  if(!syncing()){ const n = SONGS[song][3][idx+1]; $('nextCue').textContent = n ? `urmează CUE ${num(song,idx+1)}: ${n[0]}` : song<SONGS.length-1 ? `urmează: ${SONGS[song+1][0]}` : 'ultimul cue'; }
+};
+function preCue(){
+  const c = SONGS[song][3][0]; idx = 0; manual = null; show(true); pre = true;
+  goTo([10,0,0,6], c[5]?.p||SONGS[song][1], c[5]?.z||SONGS[song][2], 0, {...SONGS[song][4]}, 0,0,0);
+  $('cueText').textContent = 'Înainte de primul cue'; $('cueNote').textContent = ''; $('levels').innerHTML = ''; window.onShow();
+}
+function follow(instant=false){
+  if(!syncing()) return;
+  const s = VID[song], t = nowT(), cues = SONGS[song][3];
+  if(!hold && autoF()){
+    const k = cueAt(t);
+    if(k<0){ if(!pre || instant) preCue(); }
+    else if(k!==idx || pre || instant){ const was = pre; pre = false; idx = k; manual = null; show(instant && !was); }
+  }
+  $('clock').textContent = mmss(t); $('seek').value = t;
+  const n = cues.findIndex((c,j)=>{ const x = ct(c); return x!==null && x>t+.05 && !(hold && j===idx); });
+  $('nextCue').textContent = !autoF() ? (cues[idx+1] ? `manual: apeși Cue ▶ · urmează CUE ${num(song,idx+1)}: ${cues[idx+1][0]}${ct(cues[idx+1])!==null ? ' (la ' + mmss(ct(cues[idx+1])) + ')' : ''}` : 'manual: ultimul cue din piesă') : hold ? 'cue manual (fără timp în filmare)' : n<0 ? 'ultimul cue din filmare' : `urmează în ${Math.ceil(ct(cues[n])-t)} s · CUE ${num(song,n)}: ${cues[n][0]}`;
+  $('nextCue').classList.toggle('soon', autoF() && playing && !hold && n>=0 && ct(cues[n])-t<=5);
+  const hit = !autoF() ? undefined : (s.bumps||[]).map(b=>t-b).find(d=>d>=0 && d<.65);
+  const bk = playing && hit!==undefined ? (hit<.35 ? 1 : 1-(hit-.35)/.3) : 0;
+  if(bk!==bumpK){ bumpK = bk; apply(); }
+}
+function label(){ const txt = !okP() ? 'Se încarcă filmarea…' : playing ? '⏸ Pauză' : '▶ Pornește sunetul și luminile'; $('ytgo').textContent = txt; $('pGo').textContent = playing ? '⏸ Pauză' : '▶ Pornește'; $('ytgo').disabled = !okP(); }
+function seek(t){ want = t; ovT = t; ovAt = performance.now(); ended = false; if(okP() && playing) pl().seekTo(t,true); follow(); }
+function play(){
+  if(!okP() || !syncing()) return; const s = VID[song];
+  const st = pl().getPlayerState();
+  if(want!==null) pl().seekTo(want,true);
+  else if(ended || st===0 || (st===2 && (pl().getCurrentTime()>=s.end-.5 || pl().getCurrentTime()<s.start-5))) pl().seekTo(s.start,true);
+  ended = false; hold = false; pl().playVideo();
+}
+function toggle(){ if(!okP() || !syncing()) return; playing ? pl().pauseVideo() : play(); }
+/* intro: cu bifa automat scoasă, Cue ▶ apăsat pe muzică memorează timpul cue-ului (doar pe dispozitivul ăsta) */
+const TAPK = 'bak_intro_at', AT0 = SONGS[INTRO_I][3].map(c=>c[9].at);
+function tapLoad(){ let m = {}; try{ m = JSON.parse(localStorage.getItem(TAPK)||'{}'); }catch(e){} SONGS[INTRO_I][3].forEach((c,j)=>{ c[9].at = m[j] ?? AT0[j]; }); const n = Object.keys(m).length; $('tapInfo').textContent = n ? `${n} timpi bătuți de tine (salvați pe dispozitivul ăsta)` : 'timpi aproximativi'; $('tapReset').hidden = !n; }
+function tap(j,t){ if(song!==INTRO_I) return; let m = {}; try{ m = JSON.parse(localStorage.getItem(TAPK)||'{}'); }catch(e){} m[j] = Math.round(t*100)/100; for(const k of Object.keys(m)) if(+k>j && m[k]<=m[j]) delete m[k]; try{ localStorage.setItem(TAPK, JSON.stringify(m)); }catch(e){} tapLoad(); }
+function go(j){
+  if(!autoF() && isLocal() && playing) tap(j, pl().getCurrentTime());
+  const x = ct(SONGS[song][3][j]);
+  if(syncing() && x!==null && autoF()){ hold = false; pre = false; idx = -1; seek(Math.max(VID[song].start, x - ($('lead').checked ? 4 : 0))); }
+  else { if(syncing() && okP() && autoF()) pl().pauseVideo(); hold = syncing() && autoF(); pre = false; idx = j; manual = null; show(); if(syncing()) follow(); }
+}
+function onEnd(){
+  if(ended || !syncing()) return; ended = true; playing = false; bumpK = 0; label();
+  const cues = SONGS[song][3]; let last = -1; cues.forEach((c,j)=>{ if(ct(c)!==null) last = j; });
+  if(last < cues.length-1){ hold = true; pre = false; idx = last+1; manual = null; show(); follow(); }
+  else if($('auto').checked && song < SONGS.length-1){ loadSong(song+1, 0, true); }
+}
+function loadSong(i, cue=0, auto=false){
+  if(okP() && playing) pl().pauseVideo();
+  playing = false; hold = false; pre = false; ended = false; bumpK = 0; ovAt = -1e9; want = null; retried = false; stuckAt = 0;
+  song = i; idx = cue; manual = null; $('song').value = i;
+  const cues = SONGS[i][3];
+  $('cues').replaceChildren(...cues.map((c,j)=>{ const b = document.createElement('button'); b.textContent = `${num(i,j)} · ${c[0]}`; b.title = c[0]; b.onclick = ()=>go(j); return b; }));
+  $('list').replaceChildren(...cues.map((c,j)=>{ const b = document.createElement('button'), n = document.createElement('b'), t = document.createElement('i'), m = document.createElement('span'); n.textContent = num(i,j); t.textContent = c[1] || '—'; m.textContent = `${c[0]} (${fadeTxt(c)})`; b.append(n,t,m); b.onclick = ()=>go(j); return b; }));
+  const s = VID[i]; document.body.classList.toggle('novid', !s); document.body.classList.toggle('local', !!s?.local);
+  if(s){
+    $('pLink').href = `https://www.youtube.com/watch?v=${s.v}&t=${s.start}s`; $('pLink').title = s.src; $('seek').min = s.start; $('seek').max = s.end; $('seek').value = s.start;
+    if(okP()) pl()[auto ? 'loadVideoById' : 'cueVideoById']({videoId:s.v, startSeconds:s.start});
+    if(syncing() && autoF()){ idx = -1; follow(true); if(cue>0) go(cue); } else { idx = cue; show(); if(syncing()) follow(); }
+  } else { $('clock').textContent = ''; show(); }
+  label();
+}
+function onState(e){ if(!syncing()){ if(e.data===1) yt.pauseVideo(); return; } if(e.data===2 && playing){ want = pl().getCurrentTime(); }
+    if(e.data===1){ want = null; stuckAt = 0; playing = true; hold = false; ended = false; follow(); } else if(e.data===2){ playing = false; if(bumpK){ bumpK=0; apply(); } } else if(e.data===0){ onEnd(); } label(); }
+const useFile = f => { if(!f) return;
+  if(A.a.src) URL.revokeObjectURL(A.a.src); A.a.src = URL.createObjectURL(f); A.name = f.name;
+  A.a.onloadedmetadata = () => { A.loaded = true; VID[INTRO_I].end = A.a.duration||164.5; $('seek').max = VID[INTRO_I].end; $('aName').textContent = '✓ ' + f.name; if(song===INTRO_I) loadSong(INTRO_I); };
+  A.a.onerror = () => { $('aName').textContent = 'Browserul nu poate reda fișierul ăsta. Încearcă mp3 sau m4a.'; }; };
+$('tapReset').onclick = e => { e.preventDefault(); try{ localStorage.removeItem(TAPK); }catch(x){} tapLoad(); if(song===INTRO_I && autoF()){ idx = -1; follow(true); } };
+tapLoad();
+$('aFile').addEventListener('change', e => useFile(e.target.files[0]));
+for(const ev of ['dragover','drop']) $('vlocal').addEventListener(ev, e => { e.preventDefault(); if(ev==='drop') useFile(e.dataTransfer.files[0]); });
+function startYT(){
+  const s = VID[song] || VID[3];
+  yt = new YT.Player('ytp', {videoId:s.v, width:'100%', height:'100%', playerVars:{start:s.start, playsinline:1, rel:0},
+    events:{
+      onReady: () => { ytOk = true; if(syncing() && !isLocal()) yt.cueVideoById({videoId:VID[song].v, startSeconds:VID[song].start}); label(); },
+      onStateChange: e => { if(isLocal()) return; onState(e); },
+      onError: e => { $('ytgo').textContent = `YouTube nu redă aici (cod ${e.data}). Folosește linkul „YouTube ↗” de jos.`; }
+    }});
+}
+$('ytgo').onclick = toggle;
+$('pGo').onclick = toggle;
+$('pBack').onclick = () => { hold = false; seek(Math.max(VID[song].start, nowT()-2)); };
+$('pFwd').onclick = () => { hold = false; seek(nowT()+2); };
+$('seek').oninput = e => { hold = false; seek(+e.target.value); };
+SONGS.forEach((x,i)=>$('song').add(new Option(`${x[0]}  [cue ${num(i,0)}${x[3].length>1?'–'+num(i,x[3].length-1):''}]`, i)));
+$('song').onchange = e => { loadSong(+e.target.value); e.target.blur(); };
+$('fol').onchange = () => { hold = false; if(autoF() && syncing()){ idx = -1; follow(true); } else follow(); };
+$('next').onclick = () => { const n = pre ? 0 : idx+1; if(n < SONGS[song][3].length) go(n); else if(song < SONGS.length-1) loadSong(song+1); };
+$('prev').onclick = () => { const n = pre ? -1 : idx-1; if(n >= 0) go(n); else if(song > 0) loadSong(song-1, SONGS[song-1][3].length-1); };
+for(const k of Object.keys(LOOK).sort()){ const b=document.createElement('button'); b.textContent=k; b.onclick=()=>{manual=k;show()}; $('looks').appendChild(b); }
+addEventListener('keydown', e => { if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT') return; if(e.key==='ArrowRight') $('next').click(); if(e.key==='ArrowLeft') $('prev').click(); if(e.key===' '){ e.preventDefault(); toggle(); } });
+setInterval(() => { if(!syncing()) return; if(!isLocal() && ytOk && playing && yt.getPlayerState()===-1){ stuckAt ||= performance.now(); if(!retried && performance.now()-stuckAt>6000){ retried = true; yt.loadVideoById({videoId:VID[song].v, startSeconds:want ?? VID[song].start}); } } else stuckAt = 0; follow(); if(ytOk && playing && nowT()>=VID[song].end){ yt.pauseVideo(); onEnd(); } }, 100);
+
+/* ---------- foaia de cue-uri (se printează sau se salvează PDF) ---------- */
+function buildSheet(){
+  const keep = [song, idx, manual, pre], el = (t,x) => { const o = document.createElement(t); if(x!==undefined) o.textContent = x; return o; };
+  const sh = $('sheet'); sh.replaceChildren();
+  const bar = el('div'); bar.className = 'bar'; const p = el('button','Printează / salvează PDF'), c = el('button','Închide'); p.onclick = () => print(); c.onclick = () => { sh.hidden = true; }; bar.append(p,c);
+  sh.append(bar, el('h2','Born a King · foaia de cue-uri lumini · 10 decembrie, Aula Magna'),
+    el('p','Dai cue pe momentul din piesă, nu pe cronometru: timpii sunt din filmările de referință de pe YouTube și la concert vor diferi.'),
+    el('p','Procentele sunt dimmer. „snap” = schimbare instant. Ecranele LED le controlează altcineva.'));
+  for(let i=0;i<SONGS.length;i++){
+    sh.append(el('h2',SONGS[i][0] + (VID[i] ? ` (timpi: ${VID[i].src})` : '')));
+    const tb = el('table'), hr = el('tr'); for(const h of ['Cue','Moment','Timp','Trecere','Lumini','Indicații']) hr.append(el('th',h)); tb.append(hr);
+    for(let j=0;j<SONGS[i][3].length;j++){
+      song = i; idx = j; manual = null; pre = false; $('cues').replaceChildren(); show(true);
+      const c = SONGS[i][3][j], lv = [...$('levels').children].map(x=>x.textContent).filter(x=>!/^Ecrane/.test(x)).join(' · ');
+      const note = $('cueNote').textContent.split(' · ').filter(x=>x && !/^(snap|fade )/.test(x)).join(' · ');
+      const tr = el('tr'); for(const v of [num(i,j), c[0], c[1]||'—', fadeTxt(c), lv, note]) tr.append(el('td',v)); tb.append(tr);
+    }
+    sh.append(tb);
+  }
+  const [a,b,m,q] = keep; loadSong(a, 0); if(!q && b>0){ const x = secs(SONGS[a][3][b][1]); pre = false; idx = b; manual = null; if(syncing() && x!==null){ want = x; idx = -1; follow(true); } else { hold = syncing(); show(true); } } sh.hidden = false; sh.scrollTop = 0;
+}
+$('bSheet').onclick = () => { if(ytOk && playing) yt.pauseVideo(); buildSheet(); };
+
+/* ---------- vederi ---------- */
+const VIEWS = {'Public':[[0,10.2,17],[0,3.2,-3.5],48,11.5], '3/4':[[14,12,12],[0,2.4,-3.5],46,10], 'Plan':[[0,45,1.1],[0,0,1],36,11.4], 'Lateral':[[27,6,-1.5],[0,3.5,-1.8],38,9.6], 'Sală':[[-1,5.4,-5.5],[0,7,10],66,11.6], 'Intro':[[0,24,22],[0,3.5,.5],44,14.6]};
+let view = 'Public';
+function setView(n){
+  view=n; const [p,t,fov,half] = VIEWS[n], pos=V(...p), tg=V(...t);
+  camera.fov=fov;
+  const tanH = Math.tan(fov*Math.PI/360)*camera.aspect, k = Math.max(1, half/(tanH*pos.distanceTo(tg)));
+  camera.position.copy(pos.sub(tg).multiplyScalar(k).add(tg)); controls.target.copy(tg); camera.updateProjectionMatrix(); controls.update();
+  [...$('views').children].forEach(b=>b.classList.toggle('on', b.textContent===n)); dirty=true;
+}
+for(const n of Object.keys(VIEWS)){ const b=document.createElement('button'); b.textContent=n; b.onclick=()=>setView(n); $('views').appendChild(b); }
+$('bLab').onclick = e => { const on = e.target.classList.toggle('on'); labels.forEach(l=>l.visible=on); dirty=true; };
+$('bBeam').onclick = e => { showBeams = e.target.classList.toggle('on'); apply(); };
+{ const hv = v => { document.body.classList.toggle('hidevid', v); $('bVid').classList.toggle('on', !v); try{ localStorage.setItem('bak_hidevid', v ? '1' : ''); }catch(e){} dispatchEvent(new Event('resize')); };
+  let v0 = false; try{ v0 = localStorage.getItem('bak_hidevid')==='1'; }catch(e){} hv(v0);
+  $('bVid').onclick = () => hv(!document.body.classList.contains('hidevid')); }
+$('bWork').onclick = e => { work = e.target.classList.toggle('on'); apply(); };
+$('bInfo').onclick = e => { $('info').hidden = !e.target.classList.toggle('on'); };
+controls.addEventListener('change', ()=>dirty=true);
+function resize(){ const w=host.clientWidth, h=host.clientHeight; if(!w||!h) return; const f=Math.min(1.35,Math.max(1,650/h)); labels.forEach(l=>l.scale.set(.036*f,.018*f,1)); renderer.setSize(w,h); camera.aspect=w/h; setView(view); }
+new ResizeObserver(resize).observe(host);
+
+resize(); loadSong(3,0);
+window.onYouTubeIframeAPIReady = startYT;
+{ const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; if(window.YT && YT.Player) startYT(); else document.head.appendChild(sc); }
+if(location.hash==='#foaie') buildSheet();
+function loop(now){
+  requestAnimationFrame(loop);
+  if(to){ const k = Math.min(1,(now-t0)/dur);
+    desk.visible = camera.position.z < 14.4;
+  for(const f of ['st','p','z','led','h','t','f','p2','a','tl','hz','sS','sD','one','pub']) cur[f] = from[f]+(to[f]-from[f])*k;
+    for(const g in cur.m) cur.m[g] = from.m[g]+(to.m[g]-from.m[g])*k;
+    cur.cp.lerpColors(from.cp,to.cp,k); cur.cp2.lerpColors(from.cp2,to.cp2,k); cur.cz.lerpColors(from.cz,to.cz,k); if(k>=1) to=null; apply(); }
+  if(pubT0){ const k = Math.min(1,(now-pubT0)/6000); pubK = k*k*(3-2*k); if(k>=1) pubT0 = 0; apply(); }
+  if(alt){ const side = Math.floor((now-t0)/alt)%2; if(side!==altSide){ altSide = side; apply(); } }
+  if(fx){ fxk = fx[0]+(fx[1]-fx[0])*(.5-.5*Math.cos(now/fx[2]*2*Math.PI)); apply(); }
+  controls.update();
+  if(dirty){ dirty=false; renderer.render(scene,camera); }
+}
+requestAnimationFrame(loop);
+window.__go = (s,c,v) => { loadSong(s,c); if(v) setView(v); };
+window.__st = () => ({song, idx, pre, hold, playing, ok:ytOk, state:ytOk && yt.getPlayerState(), t:ytOk && yt.getCurrentTime(), vid:ytOk && vidId(), big:$('bigN').textContent, cue:$('cueText').textContent, next:$('nextCue').textContent});
+window.__ready = true;
+</script>
+</body>
+</html>
