@@ -54,7 +54,7 @@ Porniți pluginul. La final scrie `BornAKing: gata. Erori: N`. Dacă N nu e 0, C
 
 ## Patch-ul sălii (schema „Poli” + poze, 9 dec) + PAR-urile noastre
 
-57 de corpuri ale sălii + cele 16 PAR-uri ale noastre, doar pe scenă (6 în spatele corului, 6 în spatele orchestrei și trupei, 3 în spatele ecranului LED, 1 rezervă).
+57 de corpuri ale sălii + cele 16 PAR-uri ale noastre, doar pe scenă (6 în spatele corului, 3 în spatele orchestrei și trupei, 4 în cușca tobei, 3 în spatele ecranului LED).
 Fiecare nume din schiță (ST1, Z3, P1…) e legat în plugin de unul sau mai multe corpuri reale, prin tabelul `ID`.
 Adresele sălii sunt din schema ei (univers.adresă). Moduri: FOS 600 Hex și ADJ Focus Spot Three Z pe 18 canale, ArtFox BeamWash19E pe 20 de canale (după pasul adreselor din schemă: de verificat), halogenele pe 1 canal. PAR-urile noastre: adresa și modul se stabilesc la sală, pe un univers liber.
 
@@ -125,14 +125,14 @@ Adresele sălii sunt din schema ei (univers.adresă). Moduri: FOS 600 Hex și AD
 | 606 | R6 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
 | 611 | F1 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
 | 612 | F2 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
-| 613 | F3 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
-| 614 | F4 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
-| 615 | F5 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
-| 616 | F6 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
+| 613 | F5 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
 | 621 | B1 | PAR-ul nostru | ? | de stabilit | în spatele ecranului LED | contur, ca scena să nu fie neagră |
 | 622 | B2 | PAR-ul nostru | ? | de stabilit | în spatele ecranului LED | contur, ca scena să nu fie neagră |
 | 623 | B3 | PAR-ul nostru | ? | de stabilit | în spatele ecranului LED | contur, ca scena să nu fie neagră |
-| 624 | rezervă | PAR-ul nostru | ? | de stabilit | — | rezervă |
+| 631 | Tobe1 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
+| 632 | Tobe2 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
+| 633 | Tobe3 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
+| 634 | Tobe4 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
 
 Nu sunt în schema sălii: cele 10 proiectoare clasice din turnurile laterale (din poze). Dacă sunt pe dimmere, se adaugă la ST3/ST4 ca lumină laterală pe soliști.
 Halogenele (ST, T) nu fac culoare: pluginul le dă doar intensitate.

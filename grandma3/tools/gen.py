@@ -1,14 +1,14 @@
 import json, re
 cues=json.load(open('/tmp/ma/cues.json'))
 # sala reală (schema Poli + poze) + cele 16 PAR-uri ale noastre pe scenă: fiecare nume din schiță -> corpuri reale (FID)
-# FOS de pe barele 1–4: 301–315, ADJ Focus Spot: 321–326, PAR-urile noastre: R 601–606, F 611–616, B 621–623, rezervă 624
+# FOS de pe barele 1–4: 301–315, ADJ Focus Spot: 321–326, PAR-urile noastre: R 601–606, F 611–613, cușca tobei 631–634, B 621–623
 ID={'ST1':[101,102],'ST2':[103,104],'ST3':[111,112],'ST4':[113,114],'ST5':[105,106],'ST6':[107,108],
     'Z1':[221],'Z12':[222],
     'P1':[301,302,303,304],'P2':[305,306,321,322],'P3':[307,323],'P4':[308,324],'P5':[309,325,326],'P6':[310,311],'P7':[312,313,314,315],
     'T1':[405],'T2':[401,402],'T3':[406],'T4':[407],'T5':[403,404],'T6':[408]}
 for i in range(10): ID[f'Z{i+2}']=[201+i]
 for i in range(6): ID[f'R{i+1}']=[601+i]
-for i in range(6): ID[f'F{i+1}']=[611+i]
+ID.update({'F1':[611],'F2':[612],'F3':[631,632],'F4':[633,634],'F5':[613],'F6':[]})   # 631–634: în cușca tobei
 for i in range(3): ID[f'B{i+1}']=[621+i]
 for i in range(4): ID[f'W{i+1}']=[521+i]
 HALO=lambda f: f.startswith('ST') or f.startswith('T')   # halogen: doar dimmer, fără culoare
