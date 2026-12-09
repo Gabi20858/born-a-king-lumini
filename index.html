@@ -246,8 +246,8 @@ try {
 } catch(e) { $('err').style.display='block'; throw e; }
 
 /* ---------- culori și look-uri ---------- */
-const C = {   // paleta serii: bază auriu + 4 accente
-  aur:['auriu','#ffab26'], verde:['verde regal','#0fa862'], albI:['albastru închis','#2038c8'], rosu:['roșu','#e5142b'], alb:['alb','#f2f5ff']
+const C = {   // paleta serii: bază auriu + 4 accente (+ mov la The Bells)
+  aur:['auriu','#ffab26'], verde:['verde regal','#0fa862'], albI:['albastru închis','#2038c8'], rosu:['roșu','#e5142b'], alb:['alb','#f2f5ff'], mov:['mov','#7a2bd1']
 };
 const LOOK = {'0':[0,0,0,0], A:[18,0,0,6], B:[35,30,10,18], C:[50,50,30,30], D:[70,75,75,45], E:[90,90,100,60]};
 
@@ -276,7 +276,7 @@ const SONGS = [
   ['Intro 4: creștere treptată','','=',12,'creștere continuă, lipită de orchestră',{p:'aur',z:'aur'},[25, 20, 0, 0],INTRO,0,{at:27.48,hz:1,tl:.7,sd:[45,45],sub:'c'}],
   ['Intro 5: „pam, pam, pam”: S, D, S, D','','=',0,'lovituri scurte cu butoanele flash S și D; 60%',{p:'aur',z:'aur'},[20, 15, 0, 0],INTRO,0,{at:41.19,hz:1,tl:.7,sd:[60,60],alt:857,sub:'d'}],
   ['Intro 6: ne retragem, foarte puțină lumină','','=',3,'paruri albastru închis, nocturn',{p:'albI',z:'aur'},[12, 8, 0, 0],INTRO,0,{at:102.9,hz:1,tl:1,sub:'e'}],
-  ['Intro 7: interludiu, rămâne așa','','=',2,'accent verde discret; val lent pe zoom (fader efecte 40%)',{p:'verde',z:'aur'},[12, 8, 15, 0],INTRO,0,{at:104.6,hz:1,tl:1,sub:'f',fx:'val'}],
+  ['Intro 7: interludiu, rămâne așa','','=',2,'accent albastru închis; val lent pe zoom (fader efecte 40%)',{p:'albI',z:'aur'},[12, 8, 15, 0],INTRO,0,{at:104.6,hz:1,tl:1,sub:'f',fx:'val'}],
   ['Intro 8: la primul kick începem să creștem','','=',6,'',{p:'aur',z:'aur'},[45, 40, 25, 0],INTRO,0,{at:107.2,hz:1,tl:.5,sd:[35,35],sub:'g'}],
   ['Intro 9: „bam, bam”: iar S, D','','=',0,'flash S și D; 100%; paruri roșu: tensiune',{p:'rosu',z:'aur'},[45, 40, 0, 0],INTRO,0,{at:113.15,hz:1,tl:.4,sd:[100,100],alt:857,sub:'h'}],
   ['Intro 10: creștem mai mult','','=',9,'paruri alternat: impare auriu, pare alb; shimmer pe zoom (fader efecte 70%)',{p:'aur',z:'aur'},[85, 80, 70, 0],INTRO,0,{at:128.61,hz:1,tl:.2,sd:[90,90],sub:'i',p2:['alb', 80],fx:'shim'}],
@@ -286,19 +286,19 @@ const SONGS = [
   ['Intro 13: stingere după acord','','=',5,'auriu scade la 30%, zoom alb la 0; apoi urmează videoul',{p:'aur',z:'alb'},[30, 30, 0, 0],INTRO,0,{at:162.5,hz:1,tl:0,sub:'m'}]]],
  ['0b. Video „Born a King”','verde','aur',[
   ['Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
- ['1. God Rest Ye Merry Gentlemen','albI','aur',[
+ ['1. God Rest Ye Merry Gentlemen','albI','alb',[
   ['Primul acord: lumină plină','0:00','E',0,'lumină plină pe toată scena (cerut în setlist)'],
   ['Strofa 1 „Vă bucurați…”: scade','0:13','C',3,''],
   ['Refren 1: crește și rămâne','0:44','D',0,'ține și pe strofa 2'],
   ['Strofa 3 „Veniți…”: scade înainte de final','1:40','C',3,''],
-  ['Refren final','2:10','E',0,'paruri roșu',sw('rosu','aur')],
+  ['Refren final','2:10','E',0,'vârf: inversare, paruri alb, zoom albastru închis',sw('alb','albI')],
   ['Final','2:37','A',4,'']]],
- ['2. The Bells','rosu','aur',[
+ ['2. The Bells','mov','aur',[
   ['Intro și strofa 1 „Se aud armonii”','0:00','C',2,''],
   ['Refren „Glorie în înălțime”: crește și rămâne','0:51','D',0,''],
-  ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
+  ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, mov pe zoomuri',sw('aur','mov')],
   ['Refren final: cad tobele','2:52','B',0,'revii la roșu pe paruri'],
-  ['Refren final: explozie','3:08','E',0,'ține până la capăt'],
+  ['Refren final: explozie','3:08','E',0,'ține până la capăt; vârf: zoom alb (accent)',sw('mov','alb')],
   ['Ultimul „Aleluia”, pe „-ia”','3:48','0',0,'blackout total 2–3 secunde']]],
  ['3. Adore','verde','aur',[
   ['Intro și strofa 1 „Ai venit din…”','0:00','B',4,''],
@@ -331,7 +331,7 @@ const SONGS = [
   ['Strofa 1 „Ce bucurii…”: scade','0:15','B',2,''],
   ['Refren „Să cânte pământul”: crește și rămâne','0:49','D',0,'ține până la refrenul coborât'],
   ['Refren coborât (pian și voce)','2:59','B',2,''],
-  ['Refren final: vârf','3:28','E',0,''],
+  ['Refren final: vârf','3:28','E',0,'vârf: zoom alb (accent)',sw('rosu','alb')],
   ['Ending „Azi de Crăciun”','4:12','A',4,'']],NC],
  ['8. Heavenly Hosts','albI','aur',[
   ['Strofa 1 „Pământul s-a oprit”','0:00','B',4,''],
@@ -350,14 +350,14 @@ const SONGS = [
   ['Outro: acordul se stinge','2:57','=',4,'',null,[20,20,0,15],NC,0,{sub:'f'}]],NC],
  ['Mesaj (15–20 min)','aur','aur',[
   ['Mesaj','','=',3,'statice 75 doar pe vorbitor, paruri auriu 15, nimic nu se mișcă',null,[75,15,0,15],SPK],
-  ['Tranziție spre piesa 9: intră pad-urile','','=',8,'muzicienii își reiau locurile',{p:'verde',z:'aur'},[25,15,0,15],RET]]],
- ['9. Manger Throne','verde','aur',[
+  ['Tranziție spre piesa 9: intră pad-urile','','=',8,'muzicienii își reiau locurile',{p:'albI',z:'aur'},[25,15,0,15],RET]]],
+ ['9. Manger Throne','albI','aur',[
   ['Strofa 1 „Puteai veni în lumea”','0:00','B',3,''],
   ['Refren „Slavă”: intră tobele','0:50','D',0,'ține până la bridge'],
   ['Bridge: solist și pian','2:19','A',0.5,'moment dramatic'],
   ['Bridge 2 și refren: explodează trupa','2:44','D',0,''],
   ['STOP, doar voci','3:21','A',0,'snap pe stop'],
-  ['Reintră trupa','3:24','E',0,''],
+  ['Reintră trupa','3:24','E',0,'vârf: zoom alb (accent)',sw('albI','alb')],
   ['Outro','4:05','A',6,'']],NC],
  ['10. Frumoasă zi de bucurii + El a venit','albI','aur',[
   ["Intro fanfară: primul acord",'13:56','=',0,"zoom îngust → larg, deschidere rapidă; shimmer fin pe alămuri; BUMP 1 pe atac",sw('albI','aur'),[85,85,95,60],null,null,{t:25,p2:['alb', 50],a:1.4,fx:'shim'}],
@@ -394,12 +394,12 @@ const SONGS = [
   ['„Veniți să ne-nchinăm”: schimbare de culoare','4:00','D',2,'alb pe paruri',sw('alb','aur')],
   ['Ultimul refren','4:56','E',0,'revii la verde regal pe paruri'],
   ['Acordul final','5:44','A',3,'']]],
- ['12. Cu bucurie să cântați','rosu','aur',[
+ ['12. Cu bucurie să cântați','verde','aur',[
   ['Intro','0:00','B',3,''],
   ['Refren 1: crește și rămâne','0:51','D',0,'ține și pe strofa 2'],
   ['Strofa 3 „În măreție…”: cade energia','2:12','B',2,''],
   ['Refren 3: revine','2:48','D',0,'ține și pe bridge'],
-  ['Din bridge în refrenul final: schimbare de culoare','3:36','E',1,'auriu pe paruri, roșu pe zoomuri',sw('aur','rosu')],
+  ['Din bridge în refrenul final: schimbare de culoare','3:36','E',1,'inversare: auriu pe paruri, verde pe zoomuri',sw('aur','verde')],
   ['Final','4:21','A',5,'']]],
  ['13. O noapte preasfințită','albI','aur',[
   ['Intro (flaut), din negru','2:06:28','A',4,''],
