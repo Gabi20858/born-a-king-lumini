@@ -264,6 +264,8 @@ const WEL = {stO:.5, stB:.5, zC:0, pC:.5};                  // bun venit
 const SPK = {stO:0, stB:0, zC:0, pC:.5};                    // doar vorbitorul
 const RET = {stS:0, zC:0, pC:.5};                           // muzicienii revin
 const OUT = {stO:.4, stB:.4};                               // corul iese
+const FOC = {stO:0, stB:0, zC:0, zS:0, zB:0, pC:0};          // focus pe solist: doar zoom-ul lui + ST3/ST4; restul scenei pe paruri
+const HALF = {zC:.45, pC:.45};                               // cor la jumătate
 const CHOIR = {zS:.25, zL:.25, zR:.25, zB:.25, zC:1, pO:.35, pC:1, pB:.35};   // focus pe cor, restul coborât
 const G = {p:'verde', z:'aur'};
 const SOL = {stO:0, stB:0, zC:0, pC:.5};                    // statice doar pe solist, fără cor
@@ -290,95 +292,120 @@ const SONGS = [
  ['0b. Video „Born a King”','verde','aur',[
   ['Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
  ['1. God Rest Ye Merry Gentlemen','albI','alb',[
-  ['Primul acord: lumină plină','0:00','E',0,'lumină plină pe toată scena (cerut în setlist)'],
-  ['Strofa 1 „Vă bucurați…”: scade','0:13','C',3,''],
-  ['Refren 1: crește și rămâne','0:44','D',0,'ține și pe strofa 2'],
-  ['Strofa 3 „Veniți…”: scade înainte de final','1:40','C',3,''],
-  ['Refren final','2:10','E',0,'vârf: inversare, paruri alb, zoom albastru închis',sw('alb','albI')],
+  ['Primul acord: lumină plină','0:00','E',0,'lumină plină pe toată scena (cerut în setlist); de la strofă focus pe Cristi'],
+  ['Strofa 1 „Vă bucurați…”: Cristi','0:13','C',3,'FOCUS: doar Cristi (zoom-ul lui + ST3/ST4); cor și ceilalți soliști 0',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren 1: intră corul, chase','0:44','D',0,'trecere pe cor: Z2, Z4, Z9, Z11, P3–P5, R1–R6; Cristi rămâne; chase pe zoom-uri',null,null,CHOIR,0,{solo:['Cristi'],fx:'chase'}],
+  ['Strofa 2: Cristi','≈0:59','C',2,'timp estimat; FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren 2: corul, chase','≈1:25','D',0,'timp estimat; trecere pe cor, chase',null,null,CHOIR,0,{solo:['Cristi'],fx:'chase'}],
+  ['Strofa 3 „Veniți…”: Cristi','1:40','C',3,'FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren final: corul, chase','2:10','E',0,'vârf: inversare, paruri alb, zoom albastru închis; chase',sw('alb','albI'),null,null,0,{fx:'chase'}],
   ['Final','2:37','A',4,'']]],
  ['2. The Bells','mov','aur',[
-  ['Intro și strofa 1 „Se aud armonii”','0:00','C',2,''],
-  ['Refren „Glorie în înălțime”: crește și rămâne','0:51','D',0,''],
-  ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, mov pe zoomuri',sw('aur','mov')],
-  ['Refren final: cad tobele','2:52','B',0,'revii la roșu pe paruri'],
-  ['Refren final: explozie','3:08','E',0,'ține până la capăt; vârf: zoom alb (accent)',sw('mov','alb')],
-  ['Ultimul „Aleluia”, pe „-ia”','3:48','0',0,'blackout total 2–3 secunde']]],
+  ['Intro și strofa 1 „Se aud armonii”: Ștefan','0:00','C',2,'FOCUS: doar Ștefan; cor 0',null,null,FOC,0,{solo:['Ștefan']}],
+  ['Refren 1 „Glorie în înălțime”: Ștefan + cor la jumătate','0:51','D',0,'Ștefan în prim-plan; Z2, Z4, Z9, Z11, P3–P5, R1–R6 la ~45%',null,null,HALF,0,{solo:['Ștefan']}],
+  ['Strofa 2: Ștefan','≈1:25','C',2,'timp estimat; FOCUS: doar Ștefan; cor 0',null,null,FOC,0,{solo:['Ștefan']}],
+  ['Refren 2: Ștefan + cor la jumătate','≈1:50','D',0,'timp estimat',null,null,HALF,0,{solo:['Ștefan']}],
+  ['Bridge „Clopote bat”: schimbare de culoare','2:16','C',0,'auriu pe paruri, mov pe zoomuri; Ștefan + cor la jumătate',sw('aur','mov'),null,HALF,0,{solo:['Ștefan']}],
+  ['Refren final: cad tobele (drop)','2:52','B',0,'revii la mov pe paruri; FOCUS: doar Ștefan',null,null,FOC,0,{solo:['Ștefan']}],
+  ['Refren final: explozie','3:08','E',0,'ține până la capăt; vârf: zoom alb (accent); Ștefan + cor la jumătate',sw('mov','alb'),null,HALF,0,{solo:['Ștefan']}],
+  ['Ultimul „Aleluia”, pe „-ia”','3:48','0',0,'SINGURUL blackout total din concert, 2–3 secunde (inclusiv T1–T6 și B1–B3)']]],
  ['3. Adore','verde','aur',[
-  ['Intro și strofa 1 „Ai venit din…”','0:00','B',4,''],
-  ['Refren 1 „Veniți…”: crește','1:06','C',3,''],
-  ['Refren 2: crește','2:33','D',3,''],
+  ['Intro și strofa 1 „Ai venit din…”: solist','0:00','B',4,'FOCUS pe solist (provizoriu zoom-ul lui Cristi; de stabilit cine cântă); cor 0',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren 1 „Veniți…”: crește, toți','1:06','C',3,'ALL: cor și oameni'],
+  ['Strofa 2: solist','≈1:50','B',3,'timp estimat; FOCUS pe solist; cor 0',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren 2: crește, toți','2:33','D',3,'ALL'],
   ['Bridge: scade, focus pe cor','3:10','=',3,'FOCUS PE COR: Z2, Z4, Z9, Z11 la 65% și paruri P3–P5 la 60%; restul coborât: statice 20, celelalte zoomuri ~15, P1–P2 și P6–P7 ~20',null,[20,60,65,30],CHOIR,0,{t:5}],
   ['Al doilea refren: focus pe toată scena','3:35','E',2,'toată lumea de pe scenă: orchestră, trupă, cor, soliști'],
   ['Outro','4:28','A',5,''],
   ['Corul iese, Cristi vorbește','','=',3,'statice soliști 65, paruri auriu 25; fără blackout',{p:'aur',z:'aur'},[65,25,0,15],OUT]]],
  ['4. Noel','alb','aur',[
-  ['Strofa 1 „Dragostea S-a întrupat”','0:00','B',4,''],
-  ['Refren 1 „Noel, Noel”: crește','0:50','C',2,''],
+  ['Strofa 1 „Dragostea S-a întrupat”: Olivia','0:00','B',4,'FOCUS: doar Olivia; ST1–2, ST5–6 și ceilalți soliști 0',null,null,FOC,0,{solo:['Olivia']}],
+  ['Refren 1 „Noel, Noel”: crește, Olivia + toți','0:50','C',2,'Olivia rămâne în prim-plan, se deschide și pe ceilalți'],
+  ['Strofa 2: Olivia','≈1:32','B',2,'timp estimat; FOCUS: doar Olivia',null,null,FOC,0,{solo:['Olivia']}],
   ['Refren 2: crește','2:14','D',1,''],
   ['Instrumental: build până la refrenul final (3:25)','2:53','E',30,'o singură urcare'],
-  ['Final „Isus…”','3:57','A',0,'moment dramatic']],NC],
+  ['Final „Isus…”: semi-întuneric pe Olivia','3:57','A',0,'moment dramatic; rămâne doar Olivia',null,null,FOC,0,{solo:['Olivia']}]],NC],
  ['5. Departe-ntr-o iesle','albI','aur',[
-  ['Strofa 1 „Departe într-o iesle”','2:02:44','B',3,''],
-  ['Interludiu, modulație în F#: crește și schimbă culoarea','2:04:10','C',2,'auriu pe paruri, albastru pe zoomuri',sw('aur','albI')],
+  ['Strofa 1 „Departe într-o iesle”: Abel','2:02:44','B',3,'FOCUS: doar Abel',null,null,FOC,0,{solo:['Abel']}],
+  ['Strofa 2: Naomi','≈2:03:27','B',2,'timp estimat; FOCUS: doar Naomi (Abel 0)',null,null,FOC,0,{solo:['Naomi']}],
+  ['„OOO” și interludiu, modulație în F#: toți','2:04:10','C',2,'ALL: intră ceilalți soliști și toată scena; auriu pe paruri, albastru pe zoomuri',sw('aur','albI')],
   ['Tag „Și viața…”: scade','2:05:03','B',3,'culorile rămân inversate',sw('aur','albI')],
   ['Outro','2:05:21','A',5,'']],NC],
  ['Bun venit (2–3 min)','aur','aur',[['Bun venit','','=',3,'statice 70 pe vorbitor, paruri auriu 20, zoom stins',null,[70,20,0,15]]],WEL],
  ['6. Îngeri mii','alb','aur',[
-  ['Strofa 1 „Îngeri mii în ceruri”','1:59:32','C',2,''],
-  ['Refren „Gloria”: crește și rămâne','1:59:58','D',0,''],
-  ['Strofa 3 (pian și bas): cade','2:01:20','A',0,'moment dramatic'],
-  ['Refren final: explozie','2:01:47','E',0,''],
-  ['Ending','≈2:02:21','A',6,'']],NC],
+  ['Intro: puls ritmic','1:59:23','=',2,'paruri, podea, pereți albastru închis 45%; Z1 și Z12 albastru închis 40%; fețe orchestră/trupă 30%; tavan 10%',sw('albI','albI'),[30,45,40,30],{stS:0, zL:0, zR:0, zC:0},0,{t:10}],
+  ['Intro: accente tobe','≈1:59:27','=',0,'paruri alb 70% (pare albastru închis 40%); fețe 55% + bump scurt pe tobe (de mână)',null,[55,70,0,35],{stS:0, zC:0},0,{t:10,p2:['albI',40]}],
+  ['Strofa 1A: intră Ligia','1:59:32','=',0,'FOCUS: doar Ligia; zoom auriu 35%, ST3/ST4 45%; paruri alb 35%',null,[45,35,35,20],FOC,0,{t:5,solo:['Ligia']}],
+  ['Strofa 1B: intră groove-ul, Ligia','≈1:59:45','=',1.5,'FOCUS: doar Ligia; zoom 50%, ST3/ST4 50%; paruri alb 50%',null,[50,50,50,25],FOC,0,{t:10,solo:['Ligia']}],
+  ['Refren 1A „Glo-o-o-ria”: toți','1:59:58','=',0,'ALL: zoom auriu 80%, paruri alb 80%, fețe 75%',null,[75,80,80,45],null,0,{t:18}],
+  ['Refren 1B „În ceruri sus”: toți','≈2:00:11','=',1,'paruri alb 85% (pare auriu 45%); zoom 90% cu chase; fețe 80%',null,[80,85,90,50],null,0,{t:18,p2:['aur',45],fx:'chase'}],
+  ['Turnaround 1: riff band','≈2:00:24','=',0,'paruri albastru închis 70% (pare auriu 50%); zoom auriu, puls rapid; fețe 65%',sw('albI','aur'),[65,70,85,45],null,0,{t:15,p2:['aur',50],fx:'shim'}],
+  ['Strofa 2A: răspuns Emi','≈2:00:30','=',0,'FOCUS: doar Emi; zoom 45%, ST3/ST4 55%; paruri alb 45%',null,[55,45,45,25],FOC,0,{t:10,solo:['Emi']}],
+  ['Strofa 2B: răspuns Ligia','≈2:00:38','=',0,'FOCUS: doar Ligia (Emi 0); zoom 45%, ST3/ST4 55%',null,[55,45,45,25],FOC,0,{t:10,solo:['Ligia']}],
+  ['Strofa 2C: pre-refren, Emi și Ligia','≈2:00:46','=',1.5,'duet: ambele zoom-uri 60%, ST3/ST4 65%, fețe 30%; paruri alb 60%',null,[65,60,60,30],{stO:.46, stB:.46, zC:0, zS:0, zB:0, pC:0},0,{t:12,solo:['Emi','Ligia']}],
+  ['Refren 2A „Glo-o-o-ria”: toți','≈2:00:52','=',0,'paruri alb 85% (pare auriu 40%); zoom auriu 90%; fețe 85%',null,[85,85,90,50],null,0,{t:18,p2:['aur',40]}],
+  ['Refren 2B „În ceruri sus”: inversare','≈2:01:04','=',1,'paruri auriu 75% (pare albastru închis 65%); zoom alb 85%, shimmer; fețe 85%',sw('aur','alb'),[85,75,85,50],null,0,{t:20,p2:['albI',65],fx:'shim'}],
+  ['Interludiu: break de tobe','≈2:01:13','=',0,'paruri albastru închis 90%; zoom alb 100% pe hit-uri; fețe 85% + bump 100% (de mână)',sw('albI','alb'),[85,90,100,50],null,0,{t:20}],
+  ['Strofa 3A: drop (pian și bas), Ligia și Emi','2:01:20','=',0,'semi-întuneric; doar zoom-urile Ligiei și lui Emi 25%, ST3/ST4 30%; paruri albastru închis 20%',sw('albI','aur'),[30,20,25,15],FOC,0,{t:0,solo:['Ligia','Emi']}],
+  ['Strofa 3B: build-up, Ligia și Emi cresc','≈2:01:41','=',5,'crește în 5 s: paruri alb 65%, zoom 75%, ST3/ST4 70%, fețe 45%, tavan 15%',null,[70,65,75,40],{stO:.64, stB:.64, zC:0, zS:0, zB:0, pC:0},0,{t:15,solo:['Ligia','Emi']}],
+  ['Refren final „Gloria”: apogeu','2:01:47','=',0,'toți la maxim: paruri alb 95% (pare auriu 70%); zoom auriu 100% shimmer rapid; fețe 95%',null,[95,95,100,60],null,0,{t:25,p2:['aur',70],fx:'shim'}],
+  ['Outro: hit-uri finale, apoi stingere','≈2:02:21','=',4,'bump alb 100% pe loviturile finale (de mână), apoi semi-întuneric: paruri alb 20%, ST3/ST4 20%',null,[20,20,0,10],{stO:0, stB:0, zC:0},0,{t:0}]],NC],
  ['7. Christmas Day','rosu','aur',[
   ['Intro','0:00','D',0,''],
-  ['Strofa 1 „Ce bucurii…”: scade','0:15','B',2,''],
-  ['Refren „Să cânte pământul”: crește și rămâne','0:49','D',0,'ține până la refrenul coborât'],
+  ['Strofa 1 „Ce bucurii…”: Emi','0:15','B',2,'FOCUS: doar Emi',null,null,FOC,0,{solo:['Emi']}],
+  ['Refren „Să cânte pământul”: toți','0:49','D',0,'ALL'],
+  ['Strofa 2, partea 1: Emi','≈1:23','B',2,'timp estimat; FOCUS: doar Emi',null,null,FOC,0,{solo:['Emi']}],
+  ['Strofa 2, partea 2 „Speranța-i vie”: intră toți','≈1:41','D',1,'timp estimat; ALL și rămâne ALL până la final'],
   ['Refren coborât (pian și voce)','2:59','B',2,''],
   ['Refren final: vârf','3:28','E',0,'vârf: zoom alb (accent)',sw('rosu','alb')],
   ['Ending „Azi de Crăciun”','4:12','A',4,'']],NC],
  ['8. Heavenly Hosts','albI','aur',[
-  ['Strofa 1 „Pământul s-a oprit”','0:00','B',4,''],
-  ['Refren „Sfânt e!”: crește și rămâne','0:49','D',1.5,''],
-  ['Bridge „Aleluia”, pian și solist: cade','2:16','A',3,'moment dramatic'],
-  ['Bridge, explozia (la voi fără cor): schimbare de culoare','2:34','E',0,'alb pe paruri',sw('alb','aur')],
+  ['Strofa 1 „Pământul s-a oprit”: Naomi','0:00','B',4,'FOCUS: doar Naomi',null,null,FOC,0,{solo:['Naomi']}],
+  ['Refren 1 „Sfânt e!”: toți','0:49','D',1.5,'ALL'],
+  ['Strofa 2: Emi','≈1:33','B',2,'timp estimat; FOCUS: doar Emi',null,null,FOC,0,{solo:['Emi']}],
+  ['Refren 2: toți','≈1:52','D',1,'timp estimat; ALL'],
+  ['Bridge „Aleluia”, pian și Emi: cade','2:16','A',3,'moment dramatic; FOCUS: doar Emi',null,null,FOC,0,{solo:['Emi']}],
+  ['Bridge, explozia: schimbare de culoare, Emi în față','2:34','E',0,'alb pe paruri; doar Emi pe zoom, susținut de paruri',sw('alb','aur'),null,{stO:0,stB:0},0,{solo:['Emi']}],
   ['Refren final, intim','2:52','B',2,'revii la albastru închis'],
   ['Final','3:25','A',5,'']],NC],
  ['Solo Emi („Vino, Iisuse”)','albI','aur',[
-  ['Intro și strofa 1 „Doamne, când norii”','0:00','=',4,'semi-întuneric cald; statice doar pe solistă',null,[35,25,0,20],NC],
-  ['Refren 1 „Vino, Iisuse, în…”','0:32','=',3,'zoom îngust-mediu pe solistă',null,[50,45,40,30],NC,0,{sub:'a',a:.8}],
-  ['Strofa 2 „Dar dacă aur”','1:01','=',2.5,'rămâne doar vocea',null,[40,30,0,20],NC,0,{sub:'b'}],
-  ['Refren 2','1:30','=',2.5,'zoom larg',null,[65,60,65,40],NC,0,{sub:'c',a:1.1}],
-  ['Strofa 3 „În fir de paie”','1:58','=',2.5,'iar doar vocea, rugăciune',null,[35,25,0,20],NC,0,{sub:'d'}],
+  ['Intro și strofa 1 „Doamne, când norii”','0:00','=',4,'semi-întuneric cald; statice doar pe Emi; cei 4 soliști din spate stinși',null,[35,25,0,20],NC,0,{solo:['Emi']}],
+  ['Refren 1 „Vino, Iisuse, în…”','0:32','=',3,'zoom îngust-mediu: Emi + cei 4 soliști din spate',null,[50,45,40,30],NC,0,{sub:'a',a:.8}],
+  ['Strofa 2 „Dar dacă aur”','1:01','=',2.5,'rămâne doar vocea; cei 4 soliști din spate stinși',null,[40,30,0,20],NC,0,{solo:['Emi'],sub:'b'}],
+  ['Refren 2','1:30','=',2.5,'zoom larg: Emi + cei 4 soliști din spate',null,[65,60,65,40],NC,0,{sub:'c',a:1.1}],
+  ['Strofa 3 „În fir de paie”','1:58','=',2.5,'iar doar vocea, rugăciune; cei 4 soliști din spate stinși',null,[35,25,0,20],NC,0,{solo:['Emi'],sub:'d'}],
   ['Refren 3, final: vârful piesei','2:27','=',2,'zoom deschis complet; acordul ținut la 2:53',null,[80,75,85,50],NC,0,{sub:'e',a:1.25}],
   ['Outro: acordul se stinge','2:57','=',4,'',null,[20,20,0,15],NC,0,{sub:'f'}]],NC],
  ['Mesaj (15–20 min)','aur','aur',[
   ['Mesaj','','=',3,'statice 75 doar pe vorbitor, paruri auriu 15, nimic nu se mișcă',null,[75,15,0,15],SPK],
   ['Tranziție spre piesa 9: intră pad-urile','','=',8,'muzicienii își reiau locurile',{p:'albI',z:'aur'},[25,15,0,15],RET]]],
  ['9. Manger Throne','albI','aur',[
-  ['Strofa 1 „Puteai veni în lumea”','0:00','B',3,''],
-  ['Refren „Slavă”: intră tobele','0:50','D',0,'ține până la bridge'],
-  ['Bridge: solist și pian','2:19','A',0.5,'moment dramatic'],
+  ['Strofa 1 „Puteai veni în lumea”: Cristi','0:00','B',3,'FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren 1 „Slavă”: intră tobele, Cristi + vocile','0:50','D',0,'ALL soliști și trupa'],
+  ['Strofa 2: Cristi','≈1:31','B',1,'timp estimat; tăiem vocile, FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren 2: Cristi + vocile','≈1:55','D',0,'timp estimat; ALL'],
+  ['Bridge: Cristi și pian','2:19','A',0.5,'moment dramatic; FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}],
   ['Bridge 2 și refren: explodează trupa','2:44','D',0,''],
-  ['STOP, doar voci','3:21','A',0,'snap pe stop'],
+  ['STOP: Cristi','3:21','A',0,'snap pe stop; FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}],
   ['Reintră trupa','3:24','E',0,'vârf: zoom alb (accent)',sw('albI','alb')],
-  ['Outro','4:05','A',6,'']],NC],
+  ['Outro: Cristi','4:05','A',6,'FOCUS: doar Cristi',null,null,FOC,0,{solo:['Cristi']}]],NC],
  ['10. Frumoasă zi de bucurii + El a venit','albI','aur',[
   ["Intro fanfară: primul acord",'13:56','=',0,"zoom îngust → larg, deschidere rapidă; shimmer fin pe alămuri; BUMP 1 pe atac",sw('albI','aur'),[85,85,95,60],null,null,{t:25,p2:['alb', 50],a:1.4,fx:'shim'}],
   ["Interludiu pastoral (flaut, oboi, corzi)",'≈14:12','=',2.5,"zoom îngust 15°, spre orchestră și centru",sw('albI','alb'),[25,30,25,18],null,null,{t:5,a:0.65}],
-  ["Strofa 1 „Frumoasă zi de bucurii”",'14:47','=',3,"zoom îngust, respiră 15–30%; fader efecte 30–40%",sw('albI','albI'),[40,35,20,18],SOL,null,{t:5,a:0.65,fx:'resp'}],
+  ["Strofa 1 „Frumoasă zi de bucurii”",'14:47','=',3,"zoom îngust, respiră 15–30%; fader efecte 30–40%; FOCUS: Ligia și Cristi",sw('albI','albI'),[40,35,20,18],SOL,null,{solo:['Ligia','Cristi'],t:5,a:0.65,fx:'resp'}],
   ["Refren 1 „Slavă lui Dumnezeu cântăm”",'15:17','=',2,"zoom larg, se deschide în 4 s; fader efecte la 0",sw('albI','alb'),[65,70,75,45],null,null,{t:18,a:1.45}],
   ["Interludiu (respirație)",'15:47','=',2.5,"zoom se strâng spre îngust",sw('albI','alb'),[30,35,30,18],null,null,{t:5,a:0.7}],
-  ["Strofa 2 „Când întunericul domnea”",'15:59','=',1.5,"întuneric pe vers",sw('albI','alb'),[30,20,0,10],SOL,null,{t:0,a:0.7}],
-  ["„Lumina a venit”",'≈16:06','=',3,"zoom îngust → larg; exact pe cuvântul „Lumina”",sw('albI','aur'),[60,50,75,30],null,null,{t:10,a:1.4}],
-  ["„Căci Dumnezeu…”: reluare mai jos",'16:14','=',1.5,"zoom se strâng spre mediu; coboară lin, fără stingere",sw('albI','aur'),[35,30,35,18],null,null,{t:5,a:0.9}],
+  ["Strofa 2 „Când întunericul domnea”",'15:59','=',1.5,"întuneric pe vers; FOCUS: Ligia și Cristi",sw('albI','alb'),[30,20,0,10],SOL,null,{solo:['Ligia','Cristi'],t:0,a:0.7}],
+  ["„Lumina a venit”",'≈16:06','=',3,"zoom îngust → larg; exact pe cuvântul „Lumina”; FOCUS: Ligia și Cristi",sw('albI','aur'),[60,50,75,30],null,null,{solo:['Ligia','Cristi'],t:10,a:1.4}],
+  ["„Căci Dumnezeu…”: reluare mai jos",'16:14','=',1.5,"zoom se strâng spre mediu; coboară lin, fără stingere; FOCUS: Ligia și Cristi",sw('albI','aur'),[35,30,35,18],null,null,{solo:['Ligia','Cristi'],t:5,a:0.9}],
   ["Refren 2 și tag „S-a născut azi Domnul”",'16:29','=',1.5,"zoom larg, val 75–95%; urcă pe intrarea tobei",sw('albI','aur'),[80,80,90,45],null,null,{t:18,a:1.45,fx:'val'}],
-  ["Trecere și intro „El a venit”",'17:11','=',3,"zoom îngust 15°; cade după tag",sw('albI','alb'),[25,25,20,18],SOL,null,{t:5,a:0.65}],
-  ["Strofa „Mult har ți s-a arătat”",'17:23','=',2,"zoom îngust, respiră 15–30%; fader efecte 30–40%",sw('albI','aur'),[40,35,25,18],SOL,null,{t:5,a:0.65,fx:'resp'}],
-  ["Refren 1 „El a venit, cântă îngerii” (ținut jos)",'17:47','=',1.5,"zoom mediu; primul refren stă jos; fader efecte la 0",sw('albI','aur'),[50,45,50,30],null,null,{t:10,a:1.15}],
-  ["Strofa „O lume rea”",'18:11','=',1.5,"zoom se strâng spre îngust; apare roșul",sw('rosu','aur'),[40,35,35,25],null,null,{t:8,p2:['albI', 30],a:0.75}],
-  ["Refren 2 „El a venit, viața am primit” (+ „cântă îngerii”)",'18:35','=',1.5,"zoom larg; al doilea refren: clar mai tare decât primul",sw('rosu','aur'),[95,90,100,55],null,null,{t:30,p2:['aur', 75],a:1.5}],
-  ["Interludiu cu modulație",'19:23','=',3,"zoom strângere rapidă pe îngust; statice în crescendo",sw('aur','alb'),[95,90,90,45],null,null,{t:18,a:0.65}],
-  ["Refren modulat",'19:47','=',0,"zoom deschidere bruscă pe larg, shimmer 85–100%; BUMP 1 pe intrare; fader efecte 70%",sw('aur','alb'),[95,100,100,60],null,null,{t:25,p2:['alb', 70],a:1.6,fx:'shim'}],
+  ["Trecere și intro „El a venit”",'17:11','=',3,"zoom îngust 15°; cade după tag; FOCUS: Ligia",sw('albI','alb'),[25,25,20,18],SOL,null,{solo:['Ligia'],t:5,a:0.65}],
+  ["Strofa „Mult har ți s-a arătat”",'17:23','=',2,"zoom îngust, respiră 15–30%; fader efecte 30–40%; FOCUS: Ligia",sw('albI','aur'),[40,35,25,18],SOL,null,{solo:['Ligia'],t:5,a:0.65,fx:'resp'}],
+  ["Refren 1 „El a venit, cântă îngerii” (ținut jos)",'17:47','=',1.5,"zoom mediu; primul refren stă jos; fader efecte la 0; FOCUS: Ligia",sw('albI','aur'),[50,45,50,30],null,null,{solo:['Ligia'],t:10,a:1.15}],
+  ["Strofa „O lume rea”",'18:11','=',1.5,"zoom se strâng spre îngust; apare roșul; FOCUS: Ligia și Cristi",sw('rosu','aur'),[40,35,35,25],null,null,{solo:['Ligia','Cristi'],t:8,p2:['albI', 30],a:0.75}],
+  ["Refren 2 „El a venit, viața am primit” (+ „cântă îngerii”)",'18:35','=',1.5,"zoom larg; al doilea refren: clar mai tare decât primul; FOCUS: Ligia și Cristi",sw('rosu','aur'),[95,90,100,55],null,null,{solo:['Ligia','Cristi'],t:30,p2:['aur', 75],a:1.5}],
+  ["Interludiu cu modulație",'19:23','=',3,"zoom strângere rapidă pe îngust; statice în crescendo; FOCUS: Ligia și Cristi",sw('aur','alb'),[95,90,90,45],null,null,{solo:['Ligia','Cristi'],t:18,a:0.65}],
+  ["Refren modulat",'19:47','=',0,"zoom deschidere bruscă pe larg, shimmer 85–100%; BUMP 1 pe intrare; fader efecte 70%; FOCUS: Ligia și Cristi",sw('aur','alb'),[95,100,100,60],null,null,{solo:['Ligia','Cristi'],t:25,p2:['alb', 70],a:1.6,fx:'shim'}],
   ["Strofa „Acum la ieslea Ta venim”",'20:35','=',1.5,"zoom larg; fader efecte la 0",sw('albI','aur'),[85,80,90,60],null,null,{t:20,a:1.5}],
   ["Nota ținută „…la Cel glorificat”: hit pe sală",'20:44','=',0,"zoom larg; tavan 100% cât se ține nota (≈3 s)",sw('albI','alb'),[100,100,100,70],null,null,{t:100,a:1.6}],
   ["„Umilul prunc…”: sala coboară",'≈20:47','=',1.5,"zoom larg",sw('albI','aur'),[85,80,95,60],null,null,{t:25,a:1.5}],
@@ -390,9 +417,12 @@ const SONGS = [
   ["Aplauze",'≈22:22','=',4,"rămâne până începe „Glorie”",sw('albI','alb'),[20,20,0,18],null,null,{t:5}]],NC],
  ['11. Glorie în înălțime','verde','aur',[
   ['Corul revine pe scenă (moment nestabilit)','','=',3,'statice 40, paruri verde regal 25, zoom stins',null,[40,25,0,15]],
-  ['Intro și strofa 1 „Isus, Tu cerul ai…”','0:00','B',3,''],
-  ['Refren „Un Fiu ni S-a…”: crește și rămâne','0:50','D',1.5,''],
-  ['Bridge „Prin Numele Tău sfânt”, soliști și pian: cade','2:49','A',1.5,'moment dramatic'],
+  ['Intro și strofa 1 „Isus, Tu cerul ai…”: Cristi','0:00','B',3,'FOCUS: doar Cristi; cor 0',null,null,FOC,0,{solo:['Cristi']}],
+  ['Refren 1 „Un Fiu ni S-a…”: toți + cor','0:50','D',1.5,'ALL'],
+  ['Strofa 2: Ligia și Cristi','≈1:50','B',2,'timp estimat; duet: zoom-urile Ligiei și lui Cristi',null,null,FOC,0,{solo:['Ligia','Cristi']}],
+  ['Refren 2: toți + cor','≈2:20','D',1,'timp estimat; ALL'],
+  ['Bridge „Prin Numele Tău sfânt”: Ligia','2:49','A',1.5,'moment dramatic; FOCUS: doar Ligia (Cristi și cor 0)',null,null,FOC,0,{solo:['Ligia']}],
+  ['Bridge „Mesia a venit…”: Cristi','≈3:02','A',1,'timp estimat; FOCUS: doar Cristi (Ligia și cor 0)',null,null,FOC,0,{solo:['Cristi']}],
   ['Refrenul lung: explozie','3:16','E',0,''],
   ['„Veniți să ne-nchinăm”: schimbare de culoare','4:00','D',2,'alb pe paruri',sw('alb','aur')],
   ['Ultimul refren','4:56','E',0,'revii la verde regal pe paruri'],
@@ -406,15 +436,27 @@ const SONGS = [
   ['Final','4:21','A',5,'']]],
  ['13. O noapte preasfințită','albI','aur',[
   ['Intro (flaut), din negru','2:06:28','A',4,''],
-  ['Strofa 1 „O noapte preasfințită”','2:07:28','B',4,'tavan auriu ~40% din T; refren la 2:08:12',null,null,null,0],
-  ['Strofa 3 „…saltă o inimă”','2:09:47','D',6,'',null,null,null,0],
-  ['Strofa 4 și ultimul refren: coborâre lentă','2:10:55','A',30,'',null,null,null,0]]],
+  ['Strofa 1 „O noapte preasfințită”','2:07:28','B',4,'tavan auriu ~40% din T; refren la 2:08:12; în sală: luminițele telefoanelor (doar în schiță, nu sunt luminile noastre)',null,null,null,0,{phones:1}],
+  ['Strofa 3 „…saltă o inimă”','2:09:47','D',6,'luminițele telefoanelor',null,null,null,0,{phones:1}],
+  ['Strofa 4 și ultimul refren: coborâre lentă','2:10:55','A',30,'luminițele telefoanelor',null,null,null,0,{phones:1}]]],
  ['Bis: Îngeri mii','alb','aur',[
-  ['Strofa 1 „Îngeri mii în ceruri”','1:59:32','C',2,''],
-  ['Refren „Gloria”: crește și rămâne','1:59:58','D',0,''],
-  ['Strofa 3 (pian și bas): cade','2:01:20','A',0,'moment dramatic'],
-  ['Refren final: explozie','2:01:47','E',0,''],
-  ['Ending','≈2:02:21','A',6,'']]],
+  ['Intro: puls ritmic','1:59:23','=',2,'paruri, podea, pereți albastru închis 45%; Z1 și Z12 albastru închis 40%; fețe orchestră/trupă 30%; tavan 10%',sw('albI','albI'),[30,45,40,30],{stS:0, zL:0, zR:0, zC:0},0,{t:10}],
+  ['Intro: accente tobe','≈1:59:27','=',0,'paruri alb 70% (pare albastru închis 40%); fețe 55% + bump scurt pe tobe (de mână)',null,[55,70,0,35],{stS:0, zC:0},0,{t:10,p2:['albI',40]}],
+  ['Strofa 1A: intră Ligia','1:59:32','=',0,'FOCUS: doar Ligia; zoom auriu 35%, ST3/ST4 45%; paruri alb 35%',null,[45,35,35,20],FOC,0,{t:5,solo:['Ligia']}],
+  ['Strofa 1B: intră groove-ul, Ligia','≈1:59:45','=',1.5,'FOCUS: doar Ligia; zoom 50%, ST3/ST4 50%; paruri alb 50%',null,[50,50,50,25],FOC,0,{t:10,solo:['Ligia']}],
+  ['Refren 1A „Glo-o-o-ria”: toți','1:59:58','=',0,'ALL: zoom auriu 80%, paruri alb 80%, fețe 75%',null,[75,80,80,45],null,0,{t:18}],
+  ['Refren 1B „În ceruri sus”: toți','≈2:00:11','=',1,'paruri alb 85% (pare auriu 45%); zoom 90% cu chase; fețe 80%',null,[80,85,90,50],null,0,{t:18,p2:['aur',45],fx:'chase'}],
+  ['Turnaround 1: riff band','≈2:00:24','=',0,'paruri albastru închis 70% (pare auriu 50%); zoom auriu, puls rapid; fețe 65%',sw('albI','aur'),[65,70,85,45],null,0,{t:15,p2:['aur',50],fx:'shim'}],
+  ['Strofa 2A: răspuns Emi','≈2:00:30','=',0,'FOCUS: doar Emi; zoom 45%, ST3/ST4 55%; paruri alb 45%',null,[55,45,45,25],FOC,0,{t:10,solo:['Emi']}],
+  ['Strofa 2B: răspuns Ligia','≈2:00:38','=',0,'FOCUS: doar Ligia (Emi 0); zoom 45%, ST3/ST4 55%',null,[55,45,45,25],FOC,0,{t:10,solo:['Ligia']}],
+  ['Strofa 2C: pre-refren, Emi și Ligia','≈2:00:46','=',1.5,'duet: ambele zoom-uri 60%, ST3/ST4 65%, fețe 30%; paruri alb 60%',null,[65,60,60,30],{stO:.46, stB:.46, zC:0, zS:0, zB:0, pC:0},0,{t:12,solo:['Emi','Ligia']}],
+  ['Refren 2A „Glo-o-o-ria”: toți','≈2:00:52','=',0,'paruri alb 85% (pare auriu 40%); zoom auriu 90%; fețe 85%',null,[85,85,90,50],null,0,{t:18,p2:['aur',40]}],
+  ['Refren 2B „În ceruri sus”: inversare','≈2:01:04','=',1,'paruri auriu 75% (pare albastru închis 65%); zoom alb 85%, shimmer; fețe 85%',sw('aur','alb'),[85,75,85,50],null,0,{t:20,p2:['albI',65],fx:'shim'}],
+  ['Interludiu: break de tobe','≈2:01:13','=',0,'paruri albastru închis 90%; zoom alb 100% pe hit-uri; fețe 85% + bump 100% (de mână)',sw('albI','alb'),[85,90,100,50],null,0,{t:20}],
+  ['Strofa 3A: drop (pian și bas), Ligia și Emi','2:01:20','=',0,'semi-întuneric; doar zoom-urile Ligiei și lui Emi 25%, ST3/ST4 30%; paruri albastru închis 20%',sw('albI','aur'),[30,20,25,15],FOC,0,{t:0,solo:['Ligia','Emi']}],
+  ['Strofa 3B: build-up, Ligia și Emi cresc','≈2:01:41','=',5,'crește în 5 s: paruri alb 65%, zoom 75%, ST3/ST4 70%, fețe 45%, tavan 15%',null,[70,65,75,40],{stO:.64, stB:.64, zC:0, zS:0, zB:0, pC:0},0,{t:15,solo:['Ligia','Emi']}],
+  ['Refren final „Gloria”: apogeu','2:01:47','=',0,'toți la maxim: paruri alb 95% (pare auriu 70%); zoom auriu 100% shimmer rapid; fețe 95%',null,[95,95,100,60],null,0,{t:25,p2:['aur',70],fx:'shim'}],
+  ['Outro: hit-uri finale, apoi stingere','≈2:02:21','=',4,'bump alb 100% pe loviturile finale (de mână), apoi semi-întuneric: paruri alb 20%, ST3/ST4 20%',null,[20,20,0,10],{stO:0, stB:0, zC:0},0,{t:0}]]],
  ['Final (~21:00)','aur','aur',[
   ['Mulțumiri','','=',5,'tavan din T; statice 70, paruri auriu 30',null,[70,30,0,15],null,0],
   ['Apel la donații (QR pe ecran)','','=',3,'tavan din T; statice 60, paruri verde regal 20',{p:'verde',z:'aur'},[60,20,0,60],null,0],
@@ -701,11 +743,11 @@ function fixture(code, kind, pos, target, group, radius){
   else if(kind==='n') flat(new THREE.BoxGeometry(.26,.52,.3),bodyDark,0,0,0,inner);
   else { const b = flat(new THREE.CylinderGeometry(.15,.13,.3,16),bodyDark,0,0,0,inner); b.rotation.x = Math.PI/2; flat(new THREE.BoxGeometry(.32,.09,.22),bodyDark,0,.23,0,g); }
   if(group){ const lm = new THREE.MeshBasicMaterial({color:'#000'});
-    put(kind==='st'?new THREE.PlaneGeometry(.38,.26):new THREE.CircleGeometry(.12,18), lm, 0,0,.19, inner); lenses.push({lm,group,alt}); }
+    put(kind==='st'?new THREE.PlaneGeometry(.38,.26):new THREE.CircleGeometry(.12,18), lm, 0,0,.19, inner); lenses.push({lm,group,alt,code}); }
   const low = ['ST2','Z3','ST5','Z10','N2','N3','Z1','Z12','Z6','Z7'].includes(code);
   const off = kind==='p' ? V(0,.55,0) : low ? V(0,.55,1.0) : V(0,-.8,-.5);
   tag(code, pos.clone().add(off), {st:'#ffe2b0', z:'#5fd0ff', p:'#ff7ac2', n:'#777'}[kind]);
-  if(target) beam(pos, target, radius, group, alt);
+  if(target){ beam(pos, target, radius, group, alt); beams[beams.length-1].code = code; }
   if(target && kind==='z'){ const b = beams[beams.length-1]; b.q0 = b.o.quaternion.clone(); b.q1 = new THREE.Quaternion().setFromUnitVectors(V(0,-1,0), V(target.x*1.3, 4.9, -9.8).sub(pos).normalize()); }   // capetele pot ridica fasciculul deasupra scenei
 }
 /* grinda din față: ordinea din poze, stânga → dreapta */
@@ -835,6 +877,11 @@ const CEILX = {'0a Intro orchestră și band (3 min)':10,'Tranziție spre piesa 
 const SPEECH = {'Corul iese, Cristi vorbește':10,'Bun venit':10,'Mesaj':8,'Mulțumiri':40,'Apel la donații (QR pe ecran)':40,'Prezentare carte de meditații Advent':40,'Închiderea serii':0};  // spot de urmărire; valoarea = tavan
 const GOLD = new THREE.Color(C.aur[1]), FSC = new THREE.Color('#e8f0ff');
 const cur = {st:0,p:0,z:0,led:0,h:0,t:0,f:0,p2:0,a:1,tl:0,hz:0,sS:0,sD:0,one:0,pub:0, m:ones(), cp:new THREE.Color(), cp2:new THREE.Color(), cz:new THREE.Color()};
+/* soliști: zoom-uri FIXE pe pozițiile de pe scenă. Cine stă unde se reglează la probă: schimbi doar tabelul ăsta */
+const SOLOIST = {Ligia:'Z3', Cristi:'Z5', Emi:'Z6', Naomi:'Z7', Olivia:'Z8', 'Ștefan':'Z10', Abel:'Z10'};
+const SOLOZ = new Set(['Z3','Z5','Z6','Z7','Z8','Z10']), CHASEZ = ['Z1','Z2','Z3','Z4','Z5','Z6','Z7','Z8','Z9','Z10','Z11','Z12'];
+let solo = null, chase = false, chaseT = 0;                 // solo: zoom-urile de solist aprinse; chase: zoom-urile pe rând
+const zf = code => (solo && SOLOZ.has(code) && !solo.has(code) ? 0 : 1) * (chase ? .3+.7*Math.pow(Math.max(0,Math.cos(chaseT*2*Math.PI - CHASEZ.indexOf(code)*.9)),2) : 1);
 let fx = null, fxk = 1;                                     // efect pe dimmerul zoomurilor
 const FX = {resp:[.75,1.5,4200], val:[.83,1.06,2600], shim:[.85,1,260]};   // [min, max, perioadă ms]
 for(const [type,s] of Object.values(GROUPS)) if(type==='z') s.userData.a0 = s.angle;
@@ -863,6 +910,14 @@ const VID = {
   19:{v:'1j_z2HV54vw',start:7163,end:7350,src:'BBSO, evenimentul anual 2024'}
 };
 const snapState = s => ({st:s.st,p:s.p,z:s.z,led:s.led,h:s.h,t:s.t,f:s.f,p2:s.p2,a:s.a,tl:s.tl,hz:s.hz,sS:s.sS,sD:s.sD,one:s.one,pub:s.pub,m:{...s.m},cp:s.cp.clone(),cp2:s.cp2.clone(),cz:s.cz.clone()});
+const zg = g => { if(!solo && !chase) return 1; const L = lenses.filter(l=>l.group===g && l.code); return L.length ? L.reduce((a,l)=>a+zf(l.code),0)/L.length : 1; };
+let phones = false; const phoneL = [];
+{ const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.3,'rgba(255,240,210,.5)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0,0,32,32);
+  const mat = new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), color:'#ffd9a0', transparent:true, opacity:0, blending:THREE.AdditiveBlending, depthWrite:false}); let r = 7;
+  const rnd = () => (r = (r*16807)%2147483647)/2147483647;
+  for(let i=0;i<110;i++){ const k = Math.floor(rnd()*12), x = -8.4+rnd()*16.8; if(k>=7 && Math.abs(x)>6.6) continue;
+    const sp = new THREE.Sprite(mat.clone()); sp.position.set(x, -1+.63*(k+1)+1.15, 3+.9*k+.45); sp.scale.setScalar(.22); sp.userData.ph = rnd()*6.28; scene.add(sp); phoneL.push(sp); } }
 function apply(){
   const lv = {st:cur.st/100, p:cur.p/100, z:Math.min(1.05,cur.z/100*fxk), t:cur.t/100, f:cur.f};
   const cz = bumpK ? cur.cz.clone().lerp(WHITE,bumpK) : cur.cz;   // BUMP 1: statice și zoom alb la 100%
@@ -871,13 +926,14 @@ function apply(){
   const mix = sum ? cur.cp.clone().multiplyScalar(lv.p/sum).add(cur.cp2.clone().multiplyScalar(p2/sum)) : cur.cp;   // pe suprafețe, cele două culori se adună
   const col = (g,alt) => g==='st' ? STAT : g==='p' ? (alt===undefined ? mix : alt ? cur.cp2 : cur.cp) : g==='t' ? GOLD : g==='f' ? FSC : g==='b' ? cur.cp : cz;
   const on = (g,alt) => { const type = GROUPS[g][0]; if(type==='w') return sdv(g.slice(-1))*cur.m[g]; if(type==='b') return (lv.p>0||lv.st>0 ? Math.max(.12, lv.p*.4) : 0)*cur.m[g]; const m = bumpK && (type==='z'||type==='st') ? cur.m[g]+(1-cur.m[g])*bumpK : cur.m[g]; return (type!=='p' ? lv[type] : alt===undefined ? sum/2 : alt ? p2 : lv.p)*m; };
-  for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9*(type==='z' ? 1-.85*cur.tl : 1); if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
-  for(const b of beams){ const type = GROUPS[b.group][0], v = b.side ? Math.max(on(b.group,!!b.alt), sdv(b.side)) : on(b.group,!!b.alt); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.4+.3*cur.tl+.4*bumpK,t:.3,f:.2,w:.34,b:.3})[type]*(1+2.2*cur.hz); b.o.visible = showBeams && v>0; if(type==='z'){ b.o.scale.set(cur.a,1,cur.a); if(b.q0) b.o.quaternion.slerpQuaternions(b.q0,b.q1,cur.tl); } }
-  for(const l of lenses){ const type = GROUPS[l.group][0], v = l.side ? Math.max(on(l.group,!!l.alt), sdv(l.side)) : on(l.group,!!l.alt); l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*v); if(l.halo){ l.halo.material.color.copy(col(type,!!l.alt)).multiplyScalar(.9*v); l.halo.visible = v>.01; } }
+  for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9*(type==='z' ? (1-.85*cur.tl)*zg(g) : 1); if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
+  for(const b of beams){ const type = GROUPS[b.group][0], v = Math.max(on(b.group,!!b.alt)*(b.code ? zf(b.code) : 1), b.side ? sdv(b.side) : 0); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.4+.3*cur.tl+.4*bumpK,t:.3,f:.2,w:.34,b:.3})[type]*(1+2.2*cur.hz); b.o.visible = showBeams && v>0; if(type==='z'){ b.o.scale.set(cur.a,1,cur.a); if(b.q0) b.o.quaternion.slerpQuaternions(b.q0,b.q1,cur.tl); } }
+  for(const l of lenses){ const type = GROUPS[l.group][0], v = Math.max(on(l.group,!!l.alt)*(l.code ? zf(l.code) : 1), l.side ? sdv(l.side) : 0); l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*v); if(l.halo){ l.halo.material.color.copy(col(type,!!l.alt)).multiplyScalar(.9*v); l.halo.visible = v>.01; } }
   for(const b of pubB){ b.o.quaternion.slerpQuaternions(b.q0,b.q1,pubK); b.m.uniforms.c.value.copy(cur.cp); b.m.uniforms.a.value = cur.pub/100*2.4; b.o.visible = false; }   // fără haze: raza nu se vede, doar lumina pe public
   pubSpot.color.copy(cur.cp); pubSpot.intensity = cur.pub/100*22*pubK*pubK; pubSpot.target.position.set(0, 11-9.6*pubK, 11);
   for(const lm of pubL) lm.color.copy(cur.cp).multiplyScalar(cur.pub/60);
   ledMat.color.setScalar(cur.led/100*1.5);
+  for(const sp of phoneL) sp.material.opacity = phones ? .55+.35*Math.sin(performance.now()/900+sp.userData.ph) : 0;
   hemi.intensity = work ? 2.2 : .34 + cur.h*1.1 + cur.t*.009;
   hemi.color.set('#aab6e0').lerp(GOLD, Math.min(.75,cur.t/50));
   neonM.color.set('#4a423c').lerp(new THREE.Color('#fffaf0'), cur.h);
@@ -887,6 +943,8 @@ function goTo(levels, p, z, seconds, mask, house, ceil, fs, ext={}){
   from = snapState(cur);
   to = {st:levels[0], p:levels[1], z:levels[2], led:levels[3], h:house||0, t:ceil||0, f:fs||0, p2:ext.p2 ? ext.p2[1] : levels[1], a:ext.a||1, tl:ext.tl||0, hz:ext.hz||0, sS:ext.sd?.[0]||0, sD:ext.sd?.[1]||0, one:ext.one||0, pub:ext.pub||0, m:{...ones(),...mask}, cp:new THREE.Color(C[p][1]), cp2:new THREE.Color(C[ext.p2 ? ext.p2[0] : p][1]), cz:new THREE.Color(C[z][1])};
   fx = matchMedia('(prefers-reduced-motion:reduce)').matches ? null : FX[ext.fx]||null; fxk = 1;
+  solo = ext.solo ? new Set(ext.solo.map(n=>SOLOIST[n]).filter(Boolean)) : null; chase = ext.fx==='chase' && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  phones = !!ext.phones;
   alt = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : ext.alt||0; altSide = 0;
   if(ext.pub){ const still = !seconds || matchMedia('(prefers-reduced-motion:reduce)').matches; pubK = still ? 1 : 0; pubT0 = still ? 0 : performance.now(); } else pubT0 = 0;
   dur = matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : seconds*1000; t0 = performance.now();
@@ -911,7 +969,8 @@ function show(instant=false){
   who(mask);
   if(window.__ready){ const inIntro = cueMask===INTRO; if(inIntro && !wasIntro) setView('Intro'); else if(!inIntro && wasIntro && view==='Intro') setView('Public'); wasIntro = inIntro; }
   const key = manual ?? look;
-  const levels = manual!==null ? LOOK[manual] : (custom || LOOK[look]);
+  let levels = manual!==null ? LOOK[manual] : (custom || LOOK[look]);
+  if(manual===null && !custom && ext0?.solo && levels[2]<45 && look!=='0') levels = [levels[0], levels[1], 45, levels[3]];   // focus pe solist: zoom-ul lui se vede
   const p = colors?.p || p0, z = colors?.z || z0;
   const man = manual!==null, fs = !man && moment in SPEECH ? 1 : 0;
   let ceil = man ? CEIL[manual] : fs ? SPEECH[moment] : look!=='=' ? CEIL[look] : (ext.t ?? CEILX[moment] ?? 0);
@@ -1121,6 +1180,7 @@ function loop(now){
   if(pubT0){ const k = Math.min(1,(now-pubT0)/6000); pubK = k*k*(3-2*k); if(k>=1) pubT0 = 0; apply(); }
   if(alt){ const side = Math.floor((now-t0)/alt)%2; if(side!==altSide){ altSide = side; apply(); } }
   if(fx){ fxk = fx[0]+(fx[1]-fx[0])*(.5-.5*Math.cos(now/fx[2]*2*Math.PI)); apply(); }
+  if(chase){ chaseT = now/1800; apply(); } else if(phones) apply();
   controls.update();
   if(dirty){ dirty=false; renderer.render(scene,camera); }
 }

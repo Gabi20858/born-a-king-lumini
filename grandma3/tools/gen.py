@@ -25,7 +25,7 @@ for c in cues:
     cl='{'+','.join(f'{{{PRE[k]},"{"+".join(fs)}"}}' for k,fs in sorted(col.items()))+'}'
     extra=[]
     if c['alt']: extra.append('flash S/D pe butoane')
-    if c['fx']: extra.append('efect '+{'resp':'respirație','val':'val','shim':'shimmer'}[c['fx']])
+    if c['fx']: extra.append('efect '+{'resp':'respirație','val':'val','shim':'shimmer','chase':'chase pe zoom'}[c['fx']])
     if c['fs']: extra.append('spot urmărire')
     if c['pub']: extra.append('P1–P7 spre public')
     lab=f"{c['num']} {c['name']}"+(f" [{', '.join(extra)}]" if extra else '')
