@@ -54,7 +54,7 @@ Porniți pluginul. La final scrie `BornAKing: gata. Erori: N`. Dacă N nu e 0, C
 
 ## Patch-ul sălii (schema „Poli” + poze, 9 dec) + PAR-urile noastre
 
-57 de corpuri ale sălii + cele 16 PAR-uri ale noastre, doar pe scenă (6 în spatele corului, 3 în spatele orchestrei și trupei, 4 în cușca tobei, 3 în spatele ecranului LED).
+57 de corpuri ale sălii + cele 16 PAR-uri ale noastre, doar pe scenă (6 pe podea în spatele orchestrei și trupei, 4 în cușca tobei, 6 de rezervă).
 Fiecare nume din schiță (ST1, Z3, P1…) e legat în plugin de unul sau mai multe corpuri reale, prin tabelul `ID`.
 Adresele sălii sunt din schema ei (univers.adresă). Moduri: FOS 600 Hex și ADJ Focus Spot Three Z pe 18 canale, ArtFox BeamWash19E pe 20 de canale (după pasul adreselor din schemă: de verificat), halogenele pe 1 canal. PAR-urile noastre: adresa și modul se stabilesc la sală, pe un univers liber.
 
@@ -117,22 +117,22 @@ Adresele sălii sunt din schema ei (univers.adresă). Moduri: FOS 600 Hex și AD
 | 522 | T2 | FOS 600 Hex (mobil) | 18 | 2.385 | balcon spate, stânga | tavanul sălii, auriu (în intro: pereții laterali) |
 | 523 | T4 | FOS 600 Hex (mobil) | 18 | 2.403 | balcon spate, dreapta | tavanul sălii, auriu (în intro: pereții laterali) |
 | 524 | T5 | FOS 600 Hex (mobil) | 18 | 2.421 | balcon spate, dreapta | tavanul sălii, auriu (în intro: pereții laterali) |
-| 601 | R1 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
-| 602 | R2 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
-| 603 | R3 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
-| 604 | R4 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
-| 605 | R5 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
-| 606 | R6 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele corului | contra-lumină colorată pe cor |
 | 611 | F1 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
 | 612 | F2 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
-| 613 | F5 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
-| 621 | B1 | PAR-ul nostru | ? | de stabilit | în spatele ecranului LED | contur, ca scena să nu fie neagră |
-| 622 | B2 | PAR-ul nostru | ? | de stabilit | în spatele ecranului LED | contur, ca scena să nu fie neagră |
-| 623 | B3 | PAR-ul nostru | ? | de stabilit | în spatele ecranului LED | contur, ca scena să nu fie neagră |
-| 631 | Tobe1 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
-| 632 | Tobe2 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
-| 633 | Tobe3 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
-| 634 | Tobe4 | PAR-ul nostru | ? | de stabilit | în cușca tobei | culoare pe baterie (merge cu F3/F4, la intensitate redusă ca să nu orbească bateristul) |
+| 613 | F3 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
+| 614 | F4 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
+| 615 | F5 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
+| 616 | F6 | PAR-ul nostru | ? | de stabilit | pe podea, în spatele orchestrei și trupei | culoare pe orchestră și trupă |
+| 631 | Tobe1 | PAR-ul nostru | ? | de stabilit | în cușca tobei | merg cu F3/F4; intensitate redusă |
+| 632 | Tobe2 | PAR-ul nostru | ? | de stabilit | în cușca tobei | merg cu F3/F4; intensitate redusă |
+| 633 | Tobe3 | PAR-ul nostru | ? | de stabilit | în cușca tobei | merg cu F3/F4; intensitate redusă |
+| 634 | Tobe4 | PAR-ul nostru | ? | de stabilit | în cușca tobei | merg cu F3/F4; intensitate redusă |
+| 641 | Rezervă1 | PAR-ul nostru | ? | — | — | rezervă |
+| 642 | Rezervă2 | PAR-ul nostru | ? | — | — | rezervă |
+| 643 | Rezervă3 | PAR-ul nostru | ? | — | — | rezervă |
+| 644 | Rezervă4 | PAR-ul nostru | ? | — | — | rezervă |
+| 645 | Rezervă5 | PAR-ul nostru | ? | — | — | rezervă |
+| 646 | Rezervă6 | PAR-ul nostru | ? | — | — | rezervă |
 
 Nu sunt în schema sălii: cele 10 proiectoare clasice din turnurile laterale (din poze). Dacă sunt pe dimmere, se adaugă la ST3/ST4 ca lumină laterală pe soliști.
 Halogenele (ST și PC-urile de 1 kW din T) nu fac culoare: pluginul le dă doar intensitate. T = cele 2 capete mobile din balcon pe fiecare parte (cu culoare) + PC-urile de 1 kW de pe bare. W (pereții laterali) nu mai există.

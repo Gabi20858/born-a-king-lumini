@@ -138,9 +138,9 @@ body.novid #ytgo{display:none}
       <tr><td>P3–P5</td><td>Par spate cor (contur pe capete), culoarea 1</td></tr>
       <tr><td>P6 P7</td><td>Par spate trupă, culoarea 1</td></tr>
       <tr><td>P1–P7 în intro</td><td>La cinele (cue 4a) coboară cu lumina spre public. Merge doar dacă se pot înclina din consolă (capete mobile), de confirmat cu tehnicianul</td></tr>
-      <tr><td>R1–R6</td><td>Corpuri montabile în spatele corului, jos, în sus. Număr și tip necunoscute (aici 6). Aceeași culoare și același nivel ca P3–P5</td></tr>
+      
       <tr><td>F1–F6</td><td>PAR-uri pe podea în spatele orchestrei (F1–F3) și trupei (F4–F6), în sus spre fundal. Culoarea parurilor; când corul nu e pe scenă merg la nivelul parurilor, cu cor la jumătate</td></tr>
-      <tr><td>B1–B3</td><td>PAR-uri în spatele ecranelor LED, dau contur ca să nu fie negru complet în jurul ecranelor. Culoarea parurilor, minim ~12% cât timp e lumină pe scenă</td></tr>
+      
       
       <tr><td>T1–T2, T4–T5</td><td>Capete mobile în balconul din spate, 2 pe fiecare parte (T1–T2 stânga, T4–T5 dreapta). În intro luminează pereții laterali: S = T stânga + Z1–Z3, D = T dreapta + Z10–Z12. În rest: tavan, auriu</td></tr>
       <tr><td>FS-S FS-D</td><td>Spoturi de urmărire 1200 MSD/MSR, manuale. În plan e folosit cel din dreapta, la momentele vorbite</td></tr>
@@ -884,24 +884,15 @@ const GROUPS = {
   stO:['st',spot([-5.6,8.15,6],[-4.5,.8,-4],.2),2.6], stS:['st',spot([0,8.15,6],[0,1,-1.4],.37),2.6], stB:['st',spot([5.8,8.15,6],[4.7,.8,-4.2],.2),2.6],
   zL:['z',spot([-2.8,8.15,6],[-2.6,1,-1.3],.22),2.4], zR:['z',spot([2.8,8.15,6],[2.6,1,-1.3],.22),2.4], zC:['z',spot([0,8.15,6],[0,1.7,-7.6],.24),3],
   zS:['z',spot([-8,8.15,6],[-5.2,.7,-4.2],.15),3], zB:['z',spot([8,8.15,6],[5.4,.7,-4.8],.15),3],
-  rS:['p',spot([-2,.2,-9.35],[-2,2.7,-8.4],.85),2.2], rD:['p',spot([2,.2,-9.35],[2,2.7,-8.4],.85),2.2],
+  rS:['p',spot([-2,.2,-9.35],[-2,2.7,-8.4],.85),0], rD:['p',spot([2,.2,-9.35],[2,2.7,-8.4],.85),0],   // R scoase
   fL:['p',spot([-5.2,.2,-6.7],[-5.6,5,-9.5],.6),2.6], fR:['p',spot([5.2,.2,-6.7],[5.6,5,-9.5],.6),2.6],
-  bk:['b',spot([0,1.2,-9.8],[0,5.2,-10.04],1.25),6],
+  bk:['b',spot([0,1.2,-9.8],[0,5.2,-10.04],1.25),0],   // B scoase
   wwS:['p',spot([-9.3,6.55,9.8],[-3,1.2,-3],.3),0], wwD:['p',spot([9.3,6.55,9.8],[3,1.2,-3],.3),0],   // W scoase: nu mai sunt corpuri
   pO:['p',spot([-4.6,6.7,-9.4],[-4.6,0,-5.2],.38),5], pC:['p',spot([0,7.4,-9.4],[0,1,-7.4],.66),4], pB:['p',spot([4.8,6.7,-9.4],[4.9,0,-5.6],.38),5]
 };
 
-/* corpuri în spatele corului: număr și tip necunoscute, desenate 6; merg la grup cu P3–P5 */
-[-3.2,-1.9,-.65,.65,1.9,3.2].forEach((x,i)=>{ const g = x<0 ? 'rS' : 'rD', alt = i%2===1;
-  flat(new THREE.BoxGeometry(.34,.07,.26),bodyDark, x,.04,-9.28);
-  const h = new THREE.Group(); h.position.set(x,.22,-9.28); scene.add(h); h.lookAt(x,2.7,-8.45);
-  const b = flat(new THREE.CylinderGeometry(.13,.11,.22,16),bodyDark,0,0,0,h); b.rotation.x = Math.PI/2;
-  const lm = new THREE.MeshBasicMaterial({color:'#000'}); put(new THREE.CircleGeometry(.11,18), lm, 0,0,.12, h); lenses.push({lm,group:g,alt});
-  beam(h.position.clone(), V(x,3.1,-8.3), .5, g, alt);
-});
-tag('R1–R6', V(4.35,.75,-9.2), '#ff7ac2');
 
-/* PAR-uri fixe noi (13 din cele 16): F1–F6 pe podea în spatele orchestrei și trupei, B1–B3 în spatele ecranelor LED (contur), W1–W4 pe pereții sălii */
+/* PAR-urile noastre: F1–F6 pe podea în spatele orchestrei și trupei (+ 4 în cușca tobei, cu F3/F4) */
 function floorPar(x,y,z,tx,ty,tz,g,r,alt){
   flat(new THREE.BoxGeometry(.34,.07,.26),bodyDark, x,y-.18,z);
   const h = new THREE.Group(); h.position.set(x,y,z); scene.add(h); h.lookAt(tx,ty,tz);
@@ -911,8 +902,6 @@ function floorPar(x,y,z,tx,ty,tz,g,r,alt){
 }
 [-6.3,-5.2,-4.1,4.1,5.2,6.3].forEach((x,i)=>floorPar(x,.22,-6.7, x*1.08,4.6,-9.5, x<0?'fL':'fR', .75, i%2===1));
 tag('F1–F3', V(-5.2,.75,-6.5), '#ff7ac2'); tag('F4–F6', V(5.2,.75,-6.5), '#ff7ac2');
-[-4.6,0,4.6].forEach(x=>floorPar(x,1.3,-9.8, x*1.25,6.4,-10.03,'bk',.9));   // pe o cutie / stativ scund, între ecrane și fundal
-tag('B1–B3 (spate LED)', V(0,6.35,-9.9), '#ff7ac2');
 
 
 /* T: capete mobile în balconul din spate, 2 pe fiecare parte (T1–T2 stânga, T4–T5 dreapta): tavan, iar în intro pereții laterali; și spoturi de urmărire */
@@ -1079,8 +1068,8 @@ function show(instant=false){
     `${moment}${time?' · '+time:''}${look==='='?'':' · look '+look}`;
   $('cueNote').textContent = manual!==null ? '' : [look==='=' ? (fade ? `fade ${String(fade).replace('.',',')}s` : 'snap') : fade ? `fade ${String(fade).replace('.',',')}s` : 'snap', note, songMask===NC ? 'fără cor pe scenă' : ''].filter(Boolean).join(' · ');
   const sw_ = (c,txt) => `<span><i style="background:${c}"></i>${txt}</span>`;
-  if(ext.X){ const X = ext.X, G = [['Statice','ST'],['Zoom soliști','ZS'],['Z1/Z12','ZE'],['P1–P7','P'],['F1–F6','F'],['W1–W4','W'],['B1–B3','B'],['Tavan T','T']];
-    $('levels').innerHTML = G.map(([n,k]) => { const L = XA[k], vals = L.map(c=>X[c]); const on = vals.filter(v=>v[0]>0); if(!on.length) return sw_('#333',`${n} 0%`); const t = [...new Map(on.map(v=>[v[1]+v[0],v])).values()].map(v=>`${C[v[1]] ? C[v[1]][0] : ''} ${v[0]}%`).join(' / '); return sw_(C[on[0][1]]?C[on[0][1]][1]:'#ffe4c4', `${n}${on.length<L.length ? ' ('+L.filter(c=>X[c][0]>0).join(', ')+')' : ''}: ${t}`); }).join('') + sw_('#10523a','Cor (Z2, Z4, Z9, Z11, R1–R6) 0%'); } else
+  if(ext.X){ const X = ext.X, G = [['Statice','ST'],['Zoom soliști','ZS'],['Z1/Z12','ZE'],['P1–P7','P'],['F1–F6','F'],['Tavan T','T']];
+    $('levels').innerHTML = G.map(([n,k]) => { const L = XA[k], vals = L.map(c=>X[c]); const on = vals.filter(v=>v[0]>0); if(!on.length) return sw_('#333',`${n} 0%`); const t = [...new Map(on.map(v=>[v[1]+v[0],v])).values()].map(v=>`${C[v[1]] ? C[v[1]][0] : ''} ${v[0]}%`).join(' / '); return sw_(C[on[0][1]]?C[on[0][1]][1]:'#ffe4c4', `${n}${on.length<L.length ? ' ('+L.filter(c=>X[c][0]>0).join(', ')+')' : ''}: ${t}`); }).join('') + sw_('#10523a','Cor (Z2, Z4, Z9, Z11) 0%'); } else
   $('levels').innerHTML = (ext.pub ? `<span><i style="background:${C[p][1]}"></i>P1–P7 de sus în jos spre public, ${ext.pub}%</span>` : '') + sw_('#ffe4c4',`Statice ${levels[0]}%`) + sw_(C[p][1],`Paruri ${ext.p2?'impare ':''}${C[p][0]} ${levels[1]}%`) + (ext.p2 ? sw_(C[ext.p2[0]][1],`Paruri pare ${C[ext.p2[0]][0]} ${ext.p2[1]}%`) : '') + sw_(C[z][1],`Zoom ${C[z][0]} ${levels[2]}%`) + (ext.sd ? sw_(C[z][1],`S și D (T1–T3 + Z1–Z3 / T4–T6 + Z10–Z12, pe pereți) ${ext.sd[0]}%${ext.alt?' alternativ':''}`) : '') + sw_('#10523a',`Ecrane (alt operator) ${levels[3]}%`) + sw_(C.aur[1],`Tavan (T) ${ceil}%`) + (fs ? sw_('#e8f0ff','Spot de urmărire pe vorbitor (dreapta); statice pe el ~40%') : '');
   [...$('cues').children].forEach((b,i)=>b.classList.toggle('on', manual===null && i===idx));
   [...$('looks').children].forEach(b=>b.classList.toggle('on', b.textContent===key));
