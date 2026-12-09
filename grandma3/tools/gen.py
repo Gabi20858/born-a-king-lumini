@@ -33,8 +33,9 @@ for c in cues:
     if c['fx']: extra.append('efect '+{'resp':'respirație','val':'val','shim':'shimmer','chase':'chase pe zoom'}[c['fx']])
     if c['fs']: extra.append('spot urmărire')
     if c['pub']: extra.append('P1–P7 spre public')
+    if c.get('pmove'): extra.append({'up':'P1-P7 spre tavan','hall':'P1-P7 sus in sala','fan':'P1-P7 evantai pe pereti'}[c['pmove']])
     lab=f"{c['num']} {c['name']}"+(f" [{', '.join(extra)}]" if extra else '')
-    L.append(f'  {{"{cnum(c["num"])}","{q(lab)}",{c["fade"]},{lv},{cl}}},')
+    L.append(f'  {{"{cnum(c["num"])}","{q(lab)}",{c["fade"]},{lv},{cl},"{c.get("pmove","")}"}},')
 idtab=',\n'.join(f'  {k}={v}' for k,v in ID.items())
 lua=f'''-- Born a King · Aula Magna, 10 decembrie 2026 · plugin grandMA3
 -- Generat din schița 3D (https://gabi20858.github.io/born-a-king-lumini/). Nu edita cue-urile de mână aici: regenerează din schiță.
@@ -44,6 +45,10 @@ lua=f'''-- Born a King · Aula Magna, 10 decembrie 2026 · plugin grandMA3
 -- și preseturile de culoare 4.1 auriu, 4.2 verde regal, 4.3 albastru închis, 4.4 roșu, 4.5 alb, 4.6 mov.
 
 local SEQ = 101
+-- P1–P7 sunt capete mobile. Pune USE_POS = true după ce faci preseturile de poziție:
+-- 2.1 baza (pe scenă), 2.2 spre tavan, 2.3 sus în sală (peste capete!), 2.4 evantai pe pereții laterali
+local USE_POS = false
+local POS = {{[""]=1, up=2, hall=3, fan=4}}
 local ID = {{
 {idtab}
 }}
@@ -90,10 +95,11 @@ return function()
     run(string.format('Store Group %d "%s" /Overwrite', g[1], g[2]))
   end
   for i, c in ipairs(CUES) do
-    local num, name, fade, levels, colors = c[1], c[2], c[3], c[4], c[5]
+    local num, name, fade, levels, colors, pm = c[1], c[2], c[3], c[4], c[5], c[6] or ""
     run("ClearAll")
     for _, l in ipairs(levels) do run(sel(l[2]) .. " At " .. l[1]) end
     for _, k in ipairs(colors) do run(sel(k[2]) .. " At Preset 4." .. k[1]) end
+    if USE_POS then run(sel("P1+P2+P3+P4+P5+P6+P7") .. " At Preset 2." .. POS[pm]) end
     run(string.format("Store Sequence %d Cue %s /Overwrite", SEQ, num),
         string.format("Store Cue %s Sequence %d /Overwrite", num, SEQ))
     run(string.format('Label Sequence %d Cue %s "%s"', SEQ, num, name),
