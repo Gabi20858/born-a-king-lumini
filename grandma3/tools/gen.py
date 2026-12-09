@@ -1,16 +1,18 @@
 import json, re
 cues=json.load(open('/tmp/ma/cues.json'))
-# sala reală (schema Poli + poze): fiecare nume din schiță -> unul sau mai multe corpuri reale (FID)
+# sala reală (schema Poli + poze) + cele 16 PAR-uri ale noastre pe scenă: fiecare nume din schiță -> corpuri reale (FID)
+# FOS de pe barele 1–4: 301–315, ADJ Focus Spot: 321–326, PAR-urile noastre: R 601–606, F 611–616, B 621–623, rezervă 624
 ID={'ST1':[101,102],'ST2':[103,104],'ST3':[111,112],'ST4':[113,114],'ST5':[105,106],'ST6':[107,108],
-    'Z1':[221],'Z12':[222],'P7':[],'R6':[],'B1':[511],'B2':[512,513],'B3':[514],
+    'Z1':[221],'Z12':[222],
+    'P1':[301,302,303,304],'P2':[305,306,321,322],'P3':[307,323],'P4':[308,324],'P5':[309,325,326],'P6':[310,311],'P7':[312,313,314,315],
     'T1':[405],'T2':[401,402],'T3':[406],'T4':[407],'T5':[403,404],'T6':[408]}
 for i in range(10): ID[f'Z{i+2}']=[201+i]
-for i in range(6): ID[f'P{i+1}']=[301+i]
-for i in range(5): ID[f'R{i+1}']=[311+i]
-for i in range(6): ID[f'F{i+1}']=[501+i]
+for i in range(6): ID[f'R{i+1}']=[601+i]
+for i in range(6): ID[f'F{i+1}']=[611+i]
+for i in range(3): ID[f'B{i+1}']=[621+i]
 for i in range(4): ID[f'W{i+1}']=[521+i]
 HALO=lambda f: f.startswith('ST') or f.startswith('T')   # halogen: doar dimmer, fără culoare
-MOVERS='+'.join([f'Z{i}' for i in range(1,13)]+[f'P{i}' for i in range(1,7)]+[f'R{i}' for i in range(1,7)]+[f'F{i}' for i in range(1,7)]+['B1','B2','B3','W1','W2','W3','W4'])
+MOVERS='+'.join([f'Z{i}' for i in range(1,13)]+[f'P{i}' for i in range(1,8)]+['W1','W2','W3','W4'])
 PRE={'aur':1,'verde':2,'albI':3,'rosu':4,'alb':5,'mov':6}
 SUB={c:f'.{i+1:02d}' for i,c in enumerate('abcdefghijklmnopqrstuvwxyz')}
 def cnum(n):
@@ -48,11 +50,11 @@ lua=f'''-- Born a King · Aula Magna, 10 decembrie 2026 · plugin grandMA3
 
 local SEQ = 101
 -- Corpurile mobile au nevoie de poziții. Pune USE_POS = true după ce faci preseturile de poziție:
--- 2.1 baza: fiecare corp mobil pe locul lui (zoom-urile pe soliști, R pe cor, F pe trupă, W pe pereți)
--- 2.2 P1–P6 spre tavan, 2.3 P1–P6 sus în sală (peste capete!), 2.4 P1–P6 evantai pe pereții laterali
+-- 2.1 baza: fiecare corp mobil pe locul lui (zoom-urile pe soliști, P pe scenă, W pe pereții sălii)
+-- 2.2 P spre tavan, 2.3 P sus în sală (peste capete!), 2.4 P evantai pe pereții laterali
 local USE_POS = false
 local POS = {{[""]=1, up=2, hall=3, fan=4}}
--- toate corpurile mobile (FOS 600 Hex, ArtFox BeamWash19E, ADJ Focus Spot Three Z); preset 2.1 = focusul de bază al fiecăruia
+-- corpurile mobile ale sălii (FOS 600 Hex, ArtFox BeamWash19E, ADJ Focus Spot Three Z); preset 2.1 = focusul de bază al fiecăruia
 local MOVERS = "{MOVERS}"
 local ID = {{
 {idtab}
@@ -108,7 +110,7 @@ return function()
     for _, k in ipairs(colors) do at(k[2], "Preset 4." .. k[1]) end
     if USE_POS then
       if i == 1 then at(MOVERS, "Preset 2.1") end
-      at("P1+P2+P3+P4+P5+P6", "Preset 2." .. POS[pm])
+      at("P1+P2+P3+P4+P5+P6+P7", "Preset 2." .. POS[pm])
     end
     run(string.format("Store Sequence %d Cue %s /Overwrite", SEQ, num),
         string.format("Store Cue %s Sequence %d /Overwrite", num, SEQ))

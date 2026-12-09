@@ -7,12 +7,12 @@
 
 local SEQ = 101
 -- Corpurile mobile au nevoie de poziții. Pune USE_POS = true după ce faci preseturile de poziție:
--- 2.1 baza: fiecare corp mobil pe locul lui (zoom-urile pe soliști, R pe cor, F pe trupă, W pe pereți)
--- 2.2 P1–P6 spre tavan, 2.3 P1–P6 sus în sală (peste capete!), 2.4 P1–P6 evantai pe pereții laterali
+-- 2.1 baza: fiecare corp mobil pe locul lui (zoom-urile pe soliști, P pe scenă, W pe pereții sălii)
+-- 2.2 P spre tavan, 2.3 P sus în sală (peste capete!), 2.4 P evantai pe pereții laterali
 local USE_POS = false
 local POS = {[""]=1, up=2, hall=3, fan=4}
--- toate corpurile mobile (FOS 600 Hex, ArtFox BeamWash19E, ADJ Focus Spot Three Z); preset 2.1 = focusul de bază al fiecăruia
-local MOVERS = "Z1+Z2+Z3+Z4+Z5+Z6+Z7+Z8+Z9+Z10+Z11+Z12+P1+P2+P3+P4+P5+P6+R1+R2+R3+R4+R5+R6+F1+F2+F3+F4+F5+F6+B1+B2+B3+W1+W2+W3+W4"
+-- corpurile mobile ale sălii (FOS 600 Hex, ArtFox BeamWash19E, ADJ Focus Spot Three Z); preset 2.1 = focusul de bază al fiecăruia
+local MOVERS = "Z1+Z2+Z3+Z4+Z5+Z6+Z7+Z8+Z9+Z10+Z11+Z12+P1+P2+P3+P4+P5+P6+P7+W1+W2+W3+W4"
 local ID = {
   ST1={101,102},
   ST2={103,104},
@@ -22,11 +22,13 @@ local ID = {
   ST6={107,108},
   Z1={221},
   Z12={222},
-  P7={},
-  R6={},
-  B1={511},
-  B2={512,513},
-  B3={514},
+  P1={301,302,303,304},
+  P2={305,306,321,322},
+  P3={307,323},
+  P4={308,324},
+  P5={309,325,326},
+  P6={310,311},
+  P7={312,313,314,315},
   T1={405},
   T2={401,402},
   T3={406},
@@ -43,23 +45,21 @@ local ID = {
   Z9={208},
   Z10={209},
   Z11={210},
-  P1={301},
-  P2={302},
-  P3={303},
-  P4={304},
-  P5={305},
-  P6={306},
-  R1={311},
-  R2={312},
-  R3={313},
-  R4={314},
-  R5={315},
-  F1={501},
-  F2={502},
-  F3={503},
-  F4={504},
-  F5={505},
-  F6={506},
+  R1={601},
+  R2={602},
+  R3={603},
+  R4={604},
+  R5={605},
+  R6={606},
+  F1={611},
+  F2={612},
+  F3={613},
+  F4={614},
+  F5={615},
+  F6={616},
+  B1={621},
+  B2={622},
+  B3={623},
   W1={521},
   W2={522},
   W3={523},
@@ -310,7 +310,7 @@ return function()
     for _, k in ipairs(colors) do at(k[2], "Preset 4." .. k[1]) end
     if USE_POS then
       if i == 1 then at(MOVERS, "Preset 2.1") end
-      at("P1+P2+P3+P4+P5+P6", "Preset 2." .. POS[pm])
+      at("P1+P2+P3+P4+P5+P6+P7", "Preset 2." .. POS[pm])
     end
     run(string.format("Store Sequence %d Cue %s /Overwrite", SEQ, num),
         string.format("Store Cue %s Sequence %d /Overwrite", num, SEQ))
