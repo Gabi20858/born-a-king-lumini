@@ -23,6 +23,7 @@ window.__exp = () => {
       else if(ty==='b'){ v = (lv.p>0||lv.st>0 ? Math.max(.12, lv.p*.4) : 0)*m[g]; col = ck(T.cp); }
       else if(ty==='t'){ v = lv.t*m[g]; col = 'aur'; }
       if(ty==='z' && solo && SOLOZ.has(n) && !solo.has(n)) v = 0;
+      if(ty==='st') v *= stf(n);
       if(side==='1') v = Math.max(v, T.one/100);
       if((side==='S'||side==='D') && steady){ const f = (side==='S'?T.sS:T.sD)/100; if(f>v){ v = f; if(ty==='t') col = ck(T.cz); } }
       fix[n] = [Math.round(Math.min(1,v)*100), col];

@@ -294,7 +294,7 @@ const SONGS = [
   ['Intro 11: cascada de tobe (4 măsuri)','','=',0,'flash S și D (T1–T6 + zoom-uri laterale) 100% accelerate pe tobe; zoom alb 100%',{p:'aur',z:'alb'},[90, 95, 100, 0],INTRO,0,{at:150.3,hz:1,tl:.2,t:60,sd:[100,100],alt:429,sub:'p'}],
   ['Intro 11b: subito, pauză de 0,9 s','','=',0,'snap: paruri albastru închis 8%; fețe 8%; restul 0',{p:'albI',z:'alb'},[8, 8, 0, 0],INTRO,0,{at:158.1,hz:1,tl:.3,sub:'q'}],
   ['Intro 12: ultima lovitură, tutti','','=',0,'TOTUL 100% alb; T1–T6 auriu 100%; snap exact pe lovitură',{p:'alb',z:'alb'},[100, 100, 100, 0],INTRO,0,{at:159.1,hz:1,tl:0,t:100,sd:[100,100],sub:'r'}],
-  ['Intro 13: stingerea acordului final','','=',4.5,'zoom și pereți la 0; paruri auriu →25%; tavan →20%; fețe →30%',{p:'aur',z:'alb'},[30, 25, 0, 0],INTRO,0,{at:162.6,hz:1,tl:0,t:20,sub:'s'}],
+  ['Intro 13: stingerea acordului final','','=',1.8,'stingere scurtă, aterizează la sfârșitul track-ului; zoom și pereți la 0; paruri auriu →25%; tavan →20%; fețe →30%',{p:'aur',z:'alb'},[30, 25, 0, 0],INTRO,0,{at:162.6,hz:1,tl:0,t:20,sub:'s'}],
   ['Intro 14: tranziție spre video „Born a King”','','=',2,'Look A: semi-întuneric cald pe ST3/ST4',{p:'aur',z:'aur'},[18, 0, 0, 6],{zC:0, pC:0, stO:0, stB:0},0,{at:164.4,hz:1,tl:0,sub:'t'}]]],
  ['0b. Video „Born a King”','verde','aur',[
   ['Video „Born a King”, intră vocaliștii','','=',2,'look A pe lumini; ecranul rulează videoul',null,[18,0,0,70]]]],
@@ -894,7 +894,9 @@ const cur = {st:0,p:0,z:0,led:0,h:0,t:0,f:0,p2:0,a:1,tl:0,hz:0,sS:0,sD:0,one:0,p
 const SOLOIST = {Ligia:'Z3', Cristi:'Z5', Emi:'Z6', Naomi:'Z7', Olivia:'Z8', 'Ștefan':'Z10', Abel:'Z10'};
 const SOLOZ = new Set(['Z3','Z5','Z6','Z7','Z8','Z10']), CHASEZ = ['Z1','Z2','Z3','Z4','Z5','Z6','Z7','Z8','Z9','Z10','Z11','Z12'];
 let solo = null, chase = false, chaseT = 0;                 // solo: zoom-urile de solist aprinse; chase: zoom-urile pe rând
-const zf = code => (solo && SOLOZ.has(code) && !solo.has(code) ? 0 : 1) * (chase ? .3+.7*Math.pow(Math.max(0,Math.cos(chaseT*2*Math.PI - CHASEZ.indexOf(code)*.9)),2) : 1);
+const LEFTZ = new Set(['Z3','Z5','Z6']);
+const stf = code => !solo || (code!=='ST3' && code!=='ST4') ? 1 : ([...solo].some(z => LEFTZ.has(z)===(code==='ST3')) ? 1 : 0);   // la focus: doar staticul din partea solistului
+const zf = code => stf(code) * (solo && SOLOZ.has(code) && !solo.has(code) ? 0 : 1) * (chase && CHASEZ.includes(code) ? .3+.7*Math.pow(Math.max(0,Math.cos(chaseT*2*Math.PI - CHASEZ.indexOf(code)*.9)),2) : 1);
 let fx = null, fxk = 1;                                     // efect pe dimmerul zoomurilor
 const FX = {resp:[.75,1.5,4200], val:[.83,1.06,2600], shim:[.85,1,260]};   // [min, max, perioadă ms]
 for(const [type,s] of Object.values(GROUPS)) if(type==='z') s.userData.a0 = s.angle;
@@ -939,7 +941,7 @@ function apply(){
   const mix = sum ? cur.cp.clone().multiplyScalar(lv.p/sum).add(cur.cp2.clone().multiplyScalar(p2/sum)) : cur.cp;   // pe suprafețe, cele două culori se adună
   const col = (g,alt) => g==='st' ? STAT : g==='p' ? (alt===undefined ? mix : alt ? cur.cp2 : cur.cp) : g==='t' ? GOLD : g==='f' ? FSC : g==='b' ? cur.cp : cz;
   const on = (g,alt) => { const type = GROUPS[g][0]; if(type==='w') return sdv(g.slice(-1))*cur.m[g]; if(type==='b') return (lv.p>0||lv.st>0 ? Math.max(.12, lv.p*.4) : 0)*cur.m[g]; const m = bumpK && (type==='z'||type==='st') ? cur.m[g]+(1-cur.m[g])*bumpK : cur.m[g]; return (type!=='p' ? lv[type] : alt===undefined ? sum/2 : alt ? p2 : lv.p)*m; };
-  for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9*(type==='z' ? (1-.85*cur.tl)*zg(g) : 1); if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
+  for(const [g,[type,s,base]] of Object.entries(GROUPS)){ s.color.copy(col(type)); s.intensity = base*on(g)*1.9*(type==='z' ? (1-.85*cur.tl)*zg(g) : type==='st' ? zg(g) : 1); if(type==='z') s.angle = Math.min(1.2, s.userData.a0*cur.a); }
   for(const b of beams){ const type = GROUPS[b.group][0], v = Math.max(on(b.group,!!b.alt)*(b.code ? zf(b.code) : 1), b.side ? sdv(b.side) : 0); b.m.uniforms.c.value.copy(col(type,!!b.alt)); b.m.uniforms.a.value = v*({st:.07,p:.34,z:.4+.3*cur.tl+.4*bumpK,t:.3,f:.2,w:.34,b:.3})[type]*(1+2.2*cur.hz); b.o.visible = showBeams && v>0; if(type==='z'){ b.o.scale.set(cur.a,1,cur.a); if(b.q0) b.o.quaternion.slerpQuaternions(b.q0,b.q1,cur.tl); } }
   for(const l of lenses){ const type = GROUPS[l.group][0], v = Math.max(on(l.group,!!l.alt)*(l.code ? zf(l.code) : 1), l.side ? sdv(l.side) : 0); l.lm.color.copy(col(type,!!l.alt)).multiplyScalar(.08+.92*v); if(l.halo){ l.halo.material.color.copy(col(type,!!l.alt)).multiplyScalar(.9*v); l.halo.visible = v>.01; } }
   for(const b of pubB){ b.o.quaternion.slerpQuaternions(b.q0,b.q1,pubK); b.m.uniforms.c.value.copy(cur.cp); b.m.uniforms.a.value = cur.pub/100*2.4; b.o.visible = false; }   // fără haze: raza nu se vede, doar lumina pe public
