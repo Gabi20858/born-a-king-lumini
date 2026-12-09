@@ -141,7 +141,7 @@ body.novid #ytgo{display:none}
       <tr><td>R1–R6</td><td>Corpuri montabile în spatele corului, jos, în sus. Număr și tip necunoscute (aici 6). Aceeași culoare și același nivel ca P3–P5</td></tr>
       <tr><td>F1–F6</td><td>PAR-uri pe podea în spatele orchestrei (F1–F3) și trupei (F4–F6), în sus spre fundal. Culoarea parurilor; când corul nu e pe scenă merg la nivelul parurilor, cu cor la jumătate</td></tr>
       <tr><td>B1–B3</td><td>PAR-uri în spatele ecranelor LED, dau contur ca să nu fie negru complet în jurul ecranelor. Culoarea parurilor, minim ~12% cât timp e lumină pe scenă</td></tr>
-      <tr><td>W1–W4</td><td>Capete mobile (FOS 600 Hex) în balconul din spate (W1–W2 stânga, W3–W4 dreapta), spre pereții și tavanul sălii. Culoarea parurilor, ~60% din nivelul lor.</td></tr>
+      <tr><td>W1–W4</td><td>Capete mobile (FOS 600 Hex) în balconul din spate (W1–W2 stânga, W3–W4 dreapta), spre scenă, din spatele publicului (culoare din față). Pereții laterali ai sălii nu mai sunt luminați. Culoarea parurilor, ~60% din nivelul lor.</td></tr>
       <tr><td>T1–T6</td><td>PAR-uri în colțurile din spate (T1–T3 stânga, T4–T6 dreapta). În intro luminează pereții laterali: S = T1–T3 + Z1–Z3, D = T4–T6 + Z10–Z12. În rest: tavan, auriu</td></tr>
       <tr><td>FS-S FS-D</td><td>Spoturi de urmărire 1200 MSD/MSR, manuale. În plan e folosit cel din dreapta, la momentele vorbite</td></tr>
       <tr><td>N1–N4</td><td>Corpuri mari neidentificate în poze. Nu mă bazez pe ele în nicio presetare</td></tr>
@@ -887,7 +887,7 @@ const GROUPS = {
   rS:['p',spot([-2,.2,-9.35],[-2,2.7,-8.4],.85),2.2], rD:['p',spot([2,.2,-9.35],[2,2.7,-8.4],.85),2.2],
   fL:['p',spot([-5.2,.2,-6.7],[-5.6,5,-9.5],.6),2.6], fR:['p',spot([5.2,.2,-6.7],[5.6,5,-9.5],.6),2.6],
   bk:['b',spot([0,1.2,-9.8],[0,5.2,-10.04],1.25),6],
-  wwS:['p',spot([-9.3,6.55,9.8],[-11.7,7.5,2.5],.7),5], wwD:['p',spot([9.3,6.55,9.8],[11.7,7.5,2.5],.7),5],
+  wwS:['p',spot([-9.3,6.55,9.8],[-3,1.2,-3],.3),9], wwD:['p',spot([9.3,6.55,9.8],[3,1.2,-3],.3),9],
   pO:['p',spot([-4.6,6.7,-9.4],[-4.6,0,-5.2],.38),5], pC:['p',spot([0,7.4,-9.4],[0,1,-7.4],.66),4], pB:['p',spot([4.8,6.7,-9.4],[4.9,0,-5.6],.38),5]
 };
 
@@ -913,7 +913,7 @@ function floorPar(x,y,z,tx,ty,tz,g,r,alt){
 tag('F1–F3', V(-5.2,.75,-6.5), '#ff7ac2'); tag('F4–F6', V(5.2,.75,-6.5), '#ff7ac2');
 [-4.6,0,4.6].forEach(x=>floorPar(x,1.3,-9.8, x*1.25,6.4,-10.03,'bk',.9));   // pe o cutie / stativ scund, între ecrane și fundal
 tag('B1–B3 (spate LED)', V(0,6.35,-9.9), '#ff7ac2');
-for(const s of [-1,1]) for(const x of [8.2,10.4]) floorPar(s*x,6.55,9.8, s*11.7,7.5,2.5, s<0?'wwS':'wwD', 1.1);   // W1–W4: capete mobile FOS în balconul din spate, spre pereții sălii
+for(const s of [-1,1]) for(const x of [8.2,10.4]) floorPar(s*x,6.55,9.8, s*3,1.2,-3, s<0?'wwS':'wwD', .5);   // W1–W4: capete mobile FOS în balconul din spate, spre scenă (nu pe pereții laterali)
 tag('W1–W2', V(-9.3,7.3,9.8), '#ff7ac2'); tag('W3–W4', V(9.3,7.3,9.8), '#ff7ac2');
 
 /* T1–T6: PAR-uri în colțurile din spate (3 pe fiecare parte): tavan, iar în intro pereții laterali; și spoturi de urmărire */
